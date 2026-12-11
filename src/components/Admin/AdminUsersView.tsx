@@ -59,6 +59,7 @@ export function AdminUsersView() {
   const [institutionFilter, setInstitutionFilter] = useState<string>('ALL');
   const [verificationFilter, setVerificationFilter] = useState<string>('ALL');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [visibleUsersCount, setVisibleUsersCount] = useState(20);
 
   // Selected User Modal
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
@@ -740,13 +741,15 @@ export function AdminUsersView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
-                {filteredUsers.map((user) => (
+                {filteredUsers.slice(0, visibleUsersCount).map((user) => (
                   <tr key={user.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
                     <td className="p-3.5">
                       <div className="flex items-center space-x-3">
                         <img
                           src={user.avatar}
                           alt={user.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-9 h-9 rounded-full object-cover bg-slate-200 border border-blue-500/20"
                         />
                         <div>
@@ -921,6 +924,20 @@ export function AdminUsersView() {
                 ))}
               </tbody>
             </table>
+            {filteredUsers.length > visibleUsersCount && (
+              <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Showing {Math.min(visibleUsersCount, filteredUsers.length)} of {filteredUsers.length} users
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setVisibleUsersCount((prev) => prev + 20)}
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition cursor-pointer"
+                >
+                  Load More Users
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -934,6 +951,8 @@ export function AdminUsersView() {
                 <img
                   src={selectedUser.avatar}
                   alt={selectedUser.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-full border-2 border-blue-400 bg-slate-800"
                 />
                 <div>
@@ -1020,6 +1039,8 @@ export function AdminUsersView() {
                       <img
                         src={selectedUser.studentIdCardUrl}
                         alt="Student ID Card"
+                        loading="lazy"
+                        decoding="async"
                         className="max-h-40 object-contain rounded"
                         referrerPolicy="no-referrer"
                       />
@@ -1390,6 +1411,8 @@ export function AdminUsersView() {
                   <img
                     src={userToDelete.avatar}
                     alt={userToDelete.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-10 h-10 rounded-full object-cover bg-slate-200 border border-slate-300 dark:border-slate-600"
                   />
                   <div>

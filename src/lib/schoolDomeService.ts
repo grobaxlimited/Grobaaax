@@ -623,6 +623,40 @@ export function subscribeSchoolDomeActiveSeason(
   }
 }
 
+let _domeSeasonsCache: { ts: number; list: SchoolDomeSeason[] } | null = null;
+let _domeSeasonsInFlight: Promise<SchoolDomeSeason[]> | null = null;
+
+export async function fetchSchoolDomeSeasons(forceRefresh = false): Promise<SchoolDomeSeason[]> {
+  if (!forceRefresh && _domeSeasonsCache && Date.now() - _domeSeasonsCache.ts < 60_000) {
+    return _domeSeasonsCache.list;
+  }
+  if (_domeSeasonsInFlight) return _domeSeasonsInFlight;
+
+  _domeSeasonsInFlight = (async () => {
+    try {
+      const q = query(
+        collection(db, 'school_dome_seasons'),
+        orderBy('seasonNumber', 'desc'),
+        limit(20)
+      );
+      const snapshot = await getDocs(q);
+      const list: SchoolDomeSeason[] = snapshot.empty
+        ? []
+        : snapshot.docs.map((d) => ({ ...(d.data() as SchoolDomeSeason), id: d.id }));
+      list.sort((a, b) => (b.seasonNumber || 0) - (a.seasonNumber || 0));
+      _domeSeasonsCache = { ts: Date.now(), list };
+      return list;
+    } catch (err) {
+      console.warn('School Dome seasons fetch notice:', err);
+      return _domeSeasonsCache?.list || [];
+    } finally {
+      _domeSeasonsInFlight = null;
+    }
+  })();
+
+  return _domeSeasonsInFlight;
+}
+
 // Subscribe to all seasons (for Results / Winners tab)
 export function subscribeSchoolDomeSeasons(
   callback: (seasons: SchoolDomeSeason[]) => void
@@ -2411,7 +2445,7 @@ export async function deleteAllSchoolDomeSeasons(
       const collectionsToWipe = ['school_dome_messages', 'school_dome_questions', 'school_dome_registrations', 'school_dome_seasons'];
       for (const colName of collectionsToWipe) {
         try {
-          const snap = await getDocs(collection(db, colName));
+          const snap = await getDocs(query(collection(db, colName), limit(200)));
           const deletes: Promise<void>[] = [];
           snap.forEach(d => {
             deletes.push(deleteDoc(doc(db, colName, d.id)).catch(() => {}));

@@ -18,6 +18,7 @@ import {
   deleteDoc,
   serverTimestamp,
   onSnapshot,
+  getDoc,
   getDocs,
   query,
   orderBy,
@@ -164,7 +165,7 @@ import {
   CompetitionHint,
 } from '../types';
 import { grobaxNotificationService } from '../lib/notificationService';
-import { subscribeToCompetitionHints, getCachedCompetitionHints } from '../lib/hintsService';
+import { fetchCompetitionHints, getCachedCompetitionHints } from '../lib/hintsService';
 import { prefetchSchoolBlogHomepage } from '../lib/schoolBlogService';
 import {
   saveMinimartProductToFirestore,
@@ -1153,34 +1154,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => clearTimeout(initialTimer);
   }, [isUserSubscribed, currentUser]);
 
-  // 10-minute continuous recurrence timer for free users after dismissal
+  // 10-minute single-shot recurrence timer for free users after dismissal (no 2s polling)
   useEffect(() => {
-    if (isUserSubscribed) return;
+    if (isUserSubscribed || isUpgradePromoVisible || dismissedAtRef.current === null) return;
 
-    const intervalId = setInterval(() => {
-      // Re-verify real subscription status from context user
+    if (checkIsUserSubscribed(currentUser)) {
+      setIsUpgradePromoVisible(false);
+      return;
+    }
+
+    const elapsed = Date.now() - dismissedAtRef.current;
+    const remaining = Math.max(0, 10 * 60 * 1000 - elapsed);
+    const timeoutId = setTimeout(() => {
       if (checkIsUserSubscribed(currentUser)) {
         setIsUpgradePromoVisible(false);
         return;
       }
+      setIsUpgradePromoVisible(true);
+      dismissedAtRef.current = null;
+    }, remaining);
 
-      // If promo is already active/visible, do not duplicate
-      if (isUpgradePromoVisible) return;
-
-      // Check if 10-minute interval (600,000 ms) has elapsed since dismissal
-      if (dismissedAtRef.current !== null) {
-        const now = Date.now();
-        const timeSinceDismiss = now - dismissedAtRef.current;
-
-        // Re-display promotion every 10 minutes for free users
-        if (timeSinceDismiss >= 10 * 60 * 1000) {
-          setIsUpgradePromoVisible(true);
-          dismissedAtRef.current = null;
-        }
-      }
-    }, 2000); // Check every 2s
-
-    return () => clearInterval(intervalId);
+    return () => clearTimeout(timeoutId);
   }, [isUserSubscribed, isUpgradePromoVisible, currentUser]);
 
   const dismissUpgradePromo = useCallback(() => {
@@ -1815,8 +1809,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     enforceSubscriptionExpiry();
-    const interval = setInterval(enforceSubscriptionExpiry, 5000);
-    return () => clearInterval(interval);
+
+    if (!currentUser.subscriptionExpiry || (!currentUser.isSubscribed && !currentUser.isPremium && !currentUser.isVip)) {
+      return;
+    }
+    const expiryMs = new Date(currentUser.subscriptionExpiry).getTime();
+    if (!Number.isFinite(expiryMs)) return;
+
+    const delayMs = expiryMs - Date.now();
+    if (delayMs <= 0) return;
+
+    // Cap single setTimeout under 2^31-1 ms (~24.8 days) to prevent immediate overflow firing
+    const safeDelay = Math.min(delayMs + 500, 2147483000);
+    const timeoutId = setTimeout(enforceSubscriptionExpiry, safeDelay);
+    return () => clearTimeout(timeoutId);
   }, [currentUser?.id, currentUser?.subscriptionExpiry, currentUser?.isSubscribed, currentUser?.isPremium, currentUser?.isVip, currentUser?.membershipTier]);
 
   const [posts, setPosts] = useState<Post[]>(() => {
@@ -2885,156 +2891,81 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [currentUser.id, currentUser.role, currentUser.isRepresentative, currentUser.username, firebaseUser?.uid]);
 
-  // Firestore Real-Time Listener for Platform Events Catalog (limit 50 with cache)
+  // Cached One-Time Fetch + Event-Driven Refresh for Platform Events Catalog (eliminates duplicate getDocs + onSnapshot)
   useEffect(() => {
-    let unsubEvents = () => {};
+    let active = true;
 
-    // 1. Direct initial query from Supabase to guarantee events populate immediately
-    (async () => {
+    const mapEventDoc = (docSnap: any): EventItem => {
+      const data = docSnap.data();
+      const resolvedTargetTab: TabType =
+        data.targetTab ||
+        (data.category === 'school_dome' || data.category === 'gus' || data.category === 'academic_olympiad'
+          ? 'school_dome'
+          : 'community');
+
+      return {
+        id: docSnap.id,
+        eventId: docSnap.id,
+        title: data.title || '',
+        category: data.category || (resolvedTargetTab === 'school_dome' ? 'school_dome' : 'gus'),
+        categoryLabel: data.categoryLabel,
+        host: data.host || OFFICIAL_EVENT_HOST,
+        startDate: data.startDate || '',
+        endDate: data.endDate || '',
+        eventTime: data.eventTime || data.time || '18:00 UTC',
+        prizeReward: data.prizeReward || data.prizePool || '',
+        audience: data.audience || 'all_users',
+        description: data.description || '',
+        imageUrl: data.imageUrl || data.image || '',
+        imageStoragePath: data.imageStoragePath || '',
+        status: data.status || 'Published',
+        targetTab: resolvedTargetTab,
+        targetSubTab: data.targetSubTab || undefined,
+        channelName: data.channelName || undefined,
+        channelUrl: data.channelUrl || undefined,
+        targetChannel: data.targetChannel || resolvedTargetTab,
+        createdBy: data.createdBy,
+        createdByName: data.createdByName,
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+        publishedAt: data.publishedAt,
+        date: data.startDate && data.endDate ? `${data.startDate} to ${data.endDate}` : data.date || '',
+        time: data.eventTime || data.time || '18:00 UTC',
+        prizePool: data.prizeReward || data.prizePool || '',
+        institutionHost: data.host || OFFICIAL_EVENT_HOST,
+        image: data.imageUrl || data.image || '',
+        participantsCount: data.participantsCount || 0,
+        maxParticipants: data.maxParticipants || 0,
+        isRegistered: data.isRegistered || false,
+      };
+    };
+
+    const loadPlatformEvents = async () => {
       try {
-        const snap = await getDocs(query(collection(db, 'platformEvents'), limit(50)));
+        const snap = await getDocs(query(collection(db, 'platformEvents'), limit(35)));
+        if (!active) return;
         if (!snap.empty) {
-          const loadedEvents: EventItem[] = snap.docs.map((docSnap) => {
-            const data = docSnap.data();
-            const resolvedTargetTab: TabType =
-              data.targetTab ||
-              (data.category === 'school_dome' || data.category === 'gus' || data.category === 'academic_olympiad'
-                ? 'school_dome'
-                : 'community');
-
-            return {
-              id: docSnap.id,
-              eventId: docSnap.id,
-              title: data.title || '',
-              category: data.category || (resolvedTargetTab === 'school_dome' ? 'school_dome' : 'gus'),
-              categoryLabel: data.categoryLabel,
-              host: data.host || OFFICIAL_EVENT_HOST,
-              startDate: data.startDate || '',
-              endDate: data.endDate || '',
-              eventTime: data.eventTime || data.time || '18:00 UTC',
-              prizeReward: data.prizeReward || data.prizePool || '',
-              audience: data.audience || 'all_users',
-              description: data.description || '',
-              imageUrl: data.imageUrl || data.image || '',
-              imageStoragePath: data.imageStoragePath || '',
-              status: data.status || 'Published',
-              targetTab: resolvedTargetTab,
-              targetSubTab: data.targetSubTab || undefined,
-              channelName: data.channelName || undefined,
-              channelUrl: data.channelUrl || undefined,
-              targetChannel: data.targetChannel || resolvedTargetTab,
-              createdBy: data.createdBy,
-              createdByName: data.createdByName,
-              createdAt: data.createdAt,
-              updatedAt: data.updatedAt,
-              publishedAt: data.publishedAt,
-              date: data.startDate && data.endDate ? `${data.startDate} to ${data.endDate}` : data.date || '',
-              time: data.eventTime || data.time || '18:00 UTC',
-              prizePool: data.prizeReward || data.prizePool || '',
-              institutionHost: data.host || OFFICIAL_EVENT_HOST,
-              image: data.imageUrl || data.image || '',
-              participantsCount: data.participantsCount || 0,
-              maxParticipants: data.maxParticipants || 0,
-              isRegistered: data.isRegistered || false,
-            };
-          });
+          const loadedEvents = snap.docs.map(mapEventDoc);
           setEvents(loadedEvents);
           try {
             localStorage.setItem('grobax_saved_platform_events', JSON.stringify(loadedEvents));
           } catch {}
-        }
-      } catch (err) {
-        console.warn('Direct events fetch notice:', err);
-      }
-    })();
-
-    // 2. Real-time snapshot listener
-    try {
-      const eventsQuery = query(collection(db, 'platformEvents'), limit(50));
-      unsubEvents = onSnapshot(
-        eventsQuery,
-        (snapshot) => {
-          if (!snapshot.empty) {
-            const liveEvents: EventItem[] = snapshot.docs.map((docSnap) => {
-              const data = docSnap.data();
-              const resolvedTargetTab: TabType =
-                data.targetTab ||
-                (data.category === 'school_dome' || data.category === 'gus' || data.category === 'academic_olympiad'
-                  ? 'school_dome'
-                  : 'community');
-
-              return {
-                id: docSnap.id,
-                eventId: docSnap.id,
-                title: data.title || '',
-                category: data.category || (resolvedTargetTab === 'school_dome' ? 'school_dome' : 'gus'),
-                categoryLabel: data.categoryLabel,
-                host: data.host || OFFICIAL_EVENT_HOST,
-                startDate: data.startDate || '',
-                endDate: data.endDate || '',
-                eventTime: data.eventTime || data.time || '18:00 UTC',
-                prizeReward: data.prizeReward || data.prizePool || '',
-                audience: data.audience || 'all_users',
-                description: data.description || '',
-                imageUrl: data.imageUrl || data.image || '',
-                imageStoragePath: data.imageStoragePath || '',
-                status: data.status || 'Published',
-                targetTab: resolvedTargetTab,
-                targetSubTab: data.targetSubTab || undefined,
-                channelName: data.channelName || undefined,
-                channelUrl: data.channelUrl || undefined,
-                targetChannel: data.targetChannel || resolvedTargetTab,
-                createdBy: data.createdBy,
-                createdByName: data.createdByName,
-                createdAt: data.createdAt,
-                updatedAt: data.updatedAt,
-                publishedAt: data.publishedAt,
-                // Backward compatibility aliases
-                date: data.startDate && data.endDate ? `${data.startDate} to ${data.endDate}` : data.date || '',
-                time: data.eventTime || data.time || '18:00 UTC',
-                prizePool: data.prizeReward || data.prizePool || '',
-                institutionHost: data.host || OFFICIAL_EVENT_HOST,
-                image: data.imageUrl || data.image || '',
-                participantsCount: data.participantsCount || 0,
-                maxParticipants: data.maxParticipants || 0,
-                isRegistered: data.isRegistered || false,
-              };
-            });
-            setEvents(liveEvents);
-            try {
-              localStorage.setItem('grobax_saved_platform_events', JSON.stringify(liveEvents));
-            } catch {}
-          } else {
-            try {
-              const cached = localStorage.getItem('grobax_saved_platform_events');
-              if (cached) {
-                const parsed = JSON.parse(cached);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                  setEvents(parsed);
-                  return;
-                }
-              }
-            } catch {}
-          }
-        },
-        (error) => {
-          console.warn('Platform Events live snapshot notice:', error);
+        } else {
           try {
             const cached = localStorage.getItem('grobax_saved_platform_events');
             if (cached) {
               const parsed = JSON.parse(cached);
-              if (Array.isArray(parsed) && parsed.length > 0) {
-                setEvents(parsed);
-              }
+              if (Array.isArray(parsed) && parsed.length > 0) setEvents(parsed);
             }
           } catch {}
         }
-      );
-    } catch (err) {
-      console.warn('Platform Events subscription init notice:', err);
-    }
+      } catch (err) {
+        console.warn('Platform events fetch notice:', err);
+      }
+    };
 
-    // 3. In-window synchronous event listener for instant updates
+    void loadPlatformEvents();
+
     const handleEventsChanged = () => {
       try {
         const cached = localStorage.getItem('grobax_saved_platform_events');
@@ -3042,90 +2973,105 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) {
             setEvents(parsed);
+            return;
           }
         }
       } catch {}
+      void loadPlatformEvents();
     };
+    const handleTableChanged = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail?.table === 'platformEvents') {
+        void loadPlatformEvents();
+      }
+    };
+
     window.addEventListener('grobax_events_changed', handleEventsChanged);
+    window.addEventListener('supabase_table_changed', handleTableChanged);
 
     return () => {
-      unsubEvents();
+      active = false;
       window.removeEventListener('grobax_events_changed', handleEventsChanged);
+      window.removeEventListener('supabase_table_changed', handleTableChanged);
     };
   }, []);
 
-  // Firestore Real-Time Listener for Central Representative System (limit 30)
+  // Cached One-Time Fetch for Central Representative System (event-refreshed instead of permanent listener)
   useEffect(() => {
-    try {
-      const repQuery = query(collection(db, 'representativeAssignments'), limit(30));
-      const unsubRep = onSnapshot(
-        repQuery,
-        (snapshot) => {
-          if (!snapshot.empty) {
-            const liveAssignments: RepresentativeAssignment[] = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              liveAssignments.push({
-                id: docSnap.id,
-                assignmentId: docSnap.id,
-                userId: data.userId || '',
-                userName: data.userName || 'Representative',
-                userUsername: data.userUsername || '',
-                userAvatar: data.userAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${docSnap.id}`,
-                institutionId: data.institutionId || '',
-                institutionName: data.institutionName || 'Member Institution',
-                department: data.department || '',
-                level: data.level || '',
-                seasonId: data.seasonId || '',
-                seasonName: data.seasonName || '',
-                category: data.category || 'University',
-                qualificationScore: data.qualificationScore || 0,
-                qualificationRank: data.qualificationRank || 1,
-                selectedByAdminId: data.selectedByAdminId || '',
-                selectedByAdminName: data.selectedByAdminName || '',
-                selectedAt: data.selectedAt || new Date().toISOString(),
-                status: data.status || 'active',
-              });
-            });
-            setRepresentativeAssignments(liveAssignments);
+    let active = true;
+    const loadRepAssignments = async () => {
+      try {
+        const snap = await getDocs(query(collection(db, 'representativeAssignments'), limit(30)));
+        if (!active || snap.empty) return;
+        const liveAssignments: RepresentativeAssignment[] = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          liveAssignments.push({
+            id: docSnap.id,
+            assignmentId: docSnap.id,
+            userId: data.userId || '',
+            userName: data.userName || 'Representative',
+            userUsername: data.userUsername || '',
+            userAvatar: data.userAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${docSnap.id}`,
+            institutionId: data.institutionId || '',
+            institutionName: data.institutionName || 'Member Institution',
+            department: data.department || '',
+            level: data.level || '',
+            seasonId: data.seasonId || '',
+            seasonName: data.seasonName || '',
+            category: data.category || 'University',
+            qualificationScore: data.qualificationScore || 0,
+            qualificationRank: data.qualificationRank || 1,
+            selectedByAdminId: data.selectedByAdminId || '',
+            selectedByAdminName: data.selectedByAdminName || '',
+            selectedAt: data.selectedAt || new Date().toISOString(),
+            status: data.status || 'active',
+          });
+        });
+        setRepresentativeAssignments(liveAssignments);
 
-            // Synchronize legacy representativeRecords
-            const activeReps: RepresentativeRecord[] = liveAssignments
-              .filter((a) => a.status === 'active')
-              .map((a) => ({
-                id: a.id || a.assignmentId,
-                studentId: a.userId,
-                studentName: a.userName,
-                avatar: a.userAvatar,
-                institutionId: a.institutionId,
-                institutionName: a.institutionName,
-                department: a.department,
-                level: a.level,
-                seasonId: a.seasonId,
-                qualificationScore: a.qualificationScore || 100,
-                selectionStatus: 'Selected',
-                selectionDate: a.selectedAt ? a.selectedAt.split('T')[0] : new Date().toISOString().split('T')[0],
-              }));
-            if (activeReps.length > 0) {
-              setRepresentativeRecords(activeReps);
-            }
-          }
-        },
-        (error) => {
-          console.warn('Representative Assignments snapshot notice:', error);
+        const activeReps: RepresentativeRecord[] = liveAssignments
+          .filter((a) => a.status === 'active')
+          .map((a) => ({
+            id: a.id || a.assignmentId,
+            studentId: a.userId,
+            studentName: a.userName,
+            avatar: a.userAvatar,
+            institutionId: a.institutionId,
+            institutionName: a.institutionName,
+            department: a.department,
+            level: a.level,
+            seasonId: a.seasonId,
+            qualificationScore: a.qualificationScore || 100,
+            selectionStatus: 'Selected',
+            selectionDate: a.selectedAt ? a.selectedAt.split('T')[0] : new Date().toISOString().split('T')[0],
+          }));
+        if (activeReps.length > 0) {
+          setRepresentativeRecords(activeReps);
         }
-      );
-      return () => unsubRep();
-    } catch (err) {
-      console.warn('Representative Assignments subscription init notice:', err);
-    }
+      } catch (err) {
+        console.warn('Representative Assignments fetch notice:', err);
+      }
+    };
+
+    void loadRepAssignments();
+    const handleRepChanged = (e: Event) => {
+      if ((e as CustomEvent)?.detail?.table === 'representativeAssignments') {
+        void loadRepAssignments();
+      }
+    };
+    window.addEventListener('supabase_table_changed', handleRepChanged);
+    return () => {
+      active = false;
+      window.removeEventListener('supabase_table_changed', handleRepChanged);
+    };
   }, []);
 
-  // Firestore Real-Time Listener for Community Posts, Announcements & Chatroom (Optimized Quota Limits)
+  // Firestore Real-Time Listener for Community Posts & Chatroom + Event-Refreshed Announcements
   useEffect(() => {
     try {
-      // Community Posts (Quota-optimized limit 30 for high performance live feed)
-      const postsQuery = query(collection(db, 'posts'), limit(30));
+      // Community Posts (Quota-optimized limit 20 for live feed)
+      const postsQuery = query(collection(db, 'posts'), limit(20));
       const unsubPosts = onSnapshot(
         postsQuery,
         (snapshot) => {
@@ -3233,11 +3179,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       );
 
-      // Announcements (Limit 15)
-      const annQuery = query(collection(db, 'announcements'), limit(15));
-      const unsubAnn = onSnapshot(
-        annQuery,
-        (snapshot) => {
+      // Announcements (One-time cached fetch + event refresh instead of permanent listener, limit 15)
+      const loadAnnouncements = async () => {
+        try {
+          const snapshot = await getDocs(query(collection(db, 'announcements'), limit(15)));
           if (!snapshot.empty) {
             const liveAnn: Announcement[] = snapshot.docs.map((docSnap) => {
               const data = docSnap.data();
@@ -3259,11 +3204,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             });
             setAnnouncements(liveAnn);
           }
-        },
-        (error) => {
-          console.warn('Announcements live snapshot notice:', error);
+        } catch (error) {
+          console.warn('Announcements fetch notice:', error);
         }
-      );
+      };
+      void loadAnnouncements();
+      const handleAnnChanged = (e: Event) => {
+        if ((e as CustomEvent)?.detail?.table === 'announcements') {
+          void loadAnnouncements();
+        }
+      };
+      window.addEventListener('supabase_table_changed', handleAnnChanged);
+      const unsubAnn = () => window.removeEventListener('supabase_table_changed', handleAnnChanged);
 
       // Chatroom Live Messages (Order by timestamp desc, quota-optimized limit 35 for live chat preview)
       const chatQuery = query(
@@ -3431,32 +3383,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const currentRole = currentUser.role || 'student';
     const isUserAdmin = currentRole === 'admin' || currentRole === 'super_admin' || Boolean((currentUser as any)?.managerRole);
 
-    // Only run initial seeding check once per session and only for admins
+    // Only run admin seeding/mock cleanups for actual admin accounts once per session
     if (isUserAdmin && typeof window !== 'undefined' && !sessionStorage.getItem('grobax_minimart_seed_checked')) {
       sessionStorage.setItem('grobax_minimart_seed_checked', 'true');
       seedInitialMinimartDataToFirestore();
       cleanupMockMinimartProductsFromFirestore();
-    } else if (typeof window !== 'undefined' && !sessionStorage.getItem('grobax_mock_minimart_cleaned')) {
-      sessionStorage.setItem('grobax_mock_minimart_cleaned', 'true');
-      cleanupMockMinimartProductsFromFirestore();
+      cleanupMockSponsorshipCampaignsFromFirestore().catch(() => {});
     }
 
-    // Clean up any mock sponsorships in background
-    cleanupMockSponsorshipCampaignsFromFirestore().catch(() => {});
-
-    // 1. Minimart Config Listener
-    const unsubConfig = minimartRepo.subscribeConfig((config) => {
-      if (config) {
-        setMinimartConfig(config);
+    // 1. Minimart Config (One-time cached read + event refresh instead of permanent listener)
+    const loadMinimartConfig = async () => {
+      try {
+        const snap = await getDoc(doc(db, 'minimartConfig', 'global'));
+        if (snap.exists()) {
+          setMinimartConfig({ id: snap.id, ...snap.data() } as MinimartConfig);
+        }
+      } catch (err) {
+        console.warn('Minimart config fetch notice:', err);
       }
-    });
+    };
+    void loadMinimartConfig();
 
-    // 2. Minimart Categories Listener
-    const unsubCategories = minimartRepo.subscribeCategories((cats) => {
-      if (cats && cats.length > 0) {
-        setMinimartCategories(cats);
+    // 2. Minimart Categories (One-time cached list + event refresh)
+    const loadMinimartCategories = async () => {
+      try {
+        const cats = await minimartRepo.listCategories();
+        if (cats && cats.length > 0) {
+          setMinimartCategories(cats);
+        }
+      } catch (err) {
+        console.warn('Minimart categories fetch notice:', err);
       }
-    });
+    };
+    void loadMinimartCategories();
+
+    const handleCatalogChanged = (e: Event) => {
+      const tbl = (e as CustomEvent)?.detail?.table;
+      if (tbl === 'minimartConfig') void loadMinimartConfig();
+      if (tbl === 'minimartCategories') void loadMinimartCategories();
+    };
+    window.addEventListener('supabase_table_changed', handleCatalogChanged);
+    const unsubConfig = () => window.removeEventListener('supabase_table_changed', handleCatalogChanged);
+    const unsubCategories = () => {};
 
     // Helper to identify legacy mock minimart products
     const isMockMinimartProduct = (p: any): boolean => {
@@ -3542,10 +3510,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
     }
 
-    // 6. Admin Subscription Plans Listener (Limit 25 + Cache)
-    const unsubPlans = onSnapshot(
-      query(collection(db, 'subscriptionPlans'), limit(25)),
-      (snap) => {
+    // 6. Admin Subscription Plans (One-time cached fetch + event invalidation, Limit 20)
+    const loadSubscriptionPlans = async () => {
+      try {
+        const snap = await getDocs(query(collection(db, 'subscriptionPlans'), limit(20)));
         if (!snap.empty) {
           const loaded: SubscriptionPlan[] = [];
           snap.forEach((docSnap) => {
@@ -3580,9 +3548,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             }
           } catch {}
         }
-      },
-      (err) => console.warn('Subscription plans snapshot notice:', err)
-    );
+      } catch (err) {
+        console.warn('Subscription plans fetch notice:', err);
+      }
+    };
+    void loadSubscriptionPlans();
+    const handlePlansChanged = (e: Event) => {
+      if ((e as CustomEvent)?.detail?.table === 'subscriptionPlans') {
+        void loadSubscriptionPlans();
+      }
+    };
+    window.addEventListener('supabase_table_changed', handlePlansChanged);
+    const unsubPlans = () => window.removeEventListener('supabase_table_changed', handlePlansChanged);
 
     // 7. Authoritative Wallet Transactions (Scoped: user gets own 25, admin gets top 50)
     const txQuery = isUserAdmin
@@ -3699,11 +3676,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         console.warn('One-time sponsors getDocs notice:', err);
       });
 
-    // 8b. Real-time GP Store Badges catalog synchronization (Quota-optimized limit 20)
-    const gpStoreQuery = query(collection(db, 'gpStore'), limit(20));
-    const unsubGpStore = onSnapshot(
-      gpStoreQuery,
-      (snap) => {
+    // 8b. GP Store Badges catalog (One-time cached fetch + event invalidation, limit 20)
+    const loadGpStore = async () => {
+      try {
+        const snap = await getDocs(query(collection(db, 'gpStore'), limit(20)));
         if (!snap.empty) {
           const loadedBadges: BadgeStoreItem[] = snap.docs.map((docSnap) => {
             const data = docSnap.data();
@@ -3728,11 +3704,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           });
           setBadgeStore(merged);
         }
-      },
-      (err) => {
-        console.warn('gpStore onSnapshot notice:', err);
+      } catch (err) {
+        console.warn('gpStore fetch notice:', err);
       }
-    );
+    };
+    void loadGpStore();
+    const handleGpStoreChanged = (e: Event) => {
+      if ((e as CustomEvent)?.detail?.table === 'gpStore') {
+        void loadGpStore();
+      }
+    };
+    window.addEventListener('supabase_table_changed', handleGpStoreChanged);
+    const unsubGpStore = () => window.removeEventListener('supabase_table_changed', handleGpStoreChanged);
 
     // 9. Authoritative Student GP Withdrawals Listener (Scoped: user gets own 15, admin gets 50)
     const wdQuery = isUserAdmin
@@ -6090,15 +6073,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   useEffect(() => {
-    const unsub = subscribeToCompetitionHints(
-      (items) => {
-        setCompetitionHints(items);
-      },
-      (err) => {
-        console.warn('AppContext hints listener note:', err);
-      }
-    );
-    return () => unsub();
+    let mounted = true;
+    const loadHints = async (force = false) => {
+      const items = await fetchCompetitionHints(force);
+      if (mounted) setCompetitionHints(items);
+    };
+    void loadHints(false);
+
+    const onHintsUpdated = () => {
+      setCompetitionHints(getCachedCompetitionHints());
+      void loadHints(true);
+    };
+    window.addEventListener('grobax_hints_updated', onHintsUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener('grobax_hints_updated', onHintsUpdated);
+    };
   }, []);
 
   // Initialize Notification Service with current user ID
@@ -6121,7 +6111,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => unsub();
   }, []);
 
-  // Live polling for Student School Blog updates & Admin portal pending queues
+  // Admin portal pending queues (fetched only for Admin roles, with visibility-gated 2-min refresh + event trigger; never polls for students or on tab switches)
   useEffect(() => {
     const currentUid = firebaseUser?.uid || currentUser.id;
     if (!currentUid || currentUid === 'guest' || currentUid === 'user_student') return;
@@ -6139,11 +6129,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       firebaseUser?.email === 'basmock@gmail.com' ||
       currentUser?.email === 'basmock@gmail.com';
 
+    if (!isAdminUser) return;
+
     let cancelled = false;
     const fetchSummary = async () => {
       try {
         const res = await fetch(
-          `/api/notifications/live-summary?userId=${encodeURIComponent(currentUid)}&isAdmin=${isAdminUser ? 'true' : 'false'}&role=${encodeURIComponent(currentRole)}`
+          `/api/notifications/live-summary?userId=${encodeURIComponent(currentUid)}&isAdmin=true&role=${encodeURIComponent(currentRole)}`
         );
         if (!res.ok) return;
         const json = await res.json();
@@ -6157,7 +6149,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     void fetchSummary();
-    const interval = setInterval(fetchSummary, 25000);
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        void fetchSummary();
+      }
+    }, 120_000);
     const onRefreshEvent = () => {
       void fetchSummary();
     };
@@ -6178,9 +6174,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentUser.role,
     currentUser.email,
     (currentUser as any)?.managerRole,
-    activeTab,
-    viewMode,
-    adminActiveTab,
   ]);
 
   // Sync state data sources to Notification Engine for automatic real-time unread calculation

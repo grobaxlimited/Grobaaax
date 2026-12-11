@@ -89,6 +89,11 @@ export const SchoolBlogPortal: React.FC<SchoolBlogPortalProps> = ({
     'All Posts'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleArticlesCount, setVisibleArticlesCount] = useState<number>(9);
+
+  useEffect(() => {
+    setVisibleArticlesCount(9);
+  }, [selectedCategory, searchQuery, targetInstitutionKey]);
 
   const [blog, setBlog] = useState<SchoolBlogRecord | null>(() => initialCached?.blog || null);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>(
@@ -507,8 +512,9 @@ export const SchoolBlogPortal: React.FC<SchoolBlogPortalProps> = ({
           </p>
         </div>
       ) : (
+        <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {articles.map((art) => {
+          {articles.slice(0, visibleArticlesCount).map((art) => {
             const dateStr = art.publishedAt || art.createdAt;
             const prettyDate = dateStr
               ? new Date(dateStr).toLocaleDateString('en-US', {
@@ -531,6 +537,8 @@ export const SchoolBlogPortal: React.FC<SchoolBlogPortalProps> = ({
                       <img
                         src={art.coverImageUrl}
                         alt={art.title}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                       />
@@ -577,6 +585,8 @@ export const SchoolBlogPortal: React.FC<SchoolBlogPortalProps> = ({
                             )}`
                           }
                           alt={art.authorName || 'School Blogger'}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-5 h-5 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                         />
@@ -609,6 +619,19 @@ export const SchoolBlogPortal: React.FC<SchoolBlogPortalProps> = ({
               </article>
             );
           })}
+        </div>
+
+        {visibleArticlesCount < articles.length && (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => setVisibleArticlesCount((prev) => prev + 9)}
+              className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+            >
+              Load More Articles ({articles.length - visibleArticlesCount} remaining)
+            </button>
+          </div>
+        )}
         </div>
       )}
 

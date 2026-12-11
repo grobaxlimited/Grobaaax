@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Post } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { UserBadgeItem } from '../ui/UserBadgeItem';
+import { compressPostImage } from '../../utils/imageCompressor';
 import {
   X,
   Image as ImageIcon,
@@ -22,19 +23,19 @@ interface EditPostModalProps {
 const PRESET_ATTACHMENTS = [
   {
     name: 'Study Group',
-    url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80',
+    url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75',
   },
   {
     name: 'STEM Lab',
-    url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&auto=format&fit=crop&q=80',
+    url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=75',
   },
   {
     name: 'Campus Library',
-    url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&auto=format&fit=crop&q=80',
+    url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600&auto=format&fit=crop&q=75',
   },
   {
     name: 'Championship Trophy',
-    url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800&auto=format&fit=crop&q=80',
+    url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600&auto=format&fit=crop&q=75',
   },
 ];
 
@@ -75,13 +76,13 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
     setTags(tags.filter((t) => t !== tagToRemove));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     const file = files[0];
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Image must be 2MB or less.');
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be 5MB or less.');
       return;
     }
 
@@ -90,16 +91,16 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (uploadEvent) => {
-      const base64 = uploadEvent.target?.result as string;
-      if (base64) {
-        setImageUrl(base64);
+    try {
+      const { dataUrl } = await compressPostImage(file, 720, 0.72);
+      if (dataUrl) {
+        setImageUrl(dataUrl);
         setShowImageInput(true);
         setError('');
       }
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      setError('Could not process selected image.');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -156,6 +157,8 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
           <img
             src={post.author.avatar}
             alt={post.author.name}
+            loading="lazy"
+            decoding="async"
             className="w-10 h-10 rounded-full object-cover border border-blue-900/30 shrink-0"
           />
           <div className="min-w-0 flex-1">
@@ -287,7 +290,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
-                      'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80';
+                      'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75';
                   }}
                 />
                 <button

@@ -3,6 +3,7 @@ import {
   auth,
   collection,
   doc,
+  getDocs,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -82,8 +83,79 @@ export function setCachedCompetitionHints(hints: CompetitionHint[]): void {
   }
 }
 
+const HINTS_FETCH_TTL_MS = 60_000;
+let _hintsFetchedAt = 0;
+let _hintsInFlight: Promise<CompetitionHint[]> | null = null;
+
+function mapHintDoc(docSnap: any): CompetitionHint {
+  const data = docSnap.data();
+  let questions: string[] = [];
+  if (Array.isArray(data.possibleQuestions)) {
+    questions = data.possibleQuestions.filter((q: any) => typeof q === 'string' && q.trim().length > 0);
+  } else if (typeof data.preparationMessage === 'string' && data.preparationMessage.trim()) {
+    questions = [data.preparationMessage.trim()];
+  }
+
+  return {
+    id: docSnap.id,
+    competitionType: data.competitionType as CompetitionHintType,
+    possibleQuestions: questions,
+    roundLabel: data.roundLabel || '',
+    title: data.title || '',
+    category: data.category || '',
+    topic: data.topic || '',
+    areasToPrepare: Array.isArray(data.areasToPrepare) ? data.areasToPrepare : [],
+    preparationMessage: data.preparationMessage || '',
+    accessLevel: (data.accessLevel as HintSubscriptionTier) || 'both',
+    status: (data.status as HintStatus) || 'published',
+    createdByUid: data.createdByUid || '',
+    createdByName: data.createdByName || '',
+    createdAt: data.createdAt || new Date().toISOString(),
+    updatedAt: data.updatedAt || new Date().toISOString(),
+  };
+}
+
+function notifyHintsUpdated() {
+  _hintsFetchedAt = Date.now();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('grobax_hints_updated'));
+  }
+}
+
 /**
- * Subscribes to real-time competition hints from Firestore.
+ * Fetches competition hints once with short-TTL cache & in-flight deduplication (replaces heavy always-on Realtime subscription).
+ */
+export async function fetchCompetitionHints(forceRefresh = false): Promise<CompetitionHint[]> {
+  if (!forceRefresh && Date.now() - _hintsFetchedAt < HINTS_FETCH_TTL_MS) {
+    const cached = getCachedCompetitionHints();
+    if (cached.length > 0) return cached;
+  }
+  if (_hintsInFlight) return _hintsInFlight;
+
+  _hintsInFlight = (async () => {
+    try {
+      const q = query(collection(db, HINTS_COLLECTION), orderBy('createdAt', 'desc'), limit(30));
+      const snapshot = await getDocs(q);
+      const items: CompetitionHint[] = [];
+      snapshot.forEach((docSnap) => {
+        items.push(mapHintDoc(docSnap));
+      });
+      setCachedCompetitionHints(items);
+      _hintsFetchedAt = Date.now();
+      return items;
+    } catch (error) {
+      console.warn('fetchCompetitionHints notice:', error);
+      return getCachedCompetitionHints();
+    } finally {
+      _hintsInFlight = null;
+    }
+  })();
+
+  return _hintsInFlight;
+}
+
+/**
+ * Subscribes to competition hints (use only when true live subscription is strictly desired; prefer fetchCompetitionHints + SWR).
  */
 export function subscribeToCompetitionHints(
   onUpdate: (hints: CompetitionHint[]) => void,
@@ -91,42 +163,18 @@ export function subscribeToCompetitionHints(
 ): () => void {
   try {
     const hintsRef = collection(db, HINTS_COLLECTION);
-    const q = query(hintsRef, orderBy('createdAt', 'desc'), limit(20));
+    const q = query(hintsRef, orderBy('createdAt', 'desc'), limit(25));
 
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
         const items: CompetitionHint[] = [];
         snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          // Extract questions safely from array, or fallback to preparationMessage/title
-          let questions: string[] = [];
-          if (Array.isArray(data.possibleQuestions)) {
-            questions = data.possibleQuestions.filter((q: any) => typeof q === 'string' && q.trim().length > 0);
-          } else if (typeof data.preparationMessage === 'string' && data.preparationMessage.trim()) {
-            questions = [data.preparationMessage.trim()];
-          }
-
-          items.push({
-            id: docSnap.id,
-            competitionType: data.competitionType as CompetitionHintType,
-            possibleQuestions: questions,
-            roundLabel: data.roundLabel || '',
-            title: data.title || '',
-            category: data.category || '',
-            topic: data.topic || '',
-            areasToPrepare: Array.isArray(data.areasToPrepare) ? data.areasToPrepare : [],
-            preparationMessage: data.preparationMessage || '',
-            accessLevel: (data.accessLevel as HintSubscriptionTier) || 'both',
-            status: (data.status as HintStatus) || 'published',
-            createdByUid: data.createdByUid || '',
-            createdByName: data.createdByName || '',
-            createdAt: data.createdAt || new Date().toISOString(),
-            updatedAt: data.updatedAt || new Date().toISOString(),
-          });
+          items.push(mapHintDoc(docSnap));
         });
 
         setCachedCompetitionHints(items);
+        _hintsFetchedAt = Date.now();
         onUpdate(items);
       },
       (error) => {
@@ -198,9 +246,10 @@ export async function createCompetitionHint(input: CreateHintInput): Promise<Com
       serverUpdatedAt: serverTimestamp(),
     });
 
-    // Update local cache
+    // Update local cache & notify SWR consumers
     const current = getCachedCompetitionHints();
     setCachedCompetitionHints([newHint, ...current]);
+    notifyHintsUpdated();
 
     if (newHint.status === 'published') {
       grobaxNotificationService.incrementSection('hints', 1);
@@ -229,10 +278,11 @@ export async function updateCompetitionHint(
       serverUpdatedAt: serverTimestamp(),
     });
 
-    // Update local cache
+    // Update local cache & notify SWR consumers
     const current = getCachedCompetitionHints();
     const updated = current.map((item) => (item.id === id ? { ...item, ...updates, updatedAt: now } : item));
     setCachedCompetitionHints(updated);
+    notifyHintsUpdated();
 
     if (updates.status === 'published') {
       grobaxNotificationService.incrementSection('hints', 1);
@@ -251,9 +301,10 @@ export async function deleteCompetitionHint(id: string): Promise<void> {
   try {
     await deleteDoc(docRef);
 
-    // Update local cache
+    // Update local cache & notify SWR consumers
     const current = getCachedCompetitionHints();
     setCachedCompetitionHints(current.filter((item) => item.id !== id));
+    notifyHintsUpdated();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `${HINTS_COLLECTION}/${id}`);
   }

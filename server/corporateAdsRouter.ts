@@ -40,6 +40,21 @@ const CAMPAIGN_STATUSES = new Set([
 const SPONSOR_TICKER_MODES = new Set(['none', 'included', 'required', 'optional_upgrade']);
 const TICKER_EVENT_TYPES = new Set(['bar_impression', 'bar_click', 'detail_view', 'website_click']);
 
+const CORPORATE_ACCOUNT_COLUMNS =
+  'id, auth_user_id, account_type, company_name, brand_name, logo_url, brand_highlight_color, industry, registration_number, website, description, contact_name, official_email, phone, address, country, state, supporting_document_url, supporting_document_name, status, admin_feedback, reviewed_by, reviewer_name, reviewed_at, created_at, updated_at';
+const CORPORATE_PLAN_COLUMNS =
+  'id, name, description, monthly_price_naira, currency, duration_days, max_active_campaigns, campaign_duration_days, placement_eligibility, sponsor_ticker_mode, max_ticker_campaigns, ticker_campaign_duration_days, ticker_upgrade_price_naira, features, is_active, sort_order, created_at, updated_at';
+const CORPORATE_SUBSCRIPTION_COLUMNS =
+  'id, company_id, plan_id, payment_id, payment_reference, plan_name_snapshot, monthly_price_snapshot, duration_days_snapshot, max_active_campaigns_snapshot, campaign_duration_days_snapshot, placement_eligibility_snapshot, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_campaign_duration_days_snapshot, ticker_upgrade_price_snapshot, ticker_upgrade_active, ticker_upgrade_payment_id, status, start_date, expiry_date, created_at, updated_at';
+const CORPORATE_PAYMENT_COLUMNS =
+  'id, company_id, subscription_id, plan_id, plan_name_snapshot, purchase_type, reference, receipt_number, amount_naira, currency, status, channel, gateway_response, paid_at, verified_at, created_at, updated_at';
+const CORPORATE_CAMPAIGN_COLUMNS =
+  'id, company_id, subscription_id, campaign_name, headline, ad_text, creative_image_url, destination_url, cta_label, placement_type, requested_duration_days, brand_highlight_color, status, admin_feedback, rejection_reason, reviewed_by, reviewer_name, reviewed_at, start_date, expiry_date, impressions_count, clicks_count, last_served_at, created_at, updated_at';
+const CORPORATE_TICKER_COLUMNS =
+  'id, company_id, subscription_id, campaign_name, ticker_message, headline, full_description, cta_label, destination_url, requested_duration_days, brand_highlight_color, status, admin_feedback, rejection_reason, reviewed_by, reviewer_name, reviewed_at, start_date, expiry_date, impressions_count, bar_clicks_count, detail_views_count, website_clicks_count, last_served_at, created_at, updated_at';
+const CORPORATE_AUDIT_COLUMNS =
+  'id, actor_user_id, actor_name, actor_role, action, target_type, target_id, details, created_at';
+
 declare global {
   namespace Express {
     interface Request {
@@ -388,7 +403,7 @@ async function getActiveSubscriptionForCompany(companyId: string) {
   const nowIso = new Date().toISOString();
   const { data } = await supabaseAdmin
     .from('corporate_subscriptions')
-    .select('*')
+    .select(CORPORATE_SUBSCRIPTION_COLUMNS)
     .eq('company_id', companyId)
     .eq('status', 'active')
     .gt('expiry_date', nowIso)
@@ -439,6 +454,7 @@ async function uploadDataUrlToBucket(params: {
     .from(bucket)
     .upload(storagePath, buffer, {
       contentType: mimeType,
+      cacheControl: '31536000',
       upsert: false,
     });
 
@@ -521,7 +537,7 @@ async function requireCorporateAuth(req: Request, res: Response, next: NextFunct
     const uid = authData.user.id;
     const { data: company, error: compErr } = await supabaseAdmin
       .from('corporate_accounts')
-      .select('*')
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .eq('auth_user_id', uid)
       .maybeSingle();
 
@@ -570,12 +586,14 @@ async function requireCorporateAdmin(req: Request, res: Response, next: NextFunc
 
 corporateAdsRouter.get('/plans', async (_req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
     const { data, error } = await supabaseAdmin
       .from('corporate_subscription_plans')
-      .select('*')
+      .select(CORPORATE_PLAN_COLUMNS)
       .eq('is_active', true)
       .order('sort_order', { ascending: true })
-      .order('monthly_price_naira', { ascending: true });
+      .order('monthly_price_naira', { ascending: true })
+      .limit(30);
 
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
@@ -599,7 +617,7 @@ corporateAdsRouter.get('/serve-ad', async (req: Request, res: Response) => {
     const { data: candidates, error } = await supabaseAdmin
       .from('corporate_ad_campaigns')
       .select(
-        '*, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, max_active_campaigns_snapshot, placement_eligibility_snapshot)'
+        'id, company_id, headline, ad_text, creative_image_url, destination_url, cta_label, placement_type, brand_highlight_color, start_date, expiry_date, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, max_active_campaigns_snapshot, placement_eligibility_snapshot)'
       )
       .eq('status', 'Active')
       .eq('corporate_accounts.status', 'Approved')
@@ -636,8 +654,10 @@ corporateAdsRouter.get('/serve-ad', async (req: Request, res: Response) => {
       return res.json({ success: true, ad: null });
     }
 
-    // Primary selection uses least-recently-served (fair round-robin)
-    const selected = eligible[0];
+    const selected: any = eligible[0];
+    const corpAccount = Array.isArray(selected.corporate_accounts)
+      ? selected.corporate_accounts[0]
+      : selected.corporate_accounts;
 
     await supabaseAdmin
       .from('corporate_ad_campaigns')
@@ -646,7 +666,7 @@ corporateAdsRouter.get('/serve-ad', async (req: Request, res: Response) => {
 
     const resolvedColor =
       sanitizeHexColor(selected.brand_highlight_color) ||
-      sanitizeHexColor(selected.corporate_accounts?.brand_highlight_color) ||
+      sanitizeHexColor(corpAccount?.brand_highlight_color) ||
       '#2563EB';
 
     // Return ONLY safe public ad creative fields (no private corporate data)
@@ -655,9 +675,9 @@ corporateAdsRouter.get('/serve-ad', async (req: Request, res: Response) => {
       articleId: articleSeed || undefined,
       ad: {
         campaignId: selected.id,
-        brandName: selected.corporate_accounts?.brand_name || selected.corporate_accounts?.company_name || 'Sponsored Partner',
-        companyName: selected.corporate_accounts?.company_name || '',
-        logoUrl: selected.corporate_accounts?.logo_url || '',
+        brandName: corpAccount?.brand_name || corpAccount?.company_name || 'Sponsored Partner',
+        companyName: corpAccount?.company_name || '',
+        logoUrl: corpAccount?.logo_url || '',
         brandHighlightColor: resolvedColor,
         headline: selected.headline,
         adText: selected.ad_text,
@@ -792,13 +812,14 @@ corporateAdsRouter.post(
 // Public Sponsor Ticker Serving (Fair Multi-Company Rotation, Approved & Active Only)
 corporateAdsRouter.get('/ticker/active', async (_req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'public, max-age=45, stale-while-revalidate=120');
     await expireOverdueRecords();
     const nowIso = new Date().toISOString();
 
     const { data: candidates, error } = await supabaseAdmin
       .from('corporate_ticker_campaigns')
       .select(
-        '*, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_upgrade_active)'
+        'id, company_id, ticker_message, headline, full_description, cta_label, destination_url, brand_highlight_color, start_date, expiry_date, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_upgrade_active)'
       )
       .eq('status', 'Active')
       .eq('corporate_accounts.status', 'Approved')
@@ -807,7 +828,7 @@ corporateAdsRouter.get('/ticker/active', async (_req: Request, res: Response) =>
       .lte('corporate_subscriptions.start_date', nowIso)
       .order('last_served_at', { ascending: true, nullsFirst: true })
       .order('created_at', { ascending: true })
-      .limit(60);
+      .limit(40);
 
     if (error) {
       console.warn('[CorporateAds] ticker/active query notice:', error.message);
@@ -1160,7 +1181,7 @@ corporateAdsRouter.post('/auth/register', async (req: Request, res: Response) =>
         supporting_document_name: supportingDocName,
         status: 'Pending',
       })
-      .select()
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .single();
 
     if (insertErr || !insertedCompany) {
@@ -1244,7 +1265,7 @@ corporateAdsRouter.post('/auth/login', async (req: Request, res: Response) => {
 
     const { data: company } = await supabaseAdmin
       .from('corporate_accounts')
-      .select('*')
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .eq('auth_user_id', authData.user.id)
       .maybeSingle();
 
@@ -1421,7 +1442,7 @@ corporateAdsRouter.post('/auth/complete-application', async (req: Request, res: 
         supporting_document_name: supportingDocName,
         status: 'Pending',
       })
-      .select()
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .single();
 
     if (insertErr || !insertedCompany) {
@@ -1545,7 +1566,7 @@ corporateAdsRouter.post('/auth/reset-password', async (req: Request, res: Respon
 
     const { data: company } = await supabaseAdmin
       .from('corporate_accounts')
-      .select('*')
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .eq('auth_user_id', authData.user.id)
       .maybeSingle();
 
@@ -1598,7 +1619,7 @@ corporateAdsRouter.get('/me', requireCorporateAuth, async (req: Request, res: Re
 
     const { data: latestCompany } = await supabaseAdmin
       .from('corporate_accounts')
-      .select('*')
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .eq('id', company.id)
       .single();
 
@@ -1606,7 +1627,7 @@ corporateAdsRouter.get('/me', requireCorporateAuth, async (req: Request, res: Re
 
     const { data: latestSub } = await supabaseAdmin
       .from('corporate_subscriptions')
-      .select('*')
+      .select(CORPORATE_SUBSCRIPTION_COLUMNS)
       .eq('company_id', company.id)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -1730,7 +1751,7 @@ corporateAdsRouter.put('/profile', requireCorporateAuth, async (req: Request, re
         updated_at: new Date().toISOString(),
       })
       .eq('id', company.id)
-      .select()
+      .select(CORPORATE_ACCOUNT_COLUMNS)
       .single();
 
     if (error) {
@@ -1790,7 +1811,7 @@ corporateAdsRouter.post(
             updated_at: new Date().toISOString(),
           })
           .eq('id', company.id)
-          .select()
+          .select(CORPORATE_ACCOUNT_COLUMNS)
           .single();
 
         if (updateErr) {
@@ -1891,19 +1912,19 @@ async function verifyAndActivateCorporatePayment(params: {
     })
     .eq('id', payment.id)
     .neq('status', 'success')
-    .select()
+    .select(CORPORATE_PAYMENT_COLUMNS)
     .maybeSingle();
 
   // If another concurrent call already activated this payment, return existing records cleanly
   if (!claimedPayment) {
     const { data: existingPay } = await supabaseAdmin
       .from('corporate_payments')
-      .select('*')
+      .select(CORPORATE_PAYMENT_COLUMNS)
       .eq('id', payment.id)
       .single();
     const { data: existingSub } = await supabaseAdmin
       .from('corporate_subscriptions')
-      .select('*')
+      .select(CORPORATE_SUBSCRIPTION_COLUMNS)
       .eq('payment_reference', payment.reference)
       .maybeSingle();
     return {
@@ -1939,7 +1960,7 @@ async function verifyAndActivateCorporatePayment(params: {
           updated_at: nowIso,
         })
         .eq('id', targetSubId)
-        .select()
+        .select(CORPORATE_SUBSCRIPTION_COLUMNS)
         .maybeSingle();
       updatedSub = subRow || null;
 
@@ -1961,7 +1982,7 @@ async function verifyAndActivateCorporatePayment(params: {
   // Load authoritative plan configuration from DB
   const { data: plan } = await supabaseAdmin
     .from('corporate_subscription_plans')
-    .select('*')
+    .select(CORPORATE_PLAN_COLUMNS)
     .eq('id', payment.plan_id)
     .single();
 
@@ -1998,7 +2019,7 @@ async function verifyAndActivateCorporatePayment(params: {
       start_date: startDate.toISOString(),
       expiry_date: expiryDate.toISOString(),
     })
-    .select()
+    .select(CORPORATE_SUBSCRIPTION_COLUMNS)
     .single();
 
   if (subErr) {
@@ -2074,7 +2095,7 @@ corporateAdsRouter.post(
 
       const { data: plan } = await supabaseAdmin
         .from('corporate_subscription_plans')
-        .select('*')
+        .select(CORPORATE_PLAN_COLUMNS)
         .eq('id', targetPlanId)
         .maybeSingle();
 
@@ -2134,7 +2155,7 @@ corporateAdsRouter.post(
           status: 'pending',
           channel: 'paystack',
         })
-        .select()
+        .select('id, reference, amount_naira')
         .single();
 
       if (payInsertErr || !pendingPay) {
@@ -2228,7 +2249,7 @@ corporateAdsRouter.post(
 
       const { data: payment } = await supabaseAdmin
         .from('corporate_payments')
-        .select('*')
+        .select(CORPORATE_PAYMENT_COLUMNS)
         .eq('reference', reference)
         .eq('company_id', company.id)
         .maybeSingle();
@@ -2244,7 +2265,7 @@ corporateAdsRouter.post(
       if (payment.status === 'success') {
         const { data: sub } = await supabaseAdmin
           .from('corporate_subscriptions')
-          .select('*')
+          .select(CORPORATE_SUBSCRIPTION_COLUMNS)
           .eq('payment_reference', payment.reference)
           .maybeSingle();
         return res.json({
@@ -2314,7 +2335,7 @@ async function reconcilePendingPaymentsForCompany(companyId: string) {
   const cutoffIso = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
   const { data: pendingRows } = await supabaseAdmin
     .from('corporate_payments')
-    .select('*')
+    .select(CORPORATE_PAYMENT_COLUMNS)
     .eq('company_id', companyId)
     .eq('status', 'pending')
     .gte('created_at', cutoffIso)
@@ -2374,14 +2395,16 @@ corporateAdsRouter.post(
         getActiveSubscriptionForCompany(company.id),
         supabaseAdmin
           .from('corporate_subscriptions')
-          .select('*')
+          .select(CORPORATE_SUBSCRIPTION_COLUMNS)
           .eq('company_id', company.id)
-          .order('created_at', { ascending: false }),
+          .order('created_at', { ascending: false })
+          .limit(30),
         supabaseAdmin
           .from('corporate_payments')
-          .select('*')
+          .select(CORPORATE_PAYMENT_COLUMNS)
           .eq('company_id', company.id)
-          .order('created_at', { ascending: false }),
+          .order('created_at', { ascending: false })
+          .limit(50),
       ]);
 
       return res.json({
@@ -2412,7 +2435,7 @@ export async function handleCorporatePaystackWebhookEvent(event: {
 
     const { data: payment } = await supabaseAdmin
       .from('corporate_payments')
-      .select('*')
+      .select(CORPORATE_PAYMENT_COLUMNS)
       .eq('reference', reference)
       .maybeSingle();
 
@@ -2482,14 +2505,16 @@ corporateAdsRouter.get('/billing', requireCorporateAuth, async (req: Request, re
       getActiveSubscriptionForCompany(company.id),
       supabaseAdmin
         .from('corporate_subscriptions')
-        .select('*')
+        .select(CORPORATE_SUBSCRIPTION_COLUMNS)
         .eq('company_id', company.id)
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(30),
       supabaseAdmin
         .from('corporate_payments')
-        .select('*')
+        .select(CORPORATE_PAYMENT_COLUMNS)
         .eq('company_id', company.id)
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(50),
     ]);
 
     return res.json({
@@ -2514,9 +2539,10 @@ corporateAdsRouter.get('/campaigns', requireCorporateAuth, async (req: Request, 
 
     const { data, error } = await supabaseAdmin
       .from('corporate_ad_campaigns')
-      .select('*')
+      .select(CORPORATE_CAMPAIGN_COLUMNS)
       .eq('company_id', company.id)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(50);
 
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
@@ -2641,7 +2667,7 @@ corporateAdsRouter.post('/campaigns', requireCorporateAuth, async (req: Request,
           updated_at: new Date().toISOString(),
         })
         .eq('id', company.id)
-        .select()
+        .select(CORPORATE_ACCOUNT_COLUMNS)
         .single();
       if (updatedCo) nextCompany = updatedCo;
     }
@@ -2665,7 +2691,7 @@ corporateAdsRouter.post('/campaigns', requireCorporateAuth, async (req: Request,
         brand_highlight_color: validHighlightColor || '',
         status: initialStatus,
       })
-      .select()
+      .select(CORPORATE_CAMPAIGN_COLUMNS)
       .single();
 
     if (error || !created) {
@@ -2705,7 +2731,7 @@ corporateAdsRouter.patch(
 
       const { data: camp } = await supabaseAdmin
         .from('corporate_ad_campaigns')
-        .select('*')
+        .select(CORPORATE_CAMPAIGN_COLUMNS)
         .eq('id', id)
         .eq('company_id', company.id)
         .maybeSingle();
@@ -2725,7 +2751,7 @@ corporateAdsRouter.patch(
           .from('corporate_ad_campaigns')
           .update({ status: 'Paused', updated_at: nowIso })
           .eq('id', camp.id)
-          .select()
+          .select(CORPORATE_CAMPAIGN_COLUMNS)
           .single();
         return res.json({ success: true, campaign: mapCampaignRow(updated, company) });
       }
@@ -2776,7 +2802,7 @@ corporateAdsRouter.patch(
             updated_at: nowIso,
           })
           .eq('id', camp.id)
-          .select()
+          .select(CORPORATE_CAMPAIGN_COLUMNS)
           .single();
         return res.json({ success: true, campaign: mapCampaignRow(updated, company) });
       }
@@ -2858,7 +2884,7 @@ corporateAdsRouter.patch(
             updated_at: nowIso,
           })
           .eq('id', company.id)
-          .select()
+          .select(CORPORATE_ACCOUNT_COLUMNS)
           .single();
         if (updatedCo) nextCompany = updatedCo;
       }
@@ -2890,7 +2916,7 @@ corporateAdsRouter.patch(
           updated_at: nowIso,
         })
         .eq('id', camp.id)
-        .select()
+        .select(CORPORATE_CAMPAIGN_COLUMNS)
         .single();
 
       if (error) {
@@ -2961,9 +2987,10 @@ corporateAdsRouter.get(
 
       const { data, error } = await supabaseAdmin
         .from('corporate_ticker_campaigns')
-        .select('*')
+        .select(CORPORATE_TICKER_COLUMNS)
         .eq('company_id', company.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(50);
 
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
@@ -3097,7 +3124,7 @@ corporateAdsRouter.post(
             updated_at: new Date().toISOString(),
           })
           .eq('id', company.id)
-          .select()
+          .select(CORPORATE_ACCOUNT_COLUMNS)
           .single();
         if (updatedCo) nextCompany = updatedCo;
       }
@@ -3126,7 +3153,7 @@ corporateAdsRouter.post(
           brand_highlight_color: validHighlightColor || '',
           status: initialStatus,
         })
-        .select()
+        .select(CORPORATE_TICKER_COLUMNS)
         .single();
 
       if (error || !created) {
@@ -3167,7 +3194,7 @@ corporateAdsRouter.patch(
 
       const { data: camp } = await supabaseAdmin
         .from('corporate_ticker_campaigns')
-        .select('*')
+        .select(CORPORATE_TICKER_COLUMNS)
         .eq('id', id)
         .eq('company_id', company.id)
         .maybeSingle();
@@ -3190,7 +3217,7 @@ corporateAdsRouter.patch(
           .from('corporate_ticker_campaigns')
           .update({ status: 'Paused', updated_at: nowIso })
           .eq('id', camp.id)
-          .select()
+          .select(CORPORATE_TICKER_COLUMNS)
           .single();
         return res.json({ success: true, tickerCampaign: mapTickerCampaignRow(updated, company) });
       }
@@ -3241,7 +3268,7 @@ corporateAdsRouter.patch(
             updated_at: nowIso,
           })
           .eq('id', camp.id)
-          .select()
+          .select(CORPORATE_TICKER_COLUMNS)
           .single();
         return res.json({ success: true, tickerCampaign: mapTickerCampaignRow(updated, company) });
       }
@@ -3292,7 +3319,7 @@ corporateAdsRouter.patch(
       }
 
       const cleanShort =
-        shortMessage !== undefined ? String(shortMessage).trim() : (camp.ticker_message ?? camp.short_message ?? '');
+        shortMessage !== undefined ? String(shortMessage).trim() : (camp.ticker_message ?? (camp as any).short_message ?? '');
       if (cleanShort.length < 5 || cleanShort.length > 140) {
         return res.status(400).json({
           success: false,
@@ -3332,7 +3359,7 @@ corporateAdsRouter.patch(
             updated_at: nowIso,
           })
           .eq('id', company.id)
-          .select()
+          .select(CORPORATE_ACCOUNT_COLUMNS)
           .single();
         if (updatedCo) nextCompany = updatedCo;
       }
@@ -3366,7 +3393,7 @@ corporateAdsRouter.patch(
           updated_at: nowIso,
         })
         .eq('id', camp.id)
-        .select()
+        .select(CORPORATE_TICKER_COLUMNS)
         .single();
 
       if (error) {
@@ -3437,18 +3464,24 @@ corporateAdsRouter.get(
       const toParam = String(req.query.to || '').trim();
 
       const [companiesRes, plansRes, subsRes, paymentsRes, campaignsRes, tickerRes] = await Promise.all([
-        supabaseAdmin.from('corporate_accounts').select('id, status'),
-        supabaseAdmin.from('corporate_subscription_plans').select('id, name, is_active'),
-        supabaseAdmin.from('corporate_subscriptions').select('id, status, plan_id, plan_name_snapshot'),
-        supabaseAdmin.from('corporate_payments').select('*').order('created_at', { ascending: false }),
+        supabaseAdmin.from('corporate_accounts').select('id, status').limit(300),
+        supabaseAdmin.from('corporate_subscription_plans').select('id, name, is_active').limit(50),
+        supabaseAdmin.from('corporate_subscriptions').select('id, status, plan_id, plan_name_snapshot').limit(300),
+        supabaseAdmin
+          .from('corporate_payments')
+          .select('id, plan_id, plan_name_snapshot, status, amount_naira, paid_at, created_at')
+          .order('created_at', { ascending: false })
+          .limit(300),
         supabaseAdmin
           .from('corporate_ad_campaigns')
-          .select('id, status, impressions_count, clicks_count'),
+          .select('id, status, impressions_count, clicks_count')
+          .limit(300),
         supabaseAdmin
           .from('corporate_ticker_campaigns')
           .select(
             'id, status, impressions_count, bar_clicks_count, detail_views_count, website_clicks_count'
-          ),
+          )
+          .limit(300),
       ]);
 
       const allPayments = paymentsRes.data || [];
@@ -3583,8 +3616,9 @@ corporateAdsRouter.get(
 
       let q = supabaseAdmin
         .from('corporate_accounts')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select(CORPORATE_ACCOUNT_COLUMNS)
+        .order('created_at', { ascending: false })
+        .limit(150);
       if (status && COMPANY_STATUSES.has(status)) {
         q = q.eq('status', status);
       }
@@ -3704,7 +3738,7 @@ corporateAdsRouter.patch(
           updated_at: nowIso,
         })
         .eq('id', id)
-        .select()
+        .select(CORPORATE_ACCOUNT_COLUMNS)
         .single();
 
       if (error || !updated) {
@@ -3763,9 +3797,10 @@ corporateAdsRouter.get(
     try {
       const { data, error } = await supabaseAdmin
         .from('corporate_subscription_plans')
-        .select('*')
+        .select(CORPORATE_PLAN_COLUMNS)
         .order('sort_order', { ascending: true })
-        .order('monthly_price_naira', { ascending: true });
+        .order('monthly_price_naira', { ascending: true })
+        .limit(50);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -3855,7 +3890,7 @@ corporateAdsRouter.post(
           created_by: admin.id,
           updated_by: admin.id,
         })
-        .select()
+        .select(CORPORATE_PLAN_COLUMNS)
         .single();
 
       if (error) {
@@ -3892,7 +3927,7 @@ corporateAdsRouter.patch(
       const { id } = req.params;
       const { data: existing } = await supabaseAdmin
         .from('corporate_subscription_plans')
-        .select('*')
+        .select(CORPORATE_PLAN_COLUMNS)
         .eq('id', id)
         .maybeSingle();
 
@@ -3970,7 +4005,7 @@ corporateAdsRouter.patch(
           updated_at: new Date().toISOString(),
         })
         .eq('id', id)
-        .select()
+        .select(CORPORATE_PLAN_COLUMNS)
         .single();
 
       if (error) {
@@ -4007,8 +4042,9 @@ corporateAdsRouter.get(
       await expireOverdueRecords();
       const { data, error } = await supabaseAdmin
         .from('corporate_subscriptions')
-        .select('*, corporate_accounts(company_name, brand_name, official_email)')
-        .order('created_at', { ascending: false });
+        .select(`${CORPORATE_SUBSCRIPTION_COLUMNS}, corporate_accounts(company_name, brand_name, official_email)`)
+        .order('created_at', { ascending: false })
+        .limit(150);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -4035,8 +4071,9 @@ corporateAdsRouter.get(
       const status = String(req.query.status || '').trim();
       let q = supabaseAdmin
         .from('corporate_payments')
-        .select('*, corporate_accounts(company_name, brand_name, official_email)')
-        .order('created_at', { ascending: false });
+        .select(`${CORPORATE_PAYMENT_COLUMNS}, corporate_accounts(company_name, brand_name, official_email)`)
+        .order('created_at', { ascending: false })
+        .limit(150);
       if (status && ['pending', 'success', 'failed'].includes(status)) {
         q = q.eq('status', status);
       }
@@ -4070,8 +4107,9 @@ corporateAdsRouter.get(
 
       let q = supabaseAdmin
         .from('corporate_ad_campaigns')
-        .select('*, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)')
-        .order('created_at', { ascending: false });
+        .select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)`)
+        .order('created_at', { ascending: false })
+        .limit(150);
 
       if (status && CAMPAIGN_STATUSES.has(status)) {
         q = q.eq('status', status);
@@ -4114,7 +4152,7 @@ corporateAdsRouter.patch(
       const { action, rejectionReason = '', adminFeedback = '' } = req.body || {};
       const { data: camp } = await supabaseAdmin
         .from('corporate_ad_campaigns')
-        .select('*, corporate_accounts(*)')
+        .select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(id, status, company_name)`)
         .eq('id', id)
         .maybeSingle();
 
@@ -4132,7 +4170,10 @@ corporateAdsRouter.patch(
       };
 
       if (action === 'approve' || action === 'activate') {
-        if (camp.corporate_accounts?.status !== 'Approved') {
+        const corpAccount = Array.isArray((camp as any).corporate_accounts)
+          ? (camp as any).corporate_accounts[0]
+          : (camp as any).corporate_accounts;
+        if (corpAccount?.status !== 'Approved') {
           return res.status(400).json({
             success: false,
             error: 'Cannot activate campaign because the company is not Approved.',
@@ -4209,12 +4250,16 @@ corporateAdsRouter.patch(
         .from('corporate_ad_campaigns')
         .update(updates)
         .eq('id', id)
-        .select('*, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)')
+        .select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)`)
         .single();
 
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
+
+      const updatedCorpAccount = Array.isArray((updated as any).corporate_accounts)
+        ? (updated as any).corporate_accounts[0]
+        : (updated as any).corporate_accounts;
 
       await logCorporateAudit({
         actorUserId: admin.id,
@@ -4225,7 +4270,7 @@ corporateAdsRouter.patch(
         targetId: id,
         details: {
           campaignName: updated.campaign_name,
-          companyName: updated.corporate_accounts?.company_name,
+          companyName: updatedCorpAccount?.company_name,
           status: updated.status,
           rejectionReason: updated.rejection_reason,
         },
@@ -4245,7 +4290,7 @@ corporateAdsRouter.get(
     try {
       const { data, error } = await supabaseAdmin
         .from('corporate_ad_audit_logs')
-        .select('*')
+        .select(CORPORATE_AUDIT_COLUMNS)
         .order('created_at', { ascending: false })
         .limit(100);
       if (error) {
@@ -4273,8 +4318,9 @@ corporateAdsRouter.get(
 
       let q = supabaseAdmin
         .from('corporate_ticker_campaigns')
-        .select('*, corporate_accounts(company_name, brand_name, status, brand_highlight_color)')
-        .order('created_at', { ascending: false });
+        .select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(company_name, brand_name, status, brand_highlight_color)`)
+        .order('created_at', { ascending: false })
+        .limit(150);
 
       if (status && CAMPAIGN_STATUSES.has(status)) {
         q = q.eq('status', status);
@@ -4318,7 +4364,7 @@ corporateAdsRouter.patch(
       const { action, rejectionReason = '', adminFeedback = '' } = req.body || {};
       const { data: camp } = await supabaseAdmin
         .from('corporate_ticker_campaigns')
-        .select('*, corporate_accounts(*)')
+        .select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(id, status, company_name)`)
         .eq('id', id)
         .maybeSingle();
 
@@ -4336,7 +4382,10 @@ corporateAdsRouter.patch(
       };
 
       if (action === 'approve' || action === 'activate') {
-        if (camp.corporate_accounts?.status !== 'Approved') {
+        const tickerCorpAccount = Array.isArray((camp as any).corporate_accounts)
+          ? (camp as any).corporate_accounts[0]
+          : (camp as any).corporate_accounts;
+        if (tickerCorpAccount?.status !== 'Approved') {
           return res.status(400).json({
             success: false,
             error: 'Cannot activate ticker ad because the company is not Approved.',
@@ -4424,12 +4473,16 @@ corporateAdsRouter.patch(
         .from('corporate_ticker_campaigns')
         .update(updates)
         .eq('id', id)
-        .select('*, corporate_accounts(company_name, brand_name, status, brand_highlight_color)')
+        .select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(company_name, brand_name, status, brand_highlight_color)`)
         .single();
 
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
+
+      const updatedTickerCorpAccount = Array.isArray((updated as any).corporate_accounts)
+        ? (updated as any).corporate_accounts[0]
+        : (updated as any).corporate_accounts;
 
       await logCorporateAudit({
         actorUserId: admin.id,
@@ -4440,7 +4493,7 @@ corporateAdsRouter.patch(
         targetId: id,
         details: {
           campaignName: updated.campaign_name,
-          companyName: updated.corporate_accounts?.company_name,
+          companyName: updatedTickerCorpAccount?.company_name,
           status: updated.status,
           rejectionReason: updated.rejection_reason,
         },

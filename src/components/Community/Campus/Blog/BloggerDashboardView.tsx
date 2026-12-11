@@ -1025,6 +1025,8 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                         <img
                           src={b.imageUrl}
                           alt={b.caption || 'Article media'}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full max-h-[420px] object-cover rounded-2xl"
                         />
@@ -1131,6 +1133,8 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                       <img
                         src={coverImageUrl}
                         alt="Cover preview"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-24 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
                       />
@@ -1309,6 +1313,8 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                               <img
                                 src={block.imageUrl}
                                 alt="Inline block"
+                                loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 className="h-16 w-28 object-cover rounded-lg border border-slate-200 dark:border-slate-700"
                               />

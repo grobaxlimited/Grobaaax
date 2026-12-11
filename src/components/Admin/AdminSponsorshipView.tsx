@@ -524,7 +524,7 @@ export function AdminSponsorshipView() {
 
                     {camp.banner && (
                       <div className="rounded-xl overflow-hidden max-h-56 border border-slate-200 dark:border-slate-800 shadow-xs">
-                        <img src={camp.banner} alt={camp.title} className="w-full h-full object-cover" />
+                        <img src={camp.banner} alt={camp.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       </div>
                     )}
 
@@ -635,7 +635,7 @@ export function AdminSponsorshipView() {
                       {/* Banner Preview if Feed Ad */}
                       {camp.banner && (
                         <div className="rounded-xl overflow-hidden max-h-40 border border-slate-200 dark:border-slate-800">
-                          <img src={camp.banner} alt={camp.title} className="w-full h-full object-cover" />
+                          <img src={camp.banner} alt={camp.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         </div>
                       )}
 
@@ -864,7 +864,7 @@ export function AdminSponsorshipView() {
                 />
                 {formData.banner && (
                   <div className="mt-2 rounded-xl overflow-hidden max-h-36 border border-slate-200 dark:border-slate-700 relative group">
-                    <img src={formData.banner} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={formData.banner} alt="Preview" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, banner: '' }))}

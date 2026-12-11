@@ -213,6 +213,8 @@ export const CampusStudentProfileModal: React.FC<CampusStudentProfileModalProps>
             <img
               src={avatarUrl}
               alt={student.name}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-16 h-16 rounded-2xl object-cover border-2 border-blue-500/20 bg-slate-100 dark:bg-slate-800 shrink-0"
               onError={(e) => {
@@ -363,6 +365,8 @@ export const CampusStudentProfileModal: React.FC<CampusStudentProfileModalProps>
                         <img
                           src={uAvatar}
                           alt={u.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                         />
                         <div className="min-w-0">

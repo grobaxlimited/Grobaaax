@@ -521,8 +521,10 @@ export function AdminEventsView() {
                 {/* Card Cover & Badges */}
                 <div className="relative h-40 w-full bg-slate-950 overflow-hidden">
                   <img
-                    src={ev.imageUrl || ev.image || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80'}
+                    src={ev.imageUrl || ev.image || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75'}
                     alt={ev.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover opacity-80"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
@@ -911,8 +913,10 @@ export function AdminEventsView() {
                   {/* Image Preview Box */}
                   <div className="relative h-24 rounded-2xl bg-slate-950 overflow-hidden border border-slate-200 dark:border-slate-800">
                     <img
-                      src={imageUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80'}
+                      src={imageUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75'}
                       alt="Event Preview"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =

@@ -87,7 +87,7 @@ export async function fetchCampusSkillCategories(): Promise<CampusSkillCategory[
   try {
     const { data, error } = await supabase
       .from('campus_skill_categories')
-      .select('*')
+      .select('id, slug, name, group_name, icon, is_active, sort_order')
       .eq('is_active', true)
       .order('sort_order', { ascending: true });
     if (!error && data && data.length > 0) {
@@ -537,19 +537,59 @@ export async function fetchCampusStudents(params: {
   const targetSkill = (skill || '').trim().toLowerCase();
   const studentsMap = new Map<string, CampusStudentCard>();
 
-  // Preload relational student_skills directly if backend API wasn't reachable
-  const userSkillsMap = new Map<string, { skills: string[]; skillIds: string[] }>();
+  // 1. Read joined members from campus_memberships first (bounded) so we only enrich relevant users/skills
+  const rawUsersMap = new Map<string, any>();
+  const matchedMembers: Array<{ memberId: string; data: CampusMembership }> = [];
+  const memberIdsToFetch: string[] = [];
+
   try {
-    const { data: skillRows } = await supabase
-      .from('student_skills')
-      .select('user_id, skill_id, skill_name');
-    for (const row of skillRows || []) {
-      const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
-      if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
-      if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
-      userSkillsMap.set(row.user_id, entry);
+    const memRef = collection(db, CAMPUS_MEMBERSHIPS_COLLECTION);
+    const memSnap = await getDocs(query(memRef, limit(100)));
+    memSnap.forEach((d) => {
+      const data = d.data() as CampusMembership;
+      const memberId = data.userId || d.id;
+      if (!memberId || memberId.startsWith('scholar_peer_') || data.status === 'suspended') {
+        return;
+      }
+      const mInst = (data.institution || '').trim().toLowerCase();
+      if (mInst && !(mInst === targetInst || mInst.includes(targetInst) || targetInst.includes(mInst))) {
+        return;
+      }
+      matchedMembers.push({ memberId, data });
+      memberIdsToFetch.push(memberId);
+    });
+  } catch (err) {
+    console.warn('Direct Firestore campus_memberships read notice:', err);
+  }
+
+  // Preload relational student_skills + user profiles ONLY for relevant members (not entire tables)
+  const userSkillsMap = new Map<string, { skills: string[]; skillIds: string[] }>();
+  if (memberIdsToFetch.length > 0) {
+    try {
+      const { data: skillRows } = await supabase
+        .from('student_skills')
+        .select('user_id, skill_id, skill_name')
+        .in('user_id', memberIdsToFetch.slice(0, 100));
+      for (const row of skillRows || []) {
+        const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
+        if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
+        if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
+        userSkillsMap.set(row.user_id, entry);
+      }
+    } catch {}
+
+    try {
+      const { data: userRows } = await supabase
+        .from('users')
+        .select('id, data')
+        .in('id', memberIdsToFetch.slice(0, 100));
+      for (const row of userRows || []) {
+        if (row?.id && row?.data) rawUsersMap.set(row.id, row.data);
+      }
+    } catch (err) {
+      console.warn('Scoped users enrichment notice:', err);
     }
-  } catch {}
+  }
 
   const matchesSkill = (skillsList: string[], skillIdsList: string[]) => {
     if (!targetSkill) return true;
@@ -559,29 +599,9 @@ export async function fetchCampusStudents(params: {
     );
   };
 
-  // 1. Preload users lookup map for enriching joined Campus members (never expose unjoined users)
-  const rawUsersMap = new Map<string, any>();
+  // 2. Build student cards strictly from matched joined members
   try {
-    const usersRef = collection(db, 'users');
-    const usersSnap = await getDocs(query(usersRef, limit(250)));
-    usersSnap.forEach((d) => {
-      rawUsersMap.set(d.id, d.data());
-    });
-  } catch (err) {
-    console.warn('Direct Firestore users read notice:', err);
-  }
-
-  // 2. Strictly read ONLY joined members from campus_memberships collection
-  try {
-    const memRef = collection(db, CAMPUS_MEMBERSHIPS_COLLECTION);
-    const memSnap = await getDocs(query(memRef, limit(250)));
-    memSnap.forEach((d) => {
-      const data = d.data() as CampusMembership;
-      const memberId = data.userId || d.id;
-      if (!memberId || memberId.startsWith('scholar_peer_') || data.status === 'suspended') {
-        return;
-      }
-
+    matchedMembers.forEach(({ memberId, data }) => {
       const rawUser = rawUsersMap.get(memberId);
       const acctStatus = String(rawUser?.accountStatus || rawUser?.status || 'active').toLowerCase();
       if (['suspended', 'deleted', 'banned', 'disabled'].includes(acctStatus)) {
@@ -756,39 +776,72 @@ export function subscribeCampusConnections(
   }
 
   try {
-    const qRef = collection(db, CAMPUS_REQUESTS_COLLECTION);
-    const unsubscribe = onSnapshot(
-      qRef,
+    const colRef = collection(db, CAMPUS_REQUESTS_COLLECTION);
+    const sentQuery = query(colRef, where('senderId', '==', userId), limit(30));
+    const receivedQuery = query(colRef, where('recipientId', '==', userId), limit(30));
+
+    let sentItems: CampusConnectionRequest[] = [];
+    let receivedItems: CampusConnectionRequest[] = [];
+
+    const emitMerged = () => {
+      const received: CampusConnectionRequest[] = [];
+      const sent: CampusConnectionRequest[] = [];
+      const acceptedMap = new Map<string, CampusConnectionRequest>();
+
+      for (const item of receivedItems) {
+        if (item.status === 'PENDING') {
+          received.push(item);
+        } else if (item.status === 'ACCEPTED') {
+          acceptedMap.set(item.id, item);
+        }
+      }
+      for (const item of sentItems) {
+        if (item.status === 'PENDING' || item.status === 'REJECTED') {
+          sent.push(item);
+        } else if (item.status === 'ACCEPTED') {
+          acceptedMap.set(item.id, item);
+        }
+      }
+
+      onUpdate({
+        received,
+        sent,
+        accepted: Array.from(acceptedMap.values()),
+      });
+    };
+
+    const unsubSent = onSnapshot(
+      sentQuery,
       (snapshot) => {
-        const received: CampusConnectionRequest[] = [];
-        const sent: CampusConnectionRequest[] = [];
-        const accepted: CampusConnectionRequest[] = [];
-
-        snapshot.forEach((docSnap) => {
-          const item = { ...docSnap.data(), id: docSnap.id } as CampusConnectionRequest;
-          if (item.recipientId === userId) {
-            if (item.status === 'PENDING') {
-              received.push(item);
-            } else if (item.status === 'ACCEPTED') {
-              accepted.push(item);
-            }
-          } else if (item.senderId === userId) {
-            if (item.status === 'PENDING' || item.status === 'REJECTED') {
-              sent.push(item);
-            } else if (item.status === 'ACCEPTED') {
-              accepted.push(item);
-            }
-          }
-        });
-
-        onUpdate({ received, sent, accepted });
+        sentItems = snapshot.docs.map((docSnap) => ({
+          ...docSnap.data(),
+          id: docSnap.id,
+        } as CampusConnectionRequest));
+        emitMerged();
       },
       (error) => {
-        console.warn('Real-time connection listener notice:', error);
+        console.warn('Real-time sent connection listener notice:', error);
       }
     );
 
-    return unsubscribe;
+    const unsubReceived = onSnapshot(
+      receivedQuery,
+      (snapshot) => {
+        receivedItems = snapshot.docs.map((docSnap) => ({
+          ...docSnap.data(),
+          id: docSnap.id,
+        } as CampusConnectionRequest));
+        emitMerged();
+      },
+      (error) => {
+        console.warn('Real-time received connection listener notice:', error);
+      }
+    );
+
+    return () => {
+      unsubSent();
+      unsubReceived();
+    };
   } catch (err) {
     console.warn('Error setting up campus connections listener:', err);
     return () => {};

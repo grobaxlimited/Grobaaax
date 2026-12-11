@@ -403,36 +403,86 @@ async function corporateFetch<T = any>(
 // Public endpoints (Plans + School Blog Ad Serving & Deduplicated Tracking)
 // ---------------------------------------------------------------------------
 
+const PUBLIC_PLANS_TTL_MS = 5 * 60_000;
+let _publicPlansCache: { ts: number; data: { success: boolean; plans: CorporatePlan[]; error?: string } } | null = null;
+let _publicPlansInFlight: Promise<{ success: boolean; plans: CorporatePlan[]; error?: string }> | null = null;
+
+const BLOG_AD_TTL_MS = 60_000;
+const _blogAdCache = new Map<string, { ts: number; data: { success: boolean; ad: PublicSponsoredBlogAd | null } }>();
+const _blogAdInFlight = new Map<string, Promise<{ success: boolean; ad: PublicSponsoredBlogAd | null }>>();
+
+const TICKER_ADS_TTL_MS = 120_000;
+let _tickerAdsCache: { ts: number; data: { success: boolean; items: PublicSponsorTickerItem[] } } | null = null;
+let _tickerAdsInFlight: Promise<{ success: boolean; items: PublicSponsorTickerItem[] }> | null = null;
+
 export async function fetchPublicCorporatePlans(): Promise<{
   success: boolean;
   plans: CorporatePlan[];
   error?: string;
 }> {
-  const data = await corporateFetch<{ plans?: CorporatePlan[] }>('/plans', { method: 'GET' }, 'none');
-  return {
-    success: Boolean(data.success),
-    plans: Array.isArray(data.plans) ? data.plans : [],
-    error: data.error,
-  };
+  if (_publicPlansCache && Date.now() - _publicPlansCache.ts < PUBLIC_PLANS_TTL_MS) {
+    return _publicPlansCache.data;
+  }
+  if (_publicPlansInFlight) return _publicPlansInFlight;
+
+  _publicPlansInFlight = (async () => {
+    try {
+      const data = await corporateFetch<{ plans?: CorporatePlan[] }>('/plans', { method: 'GET' }, 'none');
+      const result = {
+        success: Boolean(data.success),
+        plans: Array.isArray(data.plans) ? data.plans : [],
+        error: data.error,
+      };
+      if (result.success) {
+        _publicPlansCache = { ts: Date.now(), data: result };
+      }
+      return result;
+    } finally {
+      _publicPlansInFlight = null;
+    }
+  })();
+
+  return _publicPlansInFlight;
 }
 
 export async function serveSchoolBlogAd(params: {
   articleId?: string;
   institutionId?: string;
 }): Promise<{ success: boolean; ad: PublicSponsoredBlogAd | null }> {
+  const key = `${params.articleId || ''}::${params.institutionId || ''}`;
+  const cached = _blogAdCache.get(key);
+  if (cached && Date.now() - cached.ts < BLOG_AD_TTL_MS) {
+    return cached.data;
+  }
+  const inflight = _blogAdInFlight.get(key);
+  if (inflight) return inflight;
+
   const qs = new URLSearchParams();
   if (params.articleId) qs.set('articleId', params.articleId);
   if (params.institutionId) qs.set('institutionId', params.institutionId);
-  try {
-    const res = await fetch(
-      `/api/corporate/serve-ad${qs.toString() ? `?${qs.toString()}` : ''}`,
-      { method: 'GET' }
-    );
-    const data = await parseJsonSafe<{ success?: boolean; ad?: PublicSponsoredBlogAd | null }>(res);
-    return { success: Boolean(data.success), ad: data.ad || null };
-  } catch {
-    return { success: false, ad: null };
-  }
+
+  const req = (async () => {
+    try {
+      const res = await fetch(
+        `/api/corporate/serve-ad${qs.toString() ? `?${qs.toString()}` : ''}`,
+        { method: 'GET' }
+      );
+      const data = await parseJsonSafe<{ success?: boolean; ad?: PublicSponsoredBlogAd | null }>(res);
+      const result = { success: Boolean(data.success), ad: data.ad || null };
+      if (result.success) {
+        if (_blogAdCache.size > 50) _blogAdCache.clear();
+        _blogAdCache.set(key, { ts: Date.now(), data: result });
+      }
+      return result;
+    } catch {
+      return { success: false, ad: null };
+    } finally {
+      _blogAdInFlight.delete(key);
+    }
+  })();
+
+  _blogAdInFlight.set(key, req);
+  return req;
 }
 
 export async function recordCorporateAdImpression(params: {
@@ -492,16 +542,31 @@ export async function fetchActiveSponsorTickerAds(): Promise<{
   success: boolean;
   items: PublicSponsorTickerItem[];
 }> {
-  try {
-    const res = await fetch('/api/corporate/ticker/active', { method: 'GET' });
-    const data = await parseJsonSafe<{ success?: boolean; items?: PublicSponsorTickerItem[] }>(res);
-    return {
-      success: Boolean(data.success),
-      items: Array.isArray(data.items) ? data.items : [],
-    };
-  } catch {
-    return { success: false, items: [] };
+  if (_tickerAdsCache && Date.now() - _tickerAdsCache.ts < TICKER_ADS_TTL_MS) {
+    return _tickerAdsCache.data;
   }
+  if (_tickerAdsInFlight) return _tickerAdsInFlight;
+
+  _tickerAdsInFlight = (async () => {
+    try {
+      const res = await fetch('/api/corporate/ticker/active', { method: 'GET' });
+      const data = await parseJsonSafe<{ success?: boolean; items?: PublicSponsorTickerItem[] }>(res);
+      const result = {
+        success: Boolean(data.success),
+        items: Array.isArray(data.items) ? data.items : [],
+      };
+      if (result.success) {
+        _tickerAdsCache = { ts: Date.now(), data: result };
+      }
+      return result;
+    } catch {
+      return { success: false, items: [] };
+    } finally {
+      _tickerAdsInFlight = null;
+    }
+  })();
+
+  return _tickerAdsInFlight;
 }
 
 export async function recordSponsorTickerEvents(params: {

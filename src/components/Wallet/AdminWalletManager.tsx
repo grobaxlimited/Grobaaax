@@ -682,6 +682,8 @@ export const AdminWalletManager: React.FC = () => {
                     <img
                       src={target.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${target.id}`}
                       alt={target.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-10 h-10 rounded-full bg-slate-800 border border-emerald-500/20"
                     />
                     <div>

@@ -374,6 +374,8 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
                 <img
                   src={notification.senderAvatar}
                   alt={notification.senderName || 'Scholar'}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-2xl object-cover border-2 border-blue-500/40 shrink-0 shadow-sm"
                 />
               ) : (

@@ -51,7 +51,7 @@ export const AdvertisementTicker: React.FC = () => {
     setIsPaused(false);
   }, [activeTab]);
 
-  // Fetch approved & active corporate Sponsor Ticker ads from shared backend
+  // Fetch approved & active corporate Sponsor Ticker ads once (cached via corporateAdsService)
   useEffect(() => {
     let mounted = true;
     fetchActiveSponsorTickerAds().then((res) => {
@@ -62,7 +62,7 @@ export const AdvertisementTicker: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [activeTab]);
+  }, []);
 
   const unifiedSponsors = useMemo<UnifiedTickerSponsor[]>(() => {
     const corpList: UnifiedTickerSponsor[] = corporateItems.map((item) => ({
@@ -266,6 +266,8 @@ export const AdvertisementTicker: React.FC = () => {
                                     <img
                                       src={sponsor.logoUrl}
                                       alt={`${sponsor.brandName} logo`}
+                                      loading="lazy"
+                                      decoding="async"
                                       referrerPolicy="no-referrer"
                                       onError={() =>
                                         setBrokenLogos((prev) => ({ ...prev, [sponsor.id]: true }))
@@ -336,6 +338,8 @@ export const AdvertisementTicker: React.FC = () => {
                                 <img
                                   src={selectedSponsor.logoUrl}
                                   alt={`${selectedSponsor.brandName} logo`}
+                                  loading="lazy"
+                                  decoding="async"
                                   referrerPolicy="no-referrer"
                                   onError={() =>
                                     setBrokenLogos((prev) => ({

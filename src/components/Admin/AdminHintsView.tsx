@@ -7,12 +7,13 @@ import {
   HintStatus,
 } from '../../types';
 import {
-  subscribeToCompetitionHints,
+  fetchCompetitionHints,
   createCompetitionHint,
   updateCompetitionHint,
   deleteCompetitionHint,
   getCachedCompetitionHints,
 } from '../../lib/hintsService';
+import { useSWR } from '../../lib/swrCache';
 import { grobaxNotificationService } from '../../lib/notificationService';
 import {
   Lightbulb,
@@ -87,23 +88,29 @@ export function AdminHintsView() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Subscribe to real-time hints
-  useEffect(() => {
-    const unsub = subscribeToCompetitionHints(
-      (updatedHints) => {
-        setHints(updatedHints);
-        setLoading(false);
-      },
-      (err) => {
-        console.warn('Admin hints listener error:', err);
-        setLoading(false);
-      }
-    );
+  const {
+    data: swrHints,
+    isLoading: swrLoading,
+    mutate: mutateHints,
+  } = useSWR('competition_hints', () => fetchCompetitionHints(), {
+    fallbackData: getCachedCompetitionHints(),
+  });
 
-    return () => {
-      if (unsub) unsub();
+  useEffect(() => {
+    if (Array.isArray(swrHints)) {
+      setHints(swrHints);
+    }
+    setLoading(swrLoading && hints.length === 0);
+  }, [swrHints, swrLoading]);
+
+  useEffect(() => {
+    const onHintsUpdated = () => {
+      setHints(getCachedCompetitionHints());
+      void mutateHints();
     };
-  }, []);
+    window.addEventListener('grobax_hints_updated', onHintsUpdated);
+    return () => window.removeEventListener('grobax_hints_updated', onHintsUpdated);
+  }, [mutateHints]);
 
   // Stats calculation
   const stats = useMemo(() => {

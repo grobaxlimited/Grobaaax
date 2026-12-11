@@ -60,12 +60,14 @@ export const EventDetailsModal: React.FC<EventDetailsModalProps> = ({ event, onC
         {/* Cover Hero Banner */}
         <div className="relative h-52 sm:h-64 w-full bg-slate-950 overflow-hidden">
           <img
-            src={event.imageUrl || event.image || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80'}
+            src={event.imageUrl || event.image || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75'}
             alt={event.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover opacity-85"
             onError={(e) => {
               (e.target as HTMLImageElement).src =
-                'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80';
+                'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75';
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />

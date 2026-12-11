@@ -138,6 +138,7 @@ export const CampusView: React.FC = () => {
     followingCount: 0,
   });
   const [students, setStudents] = useState<CampusStudentCard[]>([]);
+  const [visibleStudentsCount, setVisibleStudentsCount] = useState<number>(15);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [feedbackToast, setFeedbackToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -176,6 +177,10 @@ export const CampusView: React.FC = () => {
   const [blogInstitutionName, setBlogInstitutionName] = useState<string>(homeInstitutionName);
   const [blogInstitutionCategory, setBlogInstitutionCategory] = useState<string>(homeInstitutionCategory);
   const [isCrossCampusUpgradeModalOpen, setIsCrossCampusUpgradeModalOpen] = useState(false);
+
+  useEffect(() => {
+    setVisibleStudentsCount(15);
+  }, [selectedDepartment, searchQuery, selectedSkillFilter, activeInstitutionName]);
 
   // Sync if home school loads from Firestore
   useEffect(() => {
@@ -1151,7 +1156,7 @@ export const CampusView: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {students.map((student) => (
+                  {students.slice(0, visibleStudentsCount).map((student) => (
                     <CampusStudentRow
                       key={student.id}
                       student={student}
@@ -1166,6 +1171,17 @@ export const CampusView: React.FC = () => {
                       }}
                     />
                   ))}
+                  {visibleStudentsCount < students.length && (
+                    <div className="flex justify-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleStudentsCount((prev) => prev + 15)}
+                        className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                      >
+                        Load More Scholars ({students.length - visibleStudentsCount} remaining)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

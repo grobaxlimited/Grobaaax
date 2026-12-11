@@ -161,12 +161,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               src={
                 (product.imageUrls && product.imageUrls[0]) ||
                 (product as any).images?.[0] ||
-                'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80'
+                'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=480&auto=format&fit=crop&q=75'
               }
               alt={product.productName}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
               onError={(e) => {
-                (e.target as any).src = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80';
+                (e.target as any).src = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=480&auto=format&fit=crop&q=75';
               }}
             />
             {product.condition && (
@@ -210,8 +212,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img
-                src={product.sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                src={product.sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'}
                 alt={product.sellerName}
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 rounded-full object-cover border-2 border-blue-900/30"
               />
               <div>

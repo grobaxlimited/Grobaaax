@@ -21,6 +21,8 @@ import {
   deleteDocFromSupabase,
   queryDocsFromSupabase,
   subscribeToSupabase,
+  markSupabaseQuotaRestricted,
+  isQuotaRestrictionError,
 } from './supabase';
 
 export {
@@ -724,6 +726,13 @@ export async function signInWithEmailAndPassword(authInstance: any, email: strin
     password: pass,
   });
 
+  if (error && isQuotaRestrictionError(error)) {
+    markSupabaseQuotaRestricted(error);
+    const quotaErr: any = new Error(error.message);
+    quotaErr.code = 'auth/service-quota-exceeded';
+    throw quotaErr;
+  }
+
   // If Supabase returns an error mentioning email confirmation, auto-confirm using admin API and retry
   const errMsg = String(error?.message || '').toLowerCase();
   if (
@@ -753,6 +762,12 @@ export async function signInWithEmailAndPassword(authInstance: any, email: strin
   }
 
   if (error) {
+    if (isQuotaRestrictionError(error)) {
+      markSupabaseQuotaRestricted(error);
+      const quotaErr: any = new Error(error.message);
+      quotaErr.code = 'auth/service-quota-exceeded';
+      throw quotaErr;
+    }
     throw new Error(error.message);
   }
 
@@ -772,7 +787,12 @@ export async function createUserWithEmailAndPassword(authInstance: any, email: s
   });
 
   const adminErrMsg = String(adminErr?.message || '').toLowerCase();
-  if (!adminErr && adminData?.user) {
+  if (adminErr && isQuotaRestrictionError(adminErr)) {
+    markSupabaseQuotaRestricted(adminErr);
+    const quotaErr: any = new Error(adminErr.message);
+    quotaErr.code = 'auth/service-quota-exceeded';
+    throw quotaErr;
+  } else if (!adminErr && adminData?.user) {
     user = adminData.user;
   } else if (
     adminErr &&
@@ -787,6 +807,12 @@ export async function createUserWithEmailAndPassword(authInstance: any, email: s
     });
 
     if (signUpErr) {
+      if (isQuotaRestrictionError(signUpErr)) {
+        markSupabaseQuotaRestricted(signUpErr);
+        const quotaErr: any = new Error(signUpErr.message);
+        quotaErr.code = 'auth/service-quota-exceeded';
+        throw quotaErr;
+      }
       throw new Error(signUpErr.message);
     }
 
@@ -809,6 +835,12 @@ export async function createUserWithEmailAndPassword(authInstance: any, email: s
   } else if (user) {
     handleSupabaseUser(user);
   } else if (sessionErr) {
+    if (isQuotaRestrictionError(sessionErr)) {
+      markSupabaseQuotaRestricted(sessionErr);
+      const quotaErr: any = new Error(sessionErr.message);
+      quotaErr.code = 'auth/service-quota-exceeded';
+      throw quotaErr;
+    }
     throw new Error(sessionErr.message);
   }
 
@@ -818,6 +850,12 @@ export async function createUserWithEmailAndPassword(authInstance: any, email: s
 export async function sendPasswordResetEmail(authInstance: any, email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
   if (error) {
+    if (isQuotaRestrictionError(error)) {
+      markSupabaseQuotaRestricted(error);
+      const quotaErr: any = new Error(error.message);
+      quotaErr.code = 'auth/service-quota-exceeded';
+      throw quotaErr;
+    }
     throw new Error(error.message);
   }
 }

@@ -669,6 +669,8 @@ export const WalletModal: React.FC = () => {
                     <img
                       src={currentUser.avatar || currentUser.profileImage}
                       alt={currentUser.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-slate-300 dark:border-slate-700 shadow-sm bg-slate-100 dark:bg-slate-800"
                       referrerPolicy="no-referrer"
                     />

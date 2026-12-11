@@ -469,6 +469,8 @@ export const SchoolBlogArticleView: React.FC<SchoolBlogArticleViewProps> = ({
                 <img
                   src={authorAvatarUrl}
                   alt={article.authorName || 'School Blogger'}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-7 h-7 rounded-lg object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shrink-0"
                   onError={(e) => {
@@ -536,6 +538,8 @@ export const SchoolBlogArticleView: React.FC<SchoolBlogArticleViewProps> = ({
               <img
                 src={article.coverImageUrl}
                 alt={article.title}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -580,6 +584,8 @@ export const SchoolBlogArticleView: React.FC<SchoolBlogArticleViewProps> = ({
                       <img
                         src={block.imageUrl}
                         alt={block.caption || article.title}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full max-h-[480px] object-cover"
                       />

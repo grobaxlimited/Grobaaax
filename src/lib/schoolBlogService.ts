@@ -60,6 +60,7 @@ export interface SchoolBlogArticleDetailResponse {
 const HOMEPAGE_CACHE_PREFIX = 'grbx_sb_home_v1_';
 const HOMEPAGE_LOCAL_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const PREFETCH_COOLDOWN_MS = 20 * 1000;
+const HOMEPAGE_FRESH_TTL_MS = 60 * 1000;
 const ARTICLE_CACHE_TTL_MS = 30 * 1000;
 
 const homepageMemoryCache = new Map<string, { ts: number; data: SchoolBlogHomepageResponse }>();
@@ -253,6 +254,13 @@ export async function fetchSchoolBlogHomepage(params: {
   const dedupeKey = isUnfilteredAll
     ? makeHomepageCacheKey(params.institutionKey, params.userId)
     : `${makeHomepageCacheKey(params.institutionKey, params.userId)}::${params.category || ''}::${params.search || ''}`;
+
+  if (isUnfilteredAll) {
+    const freshMem = homepageMemoryCache.get(dedupeKey);
+    if (freshMem?.data?.success && freshMem.data.blog && Date.now() - freshMem.ts < HOMEPAGE_FRESH_TTL_MS) {
+      return freshMem.data;
+    }
+  }
 
   const existingInflight = inflightHomepageRequests.get(dedupeKey);
   if (existingInflight) {

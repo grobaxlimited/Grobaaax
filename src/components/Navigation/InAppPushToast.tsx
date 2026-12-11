@@ -326,6 +326,8 @@ export const InAppPushToast: React.FC = () => {
                 <img
                   src={activeToast.senderAvatar}
                   alt={activeToast.senderName || 'Scholar'}
+                  loading="lazy"
+                  decoding="async"
                   className="w-8 h-8 rounded-full object-cover border border-blue-400/40 shrink-0"
                 />
               ) : (

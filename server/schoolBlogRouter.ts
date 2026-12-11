@@ -20,11 +20,28 @@ import { dispatchExternalPush, resolvePushCategory } from './pushService';
 
 export const schoolBlogRouter = Router();
 
+const SCHOOL_BLOG_COLUMNS =
+  'institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at';
+const ASSIGNMENT_COLUMNS =
+  'id, institution_id, institution_name, user_id, user_name, department, level, status, appointed_by, appointed_by_name, appointed_at, ended_by, ended_at, end_reason, created_at, updated_at';
+const APPLICATION_COLUMNS =
+  'id, applicant_user_id, institution_id, institution_name, applicant_name, department, level, reason, experience, additional_info, status, reviewed_by, reviewer_name, review_notes, reviewed_at, created_at, updated_at';
 const HOMEPAGE_ARTICLE_COLUMNS =
   'id, blog_institution_id, institution_name, author_user_id, author_name, title, slug, excerpt, category, cover_image_url, status, eligible_views_count, qualifying_views_count, reactions_count, published_at, created_at, updated_at';
+const ADMIN_OVERVIEW_ARTICLE_COLUMNS = `${HOMEPAGE_ARTICLE_COLUMNS}, moderation_reason, moderated_by, moderated_at`;
+const REWARD_ARTICLE_COLUMNS =
+  'id, blog_institution_id, institution_name, author_user_id, author_name, title, category, status, eligible_views_count, qualifying_views_count, published_at, created_at, updated_at';
+const FULL_ARTICLE_COLUMNS =
+  'id, blog_institution_id, institution_name, author_user_id, author_name, title, slug, excerpt, category, cover_image_url, content_blocks, content_text, status, eligible_views_count, qualifying_views_count, reactions_count, moderation_reason, moderated_by, moderated_at, published_at, created_at, updated_at';
+const REPORT_COLUMNS =
+  'id, article_id, blog_institution_id, reporter_user_id, reporter_name, reason, status, resolved_by, resolved_at, created_at';
+const AUDIT_LOG_COLUMNS =
+  'id, actor_user_id, actor_name, actor_role, action, institution_id, institution_name, target_type, target_id, details, created_at';
+const MILESTONE_COLUMNS =
+  'id, article_id, blogger_user_id, institution_id, milestone_number, eligible_view_threshold, gp_amount, transaction_reference, created_at';
 
-const PUBLIC_CACHE_TTL_MS = 30 * 1000;
-const HOMEPAGE_ARTICLE_LIMIT = 200;
+const PUBLIC_CACHE_TTL_MS = 60 * 1000;
+const HOMEPAGE_ARTICLE_LIMIT = 40;
 
 interface CachedPublicHomepage {
   expiresAt: number;
@@ -379,12 +396,13 @@ schoolBlogRouter.get('/', optionalAuth, async (req: Request, res: Response) => {
       articleStats = allBlogsSummaryCache.articleStats;
     } else {
       const [blogsRes, bloggersRes, statsRes] = await Promise.all([
-        supabaseAdmin.from('school_blogs').select('*').eq('status', 'active'),
-        supabaseAdmin.from('school_blogger_assignments').select('*').eq('status', 'active'),
+        supabaseAdmin.from('school_blogs').select(SCHOOL_BLOG_COLUMNS).eq('status', 'active').limit(400),
+        supabaseAdmin.from('school_blogger_assignments').select(ASSIGNMENT_COLUMNS).eq('status', 'active').limit(400),
         supabaseAdmin
           .from('school_blog_articles')
           .select('blog_institution_id, published_at, status')
-          .eq('status', 'published'),
+          .eq('status', 'published')
+          .limit(1000),
       ]);
       dbBlogs = blogsRes.data || [];
       activeBloggers = bloggersRes.data || [];
@@ -472,6 +490,11 @@ schoolBlogRouter.get('/', optionalAuth, async (req: Request, res: Response) => {
       return a.institutionName.localeCompare(b.institutionName);
     });
 
+    if (!req.authUser) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=180');
+    } else {
+      res.setHeader('Cache-Control', 'private, max-age=30');
+    }
     return res.json({ success: true, total: list.length, blogs: list });
   } catch (err: any) {
     console.error('Error in GET /api/school-blogs:', err);
@@ -515,7 +538,7 @@ schoolBlogRouter.get('/institution/:institutionKey', optionalAuth, async (req: R
       const [{ data: activeAssignRows }, { data: allArticles }] = await Promise.all([
         supabaseAdmin
           .from('school_blogger_assignments')
-          .select('*')
+          .select(ASSIGNMENT_COLUMNS)
           .eq('institution_id', canonical.institutionId)
           .eq('status', 'active')
           .order('appointed_at', { ascending: false }),
@@ -669,7 +692,7 @@ schoolBlogRouter.get('/institution/:institutionKey', optionalAuth, async (req: R
         isHomeInstitution && !myActiveAssign
           ? supabaseAdmin
               .from('school_blogger_assignments')
-              .select('*')
+              .select(ASSIGNMENT_COLUMNS)
               .eq('institution_id', canonical.institutionId)
               .eq('user_id', req.authUser.id)
               .order('created_at', { ascending: false })
@@ -679,7 +702,7 @@ schoolBlogRouter.get('/institution/:institutionKey', optionalAuth, async (req: R
         isHomeInstitution && !myActiveAssign
           ? supabaseAdmin
               .from('school_blogger_applications')
-              .select('*')
+              .select(APPLICATION_COLUMNS)
               .eq('institution_id', canonical.institutionId)
               .eq('applicant_user_id', req.authUser.id)
               .order('created_at', { ascending: false })
@@ -707,6 +730,11 @@ schoolBlogRouter.get('/institution/:institutionKey', optionalAuth, async (req: R
       }
     }
 
+    if (!req.authUser) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=180');
+    } else {
+      res.setHeader('Cache-Control', 'private, max-age=20');
+    }
     return res.json({
       success: true,
       requiresSubscription: false,
@@ -733,7 +761,7 @@ schoolBlogRouter.get('/my-blogger-status', requireAuth, async (req: Request, res
     const [{ data: activeAssign }, { data: applications }, followerCount] = await Promise.all([
       supabaseAdmin
         .from('school_blogger_assignments')
-        .select('*')
+        .select(ASSIGNMENT_COLUMNS)
         .eq('user_id', user.id)
         .in('status', ['active', 'suspended'])
         .order('created_at', { ascending: false })
@@ -741,7 +769,7 @@ schoolBlogRouter.get('/my-blogger-status', requireAuth, async (req: Request, res
         .maybeSingle(),
       supabaseAdmin
         .from('school_blogger_applications')
-        .select('*')
+        .select(APPLICATION_COLUMNS)
         .eq('applicant_user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(10),
@@ -831,7 +859,7 @@ schoolBlogRouter.post('/applications', requireAuth, async (req: Request, res: Re
     // Check existing assignment status at this institution
     const { data: latestAssign } = await supabaseAdmin
       .from('school_blogger_assignments')
-      .select('*')
+      .select(ASSIGNMENT_COLUMNS)
       .eq('institution_id', user.institutionId)
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
@@ -900,7 +928,7 @@ schoolBlogRouter.post('/applications', requireAuth, async (req: Request, res: Re
         additional_info: cleanAdditionalInfo,
         status: 'Pending',
       })
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .single();
 
     if (insertErr) {
@@ -958,7 +986,7 @@ schoolBlogRouter.post('/applications/:applicationId/withdraw', requireAuth, asyn
 
     const { data: appRow } = await supabaseAdmin
       .from('school_blogger_applications')
-      .select('*')
+      .select('id, applicant_user_id, status')
       .eq('id', applicationId)
       .maybeSingle();
 
@@ -979,7 +1007,7 @@ schoolBlogRouter.post('/applications/:applicationId/withdraw', requireAuth, asyn
         updated_at: new Date().toISOString(),
       })
       .eq('id', applicationId)
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .single();
 
     if (error) {
@@ -1008,7 +1036,7 @@ schoolBlogRouter.get('/articles/:articleId', optionalAuth, async (req: Request, 
     if (!cachedArt || cachedArt.expiresAt <= Date.now()) {
       const { data: fetchedRow, error } = await supabaseAdmin
         .from('school_blog_articles')
-        .select('*')
+        .select(FULL_ARTICLE_COLUMNS)
         .eq('id', articleId)
         .maybeSingle();
 
@@ -1019,7 +1047,7 @@ schoolBlogRouter.get('/articles/:articleId', optionalAuth, async (req: Request, 
       const [{ data: blogRow }, { data: authorRow }, authorFollowersCount] = await Promise.all([
         supabaseAdmin
           .from('school_blogs')
-          .select('*')
+          .select(SCHOOL_BLOG_COLUMNS)
           .eq('institution_id', fetchedRow.blog_institution_id)
           .maybeSingle(),
         fetchedRow.author_user_id
@@ -1301,7 +1329,7 @@ schoolBlogRouter.post('/articles/:articleId/react', requireAuth, async (req: Req
 
     const { data: existing } = await supabaseAdmin
       .from('school_blog_article_reactions')
-      .select('*')
+      .select('id, reaction_type')
       .eq('article_id', articleId)
       .eq('user_id', user.id)
       .maybeSingle();
@@ -1467,7 +1495,7 @@ async function getVerifiedActiveBloggerAssignment(user: NonNullable<Request['aut
   }
   const { data } = await supabaseAdmin
     .from('school_blogger_assignments')
-    .select('*')
+    .select(ASSIGNMENT_COLUMNS)
     .eq('user_id', user.id)
     .eq('status', 'active')
     .order('created_at', { ascending: false })
@@ -1490,10 +1518,11 @@ schoolBlogRouter.get('/studio/articles', requireAuth, async (req: Request, res: 
 
     const { data: articles } = await supabaseAdmin
       .from('school_blog_articles')
-      .select('*')
+      .select(FULL_ARTICLE_COLUMNS)
       .eq('blog_institution_id', activeAssign.institution_id)
       .eq('author_user_id', user.id)
-      .order('updated_at', { ascending: false });
+      .order('updated_at', { ascending: false })
+      .limit(50);
 
     return res.json({
       success: true,
@@ -1530,16 +1559,18 @@ schoolBlogRouter.get('/studio/rewards', requireAuth, async (req: Request, res: R
     ] = await Promise.all([
       supabaseAdmin
         .from('school_blog_articles')
-        .select('*')
+        .select(REWARD_ARTICLE_COLUMNS)
         .eq('blog_institution_id', activeAssign.institution_id)
         .eq('author_user_id', user.id)
         .order('published_at', { ascending: false, nullsFirst: false })
-        .order('updated_at', { ascending: false }),
+        .order('updated_at', { ascending: false })
+        .limit(60),
       supabaseAdmin
         .from('school_blog_reward_milestones')
-        .select('*')
+        .select(MILESTONE_COLUMNS)
         .eq('blogger_user_id', user.id)
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(60),
       supabaseAdmin.from('users').select('id, data').eq('id', user.id).maybeSingle(),
       getGenuineFollowerCount(user.id),
     ]);
@@ -1592,9 +1623,10 @@ schoolBlogRouter.get('/studio/rewards', requireAuth, async (req: Request, res: R
     const [{ data: finalMilestones }, { data: freshUserRow }] = await Promise.all([
       supabaseAdmin
         .from('school_blog_reward_milestones')
-        .select('*')
+        .select(MILESTONE_COLUMNS)
         .eq('blogger_user_id', user.id)
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(60),
       supabaseAdmin.from('users').select('id, data').eq('id', user.id).maybeSingle(),
     ]);
 
@@ -1795,6 +1827,7 @@ schoolBlogRouter.post('/studio/upload-image', requireAuth, async (req: Request, 
       .from('school-blog-media')
       .upload(storagePath, buffer, {
         contentType: mimeType,
+        cacheControl: '31536000',
         upsert: false,
       });
 
@@ -1898,7 +1931,7 @@ schoolBlogRouter.post('/studio/articles', requireAuth, async (req: Request, res:
         status: nextStatus,
         published_at: nextStatus === 'published' ? nowIso : null,
       })
-      .select('*')
+      .select(FULL_ARTICLE_COLUMNS)
       .single();
 
     if (error) {
@@ -1971,7 +2004,7 @@ schoolBlogRouter.put('/studio/articles/:articleId', requireAuth, async (req: Req
 
     const { data: existing } = await supabaseAdmin
       .from('school_blog_articles')
-      .select('*')
+      .select(FULL_ARTICLE_COLUMNS)
       .eq('id', articleId)
       .maybeSingle();
 
@@ -2059,7 +2092,7 @@ schoolBlogRouter.put('/studio/articles/:articleId', requireAuth, async (req: Req
         updated_at: nowIso,
       })
       .eq('id', articleId)
-      .select('*')
+      .select(FULL_ARTICLE_COLUMNS)
       .single();
 
     if (error) {
@@ -2141,24 +2174,24 @@ schoolBlogRouter.get('/admin/overview', requireAdmin, async (_req: Request, res:
       { data: rewardTxRows },
       { data: recentViews },
     ] = await Promise.all([
-      supabaseAdmin.from('school_blogs').select('*').order('institution_name', { ascending: true }),
-      supabaseAdmin.from('school_blogger_applications').select('*').order('created_at', { ascending: false }).limit(200),
-      supabaseAdmin.from('school_blogger_assignments').select('*').order('created_at', { ascending: false }).limit(200),
-      supabaseAdmin.from('school_blog_articles').select('*').order('created_at', { ascending: false }).limit(300),
-      supabaseAdmin.from('school_blog_reports').select('*').order('created_at', { ascending: false }).limit(100),
-      supabaseAdmin.from('school_blog_audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
-      supabaseAdmin.from('school_blog_reward_milestones').select('*').order('created_at', { ascending: false }).limit(200),
+      supabaseAdmin.from('school_blogs').select(SCHOOL_BLOG_COLUMNS).order('institution_name', { ascending: true }).limit(400),
+      supabaseAdmin.from('school_blogger_applications').select(APPLICATION_COLUMNS).order('created_at', { ascending: false }).limit(100),
+      supabaseAdmin.from('school_blogger_assignments').select(ASSIGNMENT_COLUMNS).order('created_at', { ascending: false }).limit(100),
+      supabaseAdmin.from('school_blog_articles').select(ADMIN_OVERVIEW_ARTICLE_COLUMNS).order('created_at', { ascending: false }).limit(150),
+      supabaseAdmin.from('school_blog_reports').select(REPORT_COLUMNS).order('created_at', { ascending: false }).limit(80),
+      supabaseAdmin.from('school_blog_audit_logs').select(AUDIT_LOG_COLUMNS).order('created_at', { ascending: false }).limit(100),
+      supabaseAdmin.from('school_blog_reward_milestones').select(MILESTONE_COLUMNS).order('created_at', { ascending: false }).limit(100),
       supabaseAdmin
         .from('walletTransactions')
         .select('id, data, created_at')
         .eq('data->>type', 'blogger_reward')
         .order('created_at', { ascending: false })
-        .limit(150),
+        .limit(100),
       supabaseAdmin
         .from('school_blog_eligible_article_views')
         .select('article_id, user_id, created_at')
         .order('created_at', { ascending: false })
-        .limit(500),
+        .limit(250),
     ]);
 
     const blogRows = (blogs || []).map(mapBlogRow);
@@ -2443,7 +2476,7 @@ schoolBlogRouter.post('/admin/blogs/:institutionId/status', requireAdmin, async 
 
     const { data: blogRow } = await supabaseAdmin
       .from('school_blogs')
-      .select('*')
+      .select(SCHOOL_BLOG_COLUMNS)
       .eq('institution_id', institutionId)
       .maybeSingle();
 
@@ -2464,7 +2497,7 @@ schoolBlogRouter.post('/admin/blogs/:institutionId/status', requireAdmin, async 
       .from('school_blogs')
       .update(updates)
       .eq('institution_id', institutionId)
-      .select('*')
+      .select(SCHOOL_BLOG_COLUMNS)
       .single();
 
     if (error) {
@@ -2504,7 +2537,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/approve', requireAdmin
 
     const { data: appRow } = await supabaseAdmin
       .from('school_blogger_applications')
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .eq('id', applicationId)
       .maybeSingle();
 
@@ -2536,7 +2569,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/approve', requireAdmin
     // 1. Replace any existing active primary blogger for this institution (preserve full record)
     const { data: prevActives } = await supabaseAdmin
       .from('school_blogger_assignments')
-      .select('*')
+      .select('id, user_id')
       .eq('institution_id', appRow.institution_id)
       .eq('status', 'active');
 
@@ -2574,7 +2607,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/approve', requireAdmin
         appointed_by_name: admin.name,
         appointed_at: nowIso,
       })
-      .select('*')
+      .select(ASSIGNMENT_COLUMNS)
       .single();
 
     if (assignErr) {
@@ -2593,7 +2626,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/approve', requireAdmin
         updated_at: nowIso,
       })
       .eq('id', applicationId)
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .single();
 
     await notifyUserOrAdmins({
@@ -2640,7 +2673,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/reject', requireAdmin,
 
     const { data: appRow } = await supabaseAdmin
       .from('school_blogger_applications')
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .eq('id', applicationId)
       .maybeSingle();
 
@@ -2665,7 +2698,7 @@ schoolBlogRouter.post('/admin/applications/:applicationId/reject', requireAdmin,
         updated_at: nowIso,
       })
       .eq('id', applicationId)
-      .select('*')
+      .select(APPLICATION_COLUMNS)
       .single();
 
     if (error) {
@@ -2713,7 +2746,7 @@ schoolBlogRouter.post('/admin/bloggers/:assignmentId/status', requireAdmin, asyn
 
     const { data: assignRow } = await supabaseAdmin
       .from('school_blogger_assignments')
-      .select('*')
+      .select('id, user_id, institution_id, institution_name, status')
       .eq('id', assignmentId)
       .maybeSingle();
 
@@ -2733,7 +2766,7 @@ schoolBlogRouter.post('/admin/bloggers/:assignmentId/status', requireAdmin, asyn
         updated_at: nowIso,
       })
       .eq('id', assignmentId)
-      .select('*')
+      .select(ASSIGNMENT_COLUMNS)
       .single();
 
     if (error) {
@@ -2783,7 +2816,7 @@ schoolBlogRouter.post('/admin/articles/:articleId/moderate', requireAdmin, async
 
     const { data: art } = await supabaseAdmin
       .from('school_blog_articles')
-      .select('*')
+      .select('id, blog_institution_id, institution_name, author_user_id, title, status, published_at')
       .eq('id', articleId)
       .maybeSingle();
 
@@ -2805,7 +2838,7 @@ schoolBlogRouter.post('/admin/articles/:articleId/moderate', requireAdmin, async
         updated_at: nowIso,
       })
       .eq('id', articleId)
-      .select('*')
+      .select(HOMEPAGE_ARTICLE_COLUMNS + ', moderation_reason, moderated_by, moderated_at')
       .single();
 
     if (error) {

@@ -46,6 +46,7 @@ export function AdminTransactionsView() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedTxDetail, setSelectedTxDetail] = useState<Transaction | null>(null);
+  const [visibleTxCount, setVisibleTxCount] = useState(25);
 
   // Manual Adjust Modal State
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
@@ -601,7 +602,7 @@ export function AdminTransactionsView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredTransactions.map((tx) => {
+                {filteredTransactions.slice(0, visibleTxCount).map((tx) => {
                   const badge = getTypeBadge(tx.type);
                   const Icon = badge.icon;
                   const isCredit = tx.isCredit;
@@ -617,7 +618,7 @@ export function AdminTransactionsView() {
                         <div className="flex items-start gap-2.5">
                           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden shadow-xs">
                             {tx.userAvatar ? (
-                              <img src={tx.userAvatar} alt="avatar" className="w-full h-full object-cover" />
+                              <img src={tx.userAvatar} alt="avatar" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
                               <User className="w-4 h-4 text-white" />
                             )}
@@ -739,6 +740,20 @@ export function AdminTransactionsView() {
                 })}
               </tbody>
             </table>
+            {filteredTransactions.length > visibleTxCount && (
+              <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Showing {Math.min(visibleTxCount, filteredTransactions.length)} of {filteredTransactions.length} transactions
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setVisibleTxCount((prev) => prev + 25)}
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition cursor-pointer"
+                >
+                  Load More Transactions
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

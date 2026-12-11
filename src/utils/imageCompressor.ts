@@ -5,8 +5,8 @@
  */
 export const compressAvatarImage = (
   file: File | Blob,
-  maxDimension = 400,
-  quality = 0.85
+  maxDimension = 256,
+  quality = 0.78
 ): Promise<{ blob: Blob; dataUrl: string }> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -90,13 +90,13 @@ export const compressAvatarImage = (
 
 /**
  * Utility to compress document photos (e.g. Student ID Cards, certificates) client-side.
- * Preserves the document aspect ratio while capping max dimension (e.g. 1000px)
- * and keeping the payload lightweight (< 80KB) for fast, reliable storage.
+ * Preserves the document aspect ratio while capping max dimension (e.g. 900px)
+ * and keeping the payload lightweight for fast, reliable storage.
  */
 export const compressDocumentImage = (
   file: File | Blob,
-  maxDimension = 1000,
-  quality = 0.8
+  maxDimension = 900,
+  quality = 0.76
 ): Promise<{ blob: Blob; dataUrl: string }> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -175,14 +175,49 @@ export const compressDocumentImage = (
 
 /**
  * Utility to compress marketplace product photos from user devices client-side.
- * Preserves high quality while constraining max dimensions (e.g. 1024px)
- * and optimizing file size for instantaneous uploads.
+ * Constrains max dimensions to 720px and keeps payloads lightweight to cut storage egress.
  */
 export const compressProductImage = (
   file: File | Blob,
-  maxDimension = 1024,
-  quality = 0.82
+  maxDimension = 720,
+  quality = 0.74
 ): Promise<{ blob: Blob; dataUrl: string }> => {
   return compressDocumentImage(file, maxDimension, quality);
 };
+
+/**
+ * Utility to compress community/blog post photos client-side before upload or JSON storage.
+ */
+export const compressPostImage = (
+  file: File | Blob,
+  maxDimension = 720,
+  quality = 0.72
+): Promise<{ blob: Blob; dataUrl: string }> => {
+  return compressDocumentImage(file, maxDimension, quality);
+};
+
+/**
+ * Normalizes supported CDN image URLs (e.g., Unsplash) to compact display dimensions & quality
+ * so thumbnails never download full-resolution assets unnecessarily.
+ */
+export const optimizeImageUrl = (url?: string | null, width = 480): string => {
+  if (!url || typeof url !== 'string') return '';
+  if (url.startsWith('data:') || url.startsWith('/')) return url;
+  try {
+    if (url.includes('images.unsplash.com/')) {
+      const parsed = new URL(url);
+      const currentW = Number(parsed.searchParams.get('w') || '0');
+      if (!currentW || currentW > width) {
+        parsed.searchParams.set('w', String(width));
+      }
+      parsed.searchParams.set('q', '75');
+      parsed.searchParams.set('auto', 'format');
+      return parsed.toString();
+    }
+  } catch {
+    return url;
+  }
+  return url;
+};
+
 

@@ -164,6 +164,18 @@ function isSuperAdmin(uid, email) {
   if (SUPER_ADMIN_EMAILS.some((e) => e.toLowerCase() === normEmail || e.toLowerCase() === normUid)) return true;
   return false;
 }
+function invalidateSupabaseReadCache(table, docId) {
+  if (docId) {
+    docReadCache.delete(`${table}:${docId}`);
+  } else {
+    for (const k of docReadCache.keys()) {
+      if (k.startsWith(`${table}:`)) docReadCache.delete(k);
+    }
+  }
+  for (const k of queryReadCache.keys()) {
+    if (k.startsWith(`${table}:`)) queryReadCache.delete(k);
+  }
+}
 function getGlobalBusChannel() {
   if (!globalBusChannel && typeof window !== "undefined") {
     globalBusChannel = supabase.channel(GLOBAL_SYNC_CHANNEL_NAME, {
@@ -175,11 +187,11 @@ function getGlobalBusChannel() {
       const payload = msg?.payload;
       if (!payload) return;
       const targetTable = normalizeTableName(payload.table || payload.originalTable || "");
+      invalidateSupabaseReadCache(targetTable, payload.docId);
       notifyTableListeners(targetTable, payload);
     }).subscribe((status) => {
       if (status === "SUBSCRIBED") {
         globalBusSubscribed = true;
-        console.info("[Realtime] Grobaax WhatsApp-style real-time sync connected");
       }
     });
   }
@@ -190,7 +202,7 @@ function notifyTableListeners(table, payload) {
   if (subscribers && subscribers.size > 0) {
     subscribers.forEach((cb) => {
       try {
-        cb();
+        cb(payload);
       } catch (err) {
         console.warn("[Realtime] Subscriber notification error:", err);
       }
@@ -208,6 +220,13 @@ function notifyTableListeners(table, payload) {
   }
 }
 function broadcastTableMutation(table, originalTable, docId, data, op) {
+  invalidateSupabaseReadCache(table, docId);
+  if (op === "set" && data) {
+    docReadCache.set(`${table}:${docId}`, {
+      expiresAt: Date.now() + READ_CACHE_TTL_MS,
+      data
+    });
+  }
   const payload = {
     table,
     originalTable,
@@ -225,7 +244,7 @@ function broadcastTableMutation(table, originalTable, docId, data, op) {
   }
   try {
     const bus = getGlobalBusChannel();
-    if (bus) {
+    if (bus && globalBusSubscribed) {
       bus.send({
         type: "broadcast",
         event: "db_mutation",
@@ -240,71 +259,93 @@ function normalizeTableName(name) {
   if (!name) return "records";
   return name.trim();
 }
-async function getDocFromSupabase(tableName, docId) {
-  try {
-    const table = normalizeTableName(tableName);
-    let data = null;
-    let error = null;
+async function getDocFromSupabase(tableName, docId, options) {
+  const table = normalizeTableName(tableName);
+  const cacheKey = `${table}:${docId}`;
+  if (!options?.bypassCache) {
+    const cached = docReadCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const inFlight = inFlightDocReads.get(cacheKey);
+    if (inFlight) {
+      return inFlight;
+    }
+  }
+  const promise = (async () => {
     try {
-      const res = await supabase.from(table).select("id, data").eq("id", docId).maybeSingle();
-      data = res.data;
-      error = res.error;
-    } catch (e) {
-      error = e;
-    }
-    if (error || !data) {
+      let data = null;
+      let error = null;
       try {
-        const adminRes = await supabaseAdmin.from(table).select("id, data").eq("id", docId).maybeSingle();
-        if (!adminRes.error && adminRes.data) {
-          data = adminRes.data;
-          error = null;
-        } else if (adminRes.error && !error) {
-          error = adminRes.error;
-        }
+        const res = await supabase.from(table).select("id, data").eq("id", docId).maybeSingle();
+        data = res.data;
+        error = res.error;
       } catch (e) {
-        if (!error) error = e;
+        error = e;
       }
-    }
-    if ((error || !data) && typeof window !== "undefined") {
-      try {
-        const proxyRes = await fetch(`/api/supabase/get?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`);
-        if (proxyRes.ok) {
-          const json = await proxyRes.json();
-          if (json.success && json.data) {
-            data = json.data;
+      if (error) {
+        try {
+          const adminRes = await supabaseAdmin.from(table).select("id, data").eq("id", docId).maybeSingle();
+          if (!adminRes.error) {
+            data = adminRes.data;
             error = null;
           }
+        } catch (e) {
+          if (!error) error = e;
         }
-      } catch {
       }
-    }
-    if (error || !data) {
-      if (typeof window !== "undefined") {
+      if (error && typeof window !== "undefined") {
         try {
-          const cached = localStorage.getItem(`grobaax_table_fallback_${table}_${docId}`);
-          if (cached) return JSON.parse(cached);
-          if (table === "users") {
-            const userSpecific = localStorage.getItem(`grobax_user_profile_${docId}`);
-            if (userSpecific) return JSON.parse(userSpecific);
-            const globalCached = localStorage.getItem("grobax_cached_user_profile");
-            if (globalCached) {
-              const parsed = JSON.parse(globalCached);
-              if (parsed.id === docId || parsed.uid === docId) return parsed;
+          const proxyRes = await fetch(`/api/supabase/get?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`);
+          if (proxyRes.ok) {
+            const json = await proxyRes.json();
+            if (json.success) {
+              data = json.data;
+              error = null;
             }
           }
         } catch {
         }
       }
+      if (error || !data) {
+        if (typeof window !== "undefined") {
+          try {
+            const cached = localStorage.getItem(`grobaax_table_fallback_${table}_${docId}`);
+            if (cached) return JSON.parse(cached);
+            if (table === "users") {
+              const userSpecific = localStorage.getItem(`grobax_user_profile_${docId}`);
+              if (userSpecific) return JSON.parse(userSpecific);
+              const globalCached = localStorage.getItem("grobax_cached_user_profile");
+              if (globalCached) {
+                const parsed = JSON.parse(globalCached);
+                if (parsed.id === docId || parsed.uid === docId) return parsed;
+              }
+            }
+          } catch {
+          }
+        }
+        if (!error) {
+          docReadCache.set(cacheKey, { expiresAt: Date.now() + READ_CACHE_TTL_MS, data: null });
+        }
+        return null;
+      }
+      const result = {
+        ...data.data || {},
+        id: data.id
+      };
+      docReadCache.set(cacheKey, { expiresAt: Date.now() + READ_CACHE_TTL_MS, data: result });
+      return result;
+    } catch (err) {
+      console.warn(`[Supabase] Exception in getDocFromSupabase ${tableName}/${docId}:`, err);
       return null;
+    } finally {
+      inFlightDocReads.delete(cacheKey);
     }
-    return {
-      ...data.data || {},
-      id: data.id
-    };
-  } catch (err) {
-    console.warn(`[Supabase] Exception in getDocFromSupabase ${tableName}/${docId}:`, err);
-    return null;
+  })();
+  if (!options?.bypassCache) {
+    inFlightDocReads.set(cacheKey, promise);
   }
+  return promise;
 }
 function deepMergeOperations(existing, incoming) {
   if (!incoming || typeof incoming !== "object") return incoming;
@@ -363,7 +404,9 @@ async function setDocToSupabase(tableName, docId, data, merge = true, options) {
     id: docId,
     updatedAt: data?.updatedAt || now
   };
-  const existing = await getDocFromSupabase(tableName, docId);
+  const protectedTables = ["users", "wallets", "wallettransactions", "transactions", "guswinners", "gusprizetransactions"];
+  const needsExistingRead = merge || protectedTables.includes(table.toLowerCase());
+  const existing = needsExistingRead ? await getDocFromSupabase(tableName, docId) : null;
   if (merge && existing) {
     finalPayload = deepMergeOperations(existing, finalPayload);
     finalPayload.id = docId;
@@ -567,229 +610,367 @@ async function deleteDocFromSupabase(tableName, docId) {
     return false;
   }
 }
+function applyPostgrestFilters(query2, whereClauses) {
+  if (!whereClauses || whereClauses.length === 0) {
+    return { query: query2, allPushed: true };
+  }
+  let q = query2;
+  let allPushed = true;
+  for (const [field, op, val] of whereClauses) {
+    if (!field || val === void 0 || val === null || field.includes(".")) {
+      allPushed = false;
+      continue;
+    }
+    const safeField = field.replace(/[^a-zA-Z0-9_]/g, "");
+    if (safeField !== field) {
+      allPushed = false;
+      continue;
+    }
+    if (field === "id") {
+      if (op === "==") q = q.eq("id", String(val));
+      else if (op === "!=") q = q.neq("id", String(val));
+      else if (op === "in" && Array.isArray(val) && val.length > 0) q = q.in("id", val.map(String));
+      else allPushed = false;
+      continue;
+    }
+    if (op === "==" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+      q = q.filter(`data->>${safeField}`, "eq", String(val));
+    } else if (op === "!=" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+      q = q.filter(`data->>${safeField}`, "neq", String(val));
+    } else if (op === "in" && Array.isArray(val) && val.length > 0) {
+      q = q.in(`data->>${safeField}`, val.map(String));
+    } else if (op === "array-contains" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+      q = q.contains("data", { [safeField]: [val] });
+    } else {
+      allPushed = false;
+    }
+  }
+  return { query: q, allPushed };
+}
 async function queryDocsFromSupabase(tableName, options) {
-  try {
-    const table = normalizeTableName(tableName);
-    const hasWhere = Boolean(options?.where && options.where.length > 0);
-    const sqlLimit = !hasWhere && options?.limit ? Math.max(options.limit, 50) : 300;
-    let data = null;
-    let error = null;
+  const table = normalizeTableName(tableName);
+  const cacheKey = `${table}:q:${JSON.stringify({
+    where: options?.where || [],
+    orderBy: options?.orderBy || [],
+    limit: options?.limit || 50
+  })}`;
+  if (!options?.bypassCache) {
+    const cached = queryReadCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const inFlight = inFlightQueryReads.get(cacheKey);
+    if (inFlight) {
+      return inFlight;
+    }
+  }
+  const promise = (async () => {
     try {
-      let query2 = supabase.from(table).select("id, data, created_at, updated_at");
-      query2 = query2.order("created_at", { ascending: false });
-      query2 = query2.limit(sqlLimit);
-      const res = await query2;
-      data = res.data;
-      error = res.error;
-    } catch (e) {
-      error = e;
-    }
-    if (error || !data) {
+      const requestedLimit = options?.limit && options.limit > 0 ? options.limit : 50;
+      const whereClauses = options?.where;
+      let data = null;
+      let error = null;
       try {
-        let adminQuery = supabaseAdmin.from(table).select("id, data, created_at, updated_at").order("created_at", { ascending: false }).limit(sqlLimit);
-        const adminRes = await adminQuery;
-        if (!adminRes.error && adminRes.data) {
-          data = adminRes.data;
-          error = null;
-        } else if (adminRes.error && !error) {
-          error = adminRes.error;
-        }
+        const base = supabase.from(table).select("id, data, created_at, updated_at");
+        const filtered = applyPostgrestFilters(base, whereClauses);
+        const sqlLimit = filtered.allPushed ? Math.min(requestedLimit, 200) : Math.min(Math.max(requestedLimit * 2, 50), 150);
+        let query2 = filtered.query.order("created_at", { ascending: false }).limit(sqlLimit);
+        const res = await query2;
+        data = res.data;
+        error = res.error;
       } catch (e) {
-        if (!error) error = e;
+        error = e;
       }
-    }
-    if ((error || !data) && typeof window !== "undefined") {
-      try {
-        const proxyRes = await fetch("/api/supabase/query", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ table, limit: sqlLimit })
-        });
-        if (proxyRes.ok) {
-          const json = await proxyRes.json();
-          if (json.success && json.data) {
-            data = json.data;
+      if (error) {
+        try {
+          const baseAdmin = supabaseAdmin.from(table).select("id, data, created_at, updated_at");
+          const filteredAdmin = applyPostgrestFilters(baseAdmin, whereClauses);
+          const sqlLimit = filteredAdmin.allPushed ? Math.min(requestedLimit, 200) : Math.min(Math.max(requestedLimit * 2, 50), 150);
+          const adminRes = await filteredAdmin.query.order("created_at", { ascending: false }).limit(sqlLimit);
+          if (!adminRes.error && adminRes.data) {
+            data = adminRes.data;
             error = null;
+          } else if (adminRes.error && !error) {
+            error = adminRes.error;
           }
+        } catch (e) {
+          if (!error) error = e;
         }
-      } catch {
       }
-    }
-    if ((error || !data || data.length === 0) && typeof window !== "undefined") {
-      try {
-        const localItems = [];
-        const prefix = `grobaax_table_fallback_${table}_`;
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith(prefix)) {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              localItems.push({
-                id: parsed.id || k.replace(prefix, ""),
-                data: parsed,
-                created_at: parsed.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
-                updated_at: parsed.updatedAt || (/* @__PURE__ */ new Date()).toISOString()
-              });
+      if (error && typeof window !== "undefined") {
+        try {
+          const proxyRes = await fetch("/api/supabase/query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              table,
+              where: whereClauses,
+              limit: Math.min(requestedLimit, 150)
+            })
+          });
+          if (proxyRes.ok) {
+            const json = await proxyRes.json();
+            if (json.success && json.data) {
+              data = json.data;
+              error = null;
             }
           }
+        } catch {
         }
-        if (localItems.length > 0) {
-          data = localItems;
-          error = null;
-        }
-      } catch {
       }
-    }
-    let items = (data || []).map((row) => ({
-      ...row.data || {},
-      id: row.id,
-      createdAt: row.data?.createdAt || row.created_at,
-      updatedAt: row.data?.updatedAt || row.updated_at
-    }));
-    if (options?.where && options.where.length > 0) {
-      items = items.filter((item) => {
-        return options.where.every(([field, op, val]) => {
-          const itemVal = item[field];
-          switch (op) {
-            case "==":
-              return itemVal === val;
-            case "!=":
-              return itemVal !== val;
-            case ">":
-              return itemVal > val;
-            case ">=":
-              return itemVal >= val;
-            case "<":
-              return itemVal < val;
-            case "<=":
-              return itemVal <= val;
-            case "in":
-              return Array.isArray(val) && val.includes(itemVal);
-            case "array-contains":
-              return Array.isArray(itemVal) && itemVal.includes(val);
-            default:
-              return true;
+      if ((error || !data || data.length === 0) && typeof window !== "undefined") {
+        try {
+          const localItems = [];
+          const prefix = `grobaax_table_fallback_${table}_`;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix)) {
+              const raw = localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                localItems.push({
+                  id: parsed.id || k.replace(prefix, ""),
+                  data: parsed,
+                  created_at: parsed.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
+                  updated_at: parsed.updatedAt || (/* @__PURE__ */ new Date()).toISOString()
+                });
+              }
+            }
           }
-        });
-      });
-    }
-    if (options?.orderBy && options.orderBy.length > 0) {
-      items.sort((a, b) => {
-        for (const ord of options.orderBy) {
-          const aVal = a[ord.field];
-          const bVal = b[ord.field];
-          if (aVal === bVal) continue;
-          const dir = ord.direction === "desc" ? -1 : 1;
-          if (aVal === void 0 || aVal === null) return 1;
-          if (bVal === void 0 || bVal === null) return -1;
-          return aVal > bVal ? dir : -dir;
+          if (localItems.length > 0) {
+            data = localItems;
+            error = null;
+          }
+        } catch {
         }
-        return 0;
-      });
+      }
+      let items = (data || []).map((row) => ({
+        ...row.data || {},
+        id: row.id,
+        createdAt: row.data?.createdAt || row.created_at,
+        updatedAt: row.data?.updatedAt || row.updated_at
+      }));
+      if (whereClauses && whereClauses.length > 0) {
+        items = items.filter((item) => {
+          return whereClauses.every(([field, op, val]) => {
+            const itemVal = item[field];
+            switch (op) {
+              case "==":
+                return itemVal === val;
+              case "!=":
+                return itemVal !== val;
+              case ">":
+                return itemVal > val;
+              case ">=":
+                return itemVal >= val;
+              case "<":
+                return itemVal < val;
+              case "<=":
+                return itemVal <= val;
+              case "in":
+                return Array.isArray(val) && val.includes(itemVal);
+              case "array-contains":
+                return Array.isArray(itemVal) && itemVal.includes(val);
+              default:
+                return true;
+            }
+          });
+        });
+      }
+      if (options?.orderBy && options.orderBy.length > 0) {
+        items.sort((a, b) => {
+          for (const ord of options.orderBy) {
+            const aVal = a[ord.field];
+            const bVal = b[ord.field];
+            if (aVal === bVal) continue;
+            const dir = ord.direction === "desc" ? -1 : 1;
+            if (aVal === void 0 || aVal === null) return 1;
+            if (bVal === void 0 || bVal === null) return -1;
+            return aVal > bVal ? dir : -dir;
+          }
+          return 0;
+        });
+      }
+      if (options?.limit && items.length > options.limit) {
+        items = items.slice(0, options.limit);
+      }
+      if (!error) {
+        queryReadCache.set(cacheKey, { expiresAt: Date.now() + QUERY_CACHE_TTL_MS, data: items });
+      }
+      return items;
+    } catch (err) {
+      console.warn(`[Supabase] Exception querying ${tableName}:`, err);
+      return [];
+    } finally {
+      inFlightQueryReads.delete(cacheKey);
     }
-    if (options?.limit && items.length > options.limit) {
-      items = items.slice(0, options.limit);
-    }
-    return items;
-  } catch (err) {
-    console.warn(`[Supabase] Exception querying ${tableName}:`, err);
-    return [];
+  })();
+  if (!options?.bypassCache) {
+    inFlightQueryReads.set(cacheKey, promise);
   }
+  return promise;
 }
 function subscribeToSupabase(tableName, onData, options) {
   const table = normalizeTableName(tableName);
-  const channelId = `realtime:${table}:${options?.filterDocId || "all"}:${Math.random().toString(36).substring(7)}`;
+  const subKey = JSON.stringify({
+    t: table,
+    id: options?.filterDocId || "",
+    w: options?.where || [],
+    o: options?.orderBy || [],
+    l: options?.limit || 50
+  });
   getGlobalBusChannel();
-  let isCancelled = false;
-  let isFetching = false;
-  const fetchAndNotify = async () => {
-    if (isCancelled || isFetching) return;
-    isFetching = true;
-    try {
-      if (options?.filterDocId) {
-        const single = await getDocFromSupabase(tableName, options.filterDocId);
-        if (!isCancelled) {
-          onData(single ? [single] : []);
+  let entry = sharedSubscriptions.get(subKey);
+  if (entry) {
+    entry.callbacks.add(onData);
+    entry.refCount += 1;
+    if (entry.hasLoaded && entry.lastItems !== void 0) {
+      try {
+        onData(entry.lastItems);
+      } catch {
+      }
+    }
+  } else {
+    const channelId = `realtime:${table}:${options?.filterDocId || "q"}:${Math.random().toString(36).substring(7)}`;
+    const callbacks = /* @__PURE__ */ new Set([onData]);
+    entry = {
+      key: subKey,
+      table,
+      tableName,
+      options,
+      callbacks,
+      hasLoaded: false,
+      isFetching: false,
+      debounceTimer: null,
+      channel: null,
+      subscriberCb: () => {
+      },
+      refCount: 1
+    };
+    const currentEntry = entry;
+    const emitItems = (items) => {
+      currentEntry.lastItems = items;
+      currentEntry.hasLoaded = true;
+      currentEntry.callbacks.forEach((cb) => {
+        try {
+          cb(items);
+        } catch {
         }
-      } else {
-        const list = await queryDocsFromSupabase(tableName, options);
-        if (!isCancelled) {
-          onData(list);
+      });
+    };
+    const fetchAndNotify = async (bypassCache = false) => {
+      if (currentEntry.refCount <= 0 || currentEntry.isFetching) return;
+      currentEntry.isFetching = true;
+      try {
+        if (options?.filterDocId) {
+          const single = await getDocFromSupabase(tableName, options.filterDocId, { bypassCache });
+          if (currentEntry.refCount > 0) {
+            emitItems(single ? [single] : []);
+          }
+        } else {
+          const list = await queryDocsFromSupabase(tableName, { ...options, bypassCache });
+          if (currentEntry.refCount > 0) {
+            emitItems(list);
+          }
+        }
+      } catch (err) {
+        console.warn(`[Realtime] Sync notice for ${tableName}:`, err);
+      } finally {
+        currentEntry.isFetching = false;
+      }
+    };
+    const scheduleRefresh = (payload) => {
+      if (options?.filterDocId && payload) {
+        if (payload.op === "delete" || payload.eventType === "DELETE") {
+          docReadCache.delete(`${table}:${options.filterDocId}`);
+          emitItems([]);
+          return;
+        }
+        const incomingData = payload.new?.data || payload.data;
+        if (incomingData && typeof incomingData === "object") {
+          const patched = { ...incomingData, id: options.filterDocId };
+          docReadCache.set(`${table}:${options.filterDocId}`, {
+            expiresAt: Date.now() + READ_CACHE_TTL_MS,
+            data: patched
+          });
+          emitItems([patched]);
+          return;
         }
       }
-    } catch (err) {
-      console.warn(`[Realtime] Sync notice for ${tableName}:`, err);
-    } finally {
-      isFetching = false;
+      if (currentEntry.debounceTimer) clearTimeout(currentEntry.debounceTimer);
+      currentEntry.debounceTimer = setTimeout(() => {
+        invalidateSupabaseReadCache(table, options?.filterDocId);
+        fetchAndNotify(true);
+      }, 250);
+    };
+    fetchAndNotify(false);
+    if (!inMemoryTableSubscribers.has(table)) {
+      inMemoryTableSubscribers.set(table, /* @__PURE__ */ new Set());
     }
-  };
-  fetchAndNotify();
-  if (!inMemoryTableSubscribers.has(table)) {
-    inMemoryTableSubscribers.set(table, /* @__PURE__ */ new Set());
-  }
-  const subscriberCb = (payload) => {
-    if (options?.filterDocId && payload?.docId && payload.docId !== options.filterDocId) {
-      return;
-    }
-    fetchAndNotify();
-  };
-  inMemoryTableSubscribers.get(table).add(subscriberCb);
-  const channel = supabase.channel(channelId).on(
-    "postgres_changes",
-    {
+    currentEntry.subscriberCb = (payload) => {
+      if (options?.filterDocId && payload?.docId && payload.docId !== options.filterDocId) {
+        return;
+      }
+      scheduleRefresh(payload);
+    };
+    inMemoryTableSubscribers.get(table).add(currentEntry.subscriberCb);
+    const pgFilterConfig = {
       event: "*",
       schema: "public",
       table
-    },
-    (changePayload) => {
+    };
+    if (options?.filterDocId) {
+      pgFilterConfig.filter = `id=eq.${options.filterDocId}`;
+    }
+    currentEntry.channel = supabase.channel(channelId).on("postgres_changes", pgFilterConfig, (changePayload) => {
       const changedDocId = changePayload?.new?.id || changePayload?.old?.id;
       if (options?.filterDocId && changedDocId && changedDocId !== options.filterDocId) {
         return;
       }
-      fetchAndNotify();
-    }
-  ).subscribe();
-  activeChannels.set(channelId, channel);
-  let syncInterval = null;
-  if (typeof window !== "undefined") {
-    syncInterval = setInterval(() => {
-      if (typeof document !== "undefined" && !document.hidden) {
-        fetchAndNotify();
-      }
-    }, 3500);
-  }
-  let localCleanup = null;
-  if (typeof window !== "undefined") {
-    const localHandler = (e) => {
-      const detail = e.detail;
-      if (!detail) return;
-      if (detail.table === table || detail.originalTable === tableName || detail.table === tableName || normalizeTableName(detail.table || "") === table) {
-        if (options?.filterDocId && detail.docId && detail.docId !== options.filterDocId) {
-          return;
+      scheduleRefresh(changePayload);
+    }).subscribe();
+    activeChannels.set(channelId, currentEntry.channel);
+    if (typeof window !== "undefined") {
+      currentEntry.localHandler = (e) => {
+        const detail = e.detail;
+        if (!detail) return;
+        if (detail.table === table || detail.originalTable === tableName || detail.table === tableName || normalizeTableName(detail.table || "") === table) {
+          if (options?.filterDocId && detail.docId && detail.docId !== options.filterDocId) {
+            return;
+          }
+          scheduleRefresh(detail);
         }
-        fetchAndNotify();
-      }
-    };
-    window.addEventListener("supabase_table_changed", localHandler);
-    localCleanup = () => {
-      window.removeEventListener("supabase_table_changed", localHandler);
-    };
-  }
-  return () => {
-    isCancelled = true;
-    if (syncInterval) clearInterval(syncInterval);
-    if (localCleanup) localCleanup();
-    const set = inMemoryTableSubscribers.get(table);
-    if (set) {
-      set.delete(subscriberCb);
-      if (set.size === 0) inMemoryTableSubscribers.delete(table);
+      };
+      window.addEventListener("supabase_table_changed", currentEntry.localHandler);
     }
-    supabase.removeChannel(channel);
-    activeChannels.delete(channelId);
+    sharedSubscriptions.set(subKey, currentEntry);
+  }
+  let unsubscribed = false;
+  return () => {
+    if (unsubscribed) return;
+    unsubscribed = true;
+    const target = sharedSubscriptions.get(subKey);
+    if (!target) return;
+    target.callbacks.delete(onData);
+    target.refCount -= 1;
+    if (target.refCount <= 0) {
+      if (target.debounceTimer) clearTimeout(target.debounceTimer);
+      if (target.localHandler && typeof window !== "undefined") {
+        window.removeEventListener("supabase_table_changed", target.localHandler);
+      }
+      const set = inMemoryTableSubscribers.get(target.table);
+      if (set) {
+        set.delete(target.subscriberCb);
+        if (set.size === 0) inMemoryTableSubscribers.delete(target.table);
+      }
+      if (target.channel) {
+        supabase.removeChannel(target.channel);
+      }
+      sharedSubscriptions.delete(subKey);
+    }
   };
 }
-var safeGetEnv, rawUrl, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, PRIMARY_SUPER_ADMIN_UID, SUPER_ADMIN_EMAIL, LEGACY_SUPER_ADMIN_UID, SUPER_ADMIN_EMAILS, supabase, supabaseAdmin, activeChannels, GLOBAL_SYNC_CHANNEL_NAME, globalBusChannel, globalBusSubscribed, crossTabChannel, inMemoryTableSubscribers;
+var safeGetEnv, rawUrl, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, PRIMARY_SUPER_ADMIN_UID, SUPER_ADMIN_EMAIL, LEGACY_SUPER_ADMIN_UID, SUPER_ADMIN_EMAILS, supabase, supabaseAdmin, activeChannels, GLOBAL_SYNC_CHANNEL_NAME, globalBusChannel, globalBusSubscribed, crossTabChannel, inMemoryTableSubscribers, READ_CACHE_TTL_MS, QUERY_CACHE_TTL_MS, docReadCache, queryReadCache, inFlightDocReads, inFlightQueryReads, sharedSubscriptions;
 var init_supabase = __esm({
   "src/lib/supabase.ts"() {
     safeGetEnv = (key) => {
@@ -846,14 +1027,23 @@ var init_supabase = __esm({
       }
     }
     inMemoryTableSubscribers = /* @__PURE__ */ new Map();
+    READ_CACHE_TTL_MS = 15e3;
+    QUERY_CACHE_TTL_MS = 12e3;
+    docReadCache = /* @__PURE__ */ new Map();
+    queryReadCache = /* @__PURE__ */ new Map();
+    inFlightDocReads = /* @__PURE__ */ new Map();
+    inFlightQueryReads = /* @__PURE__ */ new Map();
     if (crossTabChannel) {
       crossTabChannel.onmessage = (event) => {
         const payload = event.data;
         if (payload?.table) {
-          notifyTableListeners(normalizeTableName(payload.table), payload);
+          const targetTable = normalizeTableName(payload.table);
+          invalidateSupabaseReadCache(targetTable, payload.docId);
+          notifyTableListeners(targetTable, payload);
         }
       };
     }
+    sharedSubscriptions = /* @__PURE__ */ new Map();
   }
 });
 
@@ -1868,7 +2058,7 @@ var init_supabaseFirestoreAdapter = __esm({
 var compressAvatarImage;
 var init_imageCompressor = __esm({
   "src/utils/imageCompressor.ts"() {
-    compressAvatarImage = (file, maxDimension = 400, quality = 0.85) => {
+    compressAvatarImage = (file, maxDimension = 256, quality = 0.78) => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -10452,7 +10642,7 @@ var init_firebase = __esm({
           }
         }
         try {
-          const snap = await getDocs(collection(db, "sponsors"));
+          const snap = await getDocs(query(collection(db, "sponsors"), limit(30)));
           for (const d of snap.docs) {
             if (isMockSponsorshipCampaign({ id: d.id, ...d.data() })) {
               try {
@@ -14757,6 +14947,7 @@ function toCanonical(inst) {
 }
 var RESOLVED_INSTITUTION_CACHE_TTL_MS = 5 * 60 * 1e3;
 var BLOG_RECORD_CACHE_TTL_MS = 60 * 1e3;
+var SCHOOL_BLOG_COLUMNS = "institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at";
 var resolvedInstitutionCache = /* @__PURE__ */ new Map();
 var schoolBlogRecordCache = /* @__PURE__ */ new Map();
 function invalidateSchoolBlogRecordCache(institutionId) {
@@ -14832,9 +15023,10 @@ async function resolveCanonicalInstitution(params) {
       }
     }
   }
+  const SCHOOL_BLOG_COLUMNS3 = "institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at";
   try {
     if (rawId) {
-      const { data } = await supabaseAdmin.from("school_blogs").select("*").or(`institution_id.eq.${rawId},slug.eq.${rawId}`).maybeSingle();
+      const { data } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS3).or(`institution_id.eq.${rawId},slug.eq.${rawId}`).maybeSingle();
       if (data) {
         const canonical = {
           institutionId: data.institution_id,
@@ -14853,7 +15045,7 @@ async function resolveCanonicalInstitution(params) {
       }
     }
     if (rawName) {
-      const { data: allBlogs } = await supabaseAdmin.from("school_blogs").select("*").limit(400);
+      const { data: allBlogs } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS3).limit(400);
       const norm = normalizeName(rawName);
       const found = (allBlogs || []).find(
         (b) => String(b.institution_name || "").toLowerCase() === rawName.toLowerCase() || normalizeName(b.institution_name || "") === norm || String(b.slug || "") === rawName.toLowerCase()
@@ -14931,7 +15123,7 @@ async function ensureSchoolBlogRecord(inst) {
   if (cached && cached.expiresAt > Date.now()) {
     return cached.value;
   }
-  const { data: existing } = await supabaseAdmin.from("school_blogs").select("*").eq("institution_id", inst.institutionId).maybeSingle();
+  const { data: existing } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS).eq("institution_id", inst.institutionId).maybeSingle();
   if (existing) {
     if (schoolBlogRecordCache.size > 400) schoolBlogRecordCache.clear();
     schoolBlogRecordCache.set(inst.institutionId, {
@@ -14941,7 +15133,7 @@ async function ensureSchoolBlogRecord(inst) {
     return existing;
   }
   const slugCandidate = inst.slug || slugifyText(inst.institutionName) || inst.institutionId;
-  const { data: bySlug } = await supabaseAdmin.from("school_blogs").select("*").eq("slug", slugCandidate).maybeSingle();
+  const { data: bySlug } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS).eq("slug", slugCandidate).maybeSingle();
   if (bySlug) {
     if (schoolBlogRecordCache.size > 400) schoolBlogRecordCache.clear();
     schoolBlogRecordCache.set(inst.institutionId, {
@@ -14961,9 +15153,9 @@ async function ensureSchoolBlogRecord(inst) {
     slug: slugCandidate,
     description: defaultDesc,
     status: "active"
-  }).select("*").single();
+  }).select(SCHOOL_BLOG_COLUMNS).single();
   if (error) {
-    const { data: retry } = await supabaseAdmin.from("school_blogs").select("*").eq("institution_id", inst.institutionId).maybeSingle();
+    const { data: retry } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS).eq("institution_id", inst.institutionId).maybeSingle();
     if (retry) {
       schoolBlogRecordCache.set(inst.institutionId, {
         expiresAt: Date.now() + BLOG_RECORD_CACHE_TTL_MS,
@@ -15265,6 +15457,13 @@ var CAMPAIGN_STATUSES = /* @__PURE__ */ new Set([
 ]);
 var SPONSOR_TICKER_MODES = /* @__PURE__ */ new Set(["none", "included", "required", "optional_upgrade"]);
 var TICKER_EVENT_TYPES = /* @__PURE__ */ new Set(["bar_impression", "bar_click", "detail_view", "website_click"]);
+var CORPORATE_ACCOUNT_COLUMNS = "id, auth_user_id, account_type, company_name, brand_name, logo_url, brand_highlight_color, industry, registration_number, website, description, contact_name, official_email, phone, address, country, state, supporting_document_url, supporting_document_name, status, admin_feedback, reviewed_by, reviewer_name, reviewed_at, created_at, updated_at";
+var CORPORATE_PLAN_COLUMNS = "id, name, description, monthly_price_naira, currency, duration_days, max_active_campaigns, campaign_duration_days, placement_eligibility, sponsor_ticker_mode, max_ticker_campaigns, ticker_campaign_duration_days, ticker_upgrade_price_naira, features, is_active, sort_order, created_at, updated_at";
+var CORPORATE_SUBSCRIPTION_COLUMNS = "id, company_id, plan_id, payment_id, payment_reference, plan_name_snapshot, monthly_price_snapshot, duration_days_snapshot, max_active_campaigns_snapshot, campaign_duration_days_snapshot, placement_eligibility_snapshot, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_campaign_duration_days_snapshot, ticker_upgrade_price_snapshot, ticker_upgrade_active, ticker_upgrade_payment_id, status, start_date, expiry_date, created_at, updated_at";
+var CORPORATE_PAYMENT_COLUMNS = "id, company_id, subscription_id, plan_id, plan_name_snapshot, purchase_type, reference, receipt_number, amount_naira, currency, status, channel, gateway_response, paid_at, verified_at, created_at, updated_at";
+var CORPORATE_CAMPAIGN_COLUMNS = "id, company_id, subscription_id, campaign_name, headline, ad_text, creative_image_url, destination_url, cta_label, placement_type, requested_duration_days, brand_highlight_color, status, admin_feedback, rejection_reason, reviewed_by, reviewer_name, reviewed_at, start_date, expiry_date, impressions_count, clicks_count, last_served_at, created_at, updated_at";
+var CORPORATE_TICKER_COLUMNS = "id, company_id, subscription_id, campaign_name, ticker_message, headline, full_description, cta_label, destination_url, requested_duration_days, brand_highlight_color, status, admin_feedback, rejection_reason, reviewed_by, reviewer_name, reviewed_at, start_date, expiry_date, impressions_count, bar_clicks_count, detail_views_count, website_clicks_count, last_served_at, created_at, updated_at";
+var CORPORATE_AUDIT_COLUMNS = "id, actor_user_id, actor_name, actor_role, action, target_type, target_id, details, created_at";
 function createStatelessSupabaseClient() {
   return createClient2(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
@@ -15552,7 +15751,7 @@ async function expireOverdueRecords(companyId) {
 async function getActiveSubscriptionForCompany(companyId) {
   await expireOverdueRecords(companyId);
   const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-  const { data } = await supabaseAdmin.from("corporate_subscriptions").select("*").eq("company_id", companyId).eq("status", "active").gt("expiry_date", nowIso).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const { data } = await supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("company_id", companyId).eq("status", "active").gt("expiry_date", nowIso).order("created_at", { ascending: false }).limit(1).maybeSingle();
   return data || null;
 }
 async function uploadDataUrlToBucket(params) {
@@ -15584,6 +15783,7 @@ async function uploadDataUrlToBucket(params) {
   const storagePath = `${folder}/${Date.now()}_${safeBase}.${ext}`;
   const { error: uploadErr } = await supabaseAdmin.storage.from(bucket).upload(storagePath, buffer, {
     contentType: mimeType,
+    cacheControl: "31536000",
     upsert: false
   });
   if (uploadErr) {
@@ -15635,7 +15835,7 @@ async function requireCorporateAuth(req, res, next) {
       });
     }
     const uid = authData.user.id;
-    const { data: company, error: compErr } = await supabaseAdmin.from("corporate_accounts").select("*").eq("auth_user_id", uid).maybeSingle();
+    const { data: company, error: compErr } = await supabaseAdmin.from("corporate_accounts").select(CORPORATE_ACCOUNT_COLUMNS).eq("auth_user_id", uid).maybeSingle();
     if (compErr || !company) {
       return res.status(403).json({
         success: false,
@@ -15670,7 +15870,8 @@ async function requireCorporateAdmin(req, res, next) {
 }
 corporateAdsRouter.get("/plans", async (_req, res) => {
   try {
-    const { data, error } = await supabaseAdmin.from("corporate_subscription_plans").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("monthly_price_naira", { ascending: true });
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
+    const { data, error } = await supabaseAdmin.from("corporate_subscription_plans").select(CORPORATE_PLAN_COLUMNS).eq("is_active", true).order("sort_order", { ascending: true }).order("monthly_price_naira", { ascending: true }).limit(30);
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -15687,7 +15888,7 @@ corporateAdsRouter.get("/serve-ad", async (req, res) => {
     await expireOverdueRecords();
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const { data: candidates, error } = await supabaseAdmin.from("corporate_ad_campaigns").select(
-      "*, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, max_active_campaigns_snapshot, placement_eligibility_snapshot)"
+      "id, company_id, headline, ad_text, creative_image_url, destination_url, cta_label, placement_type, brand_highlight_color, start_date, expiry_date, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, max_active_campaigns_snapshot, placement_eligibility_snapshot)"
     ).eq("status", "Active").eq("corporate_accounts.status", "Approved").eq("corporate_subscriptions.status", "active").gt("corporate_subscriptions.expiry_date", nowIso).lte("corporate_subscriptions.start_date", nowIso).order("last_served_at", { ascending: true, nullsFirst: true }).order("created_at", { ascending: true }).limit(20);
     if (error) {
       console.warn("[CorporateAds] serve-ad query notice:", error.message);
@@ -15707,16 +15908,17 @@ corporateAdsRouter.get("/serve-ad", async (req, res) => {
       return res.json({ success: true, ad: null });
     }
     const selected = eligible[0];
+    const corpAccount = Array.isArray(selected.corporate_accounts) ? selected.corporate_accounts[0] : selected.corporate_accounts;
     await supabaseAdmin.from("corporate_ad_campaigns").update({ last_served_at: nowIso }).eq("id", selected.id);
-    const resolvedColor = sanitizeHexColor(selected.brand_highlight_color) || sanitizeHexColor(selected.corporate_accounts?.brand_highlight_color) || "#2563EB";
+    const resolvedColor = sanitizeHexColor(selected.brand_highlight_color) || sanitizeHexColor(corpAccount?.brand_highlight_color) || "#2563EB";
     return res.json({
       success: true,
       articleId: articleSeed || void 0,
       ad: {
         campaignId: selected.id,
-        brandName: selected.corporate_accounts?.brand_name || selected.corporate_accounts?.company_name || "Sponsored Partner",
-        companyName: selected.corporate_accounts?.company_name || "",
-        logoUrl: selected.corporate_accounts?.logo_url || "",
+        brandName: corpAccount?.brand_name || corpAccount?.company_name || "Sponsored Partner",
+        companyName: corpAccount?.company_name || "",
+        logoUrl: corpAccount?.logo_url || "",
         brandHighlightColor: resolvedColor,
         headline: selected.headline,
         adText: selected.ad_text,
@@ -15811,11 +16013,12 @@ corporateAdsRouter.post(
 );
 corporateAdsRouter.get("/ticker/active", async (_req, res) => {
   try {
+    res.setHeader("Cache-Control", "public, max-age=45, stale-while-revalidate=120");
     await expireOverdueRecords();
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const { data: candidates, error } = await supabaseAdmin.from("corporate_ticker_campaigns").select(
-      "*, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_upgrade_active)"
-    ).eq("status", "Active").eq("corporate_accounts.status", "Approved").eq("corporate_subscriptions.status", "active").gt("corporate_subscriptions.expiry_date", nowIso).lte("corporate_subscriptions.start_date", nowIso).order("last_served_at", { ascending: true, nullsFirst: true }).order("created_at", { ascending: true }).limit(60);
+      "id, company_id, ticker_message, headline, full_description, cta_label, destination_url, brand_highlight_color, start_date, expiry_date, corporate_accounts!inner(id, company_name, brand_name, status, logo_url, brand_highlight_color), corporate_subscriptions!inner(id, status, start_date, expiry_date, sponsor_ticker_mode_snapshot, max_ticker_campaigns_snapshot, ticker_upgrade_active)"
+    ).eq("status", "Active").eq("corporate_accounts.status", "Approved").eq("corporate_subscriptions.status", "active").gt("corporate_subscriptions.expiry_date", nowIso).lte("corporate_subscriptions.start_date", nowIso).order("last_served_at", { ascending: true, nullsFirst: true }).order("created_at", { ascending: true }).limit(40);
     if (error) {
       console.warn("[CorporateAds] ticker/active query notice:", error.message);
       return res.json({ success: true, items: [] });
@@ -16086,7 +16289,7 @@ corporateAdsRouter.post("/auth/register", async (req, res) => {
       supporting_document_url: supportingDocPath,
       supporting_document_name: supportingDocName,
       status: "Pending"
-    }).select().single();
+    }).select(CORPORATE_ACCOUNT_COLUMNS).single();
     if (insertErr || !insertedCompany) {
       if (wasNewlyCreatedAuthUser && createdAuthUserId) {
         await supabaseAdmin.auth.admin.deleteUser(createdAuthUserId).catch(() => {
@@ -16158,7 +16361,7 @@ corporateAdsRouter.post("/auth/login", async (req, res) => {
         error: "Invalid email address or password. Check your spelling or use Forgot Password to reset it."
       });
     }
-    const { data: company } = await supabaseAdmin.from("corporate_accounts").select("*").eq("auth_user_id", authData.user.id).maybeSingle();
+    const { data: company } = await supabaseAdmin.from("corporate_accounts").select(CORPORATE_ACCOUNT_COLUMNS).eq("auth_user_id", authData.user.id).maybeSingle();
     if (!company) {
       const { data: userRow } = await supabaseAdmin.from("users").select("id, data").eq("id", authData.user.id).maybeSingle();
       const uData = userRow?.data || {};
@@ -16303,7 +16506,7 @@ corporateAdsRouter.post("/auth/complete-application", async (req, res) => {
       supporting_document_url: supportingDocPath,
       supporting_document_name: supportingDocName,
       status: "Pending"
-    }).select().single();
+    }).select(CORPORATE_ACCOUNT_COLUMNS).single();
     if (insertErr || !insertedCompany) {
       return res.status(500).json({
         success: false,
@@ -16402,7 +16605,7 @@ corporateAdsRouter.post("/auth/reset-password", async (req, res) => {
         error: "Reset session has expired. Please request a fresh password reset email."
       });
     }
-    const { data: company } = await supabaseAdmin.from("corporate_accounts").select("*").eq("auth_user_id", authData.user.id).maybeSingle();
+    const { data: company } = await supabaseAdmin.from("corporate_accounts").select(CORPORATE_ACCOUNT_COLUMNS).eq("auth_user_id", authData.user.id).maybeSingle();
     if (!company) {
       return res.status(403).json({
         success: false,
@@ -16440,9 +16643,9 @@ corporateAdsRouter.get("/me", requireCorporateAuth, async (req, res) => {
   try {
     const company = req.corporateCompany;
     await expireOverdueRecords(company.id);
-    const { data: latestCompany } = await supabaseAdmin.from("corporate_accounts").select("*").eq("id", company.id).single();
+    const { data: latestCompany } = await supabaseAdmin.from("corporate_accounts").select(CORPORATE_ACCOUNT_COLUMNS).eq("id", company.id).single();
     const activeSub = await getActiveSubscriptionForCompany(company.id);
-    const { data: latestSub } = await supabaseAdmin.from("corporate_subscriptions").select("*").eq("company_id", company.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: latestSub } = await supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const { data: campaigns } = await supabaseAdmin.from("corporate_ad_campaigns").select("id, status, impressions_count, clicks_count").eq("company_id", company.id);
     const totalImpressions = (campaigns || []).reduce(
       (s, c) => s + Number(c.impressions_count || 0),
@@ -16541,7 +16744,7 @@ corporateAdsRouter.put("/profile", requireCorporateAuth, async (req, res) => {
       brand_highlight_color: cleanHighlightColor,
       logo_url: cleanLogoUrl,
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
-    }).eq("id", company.id).select().single();
+    }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -16587,7 +16790,7 @@ corporateAdsRouter.post(
         const { data: updatedCompany, error: updateErr } = await supabaseAdmin.from("corporate_accounts").update({
           logo_url: uploaded2.url,
           updated_at: (/* @__PURE__ */ new Date()).toISOString()
-        }).eq("id", company.id).select().single();
+        }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
         if (updateErr) {
           return res.status(500).json({ success: false, error: updateErr.message });
         }
@@ -16653,10 +16856,10 @@ async function verifyAndActivateCorporatePayment(params) {
     paid_at: gatewayTx.paid_at || nowIso,
     verified_at: nowIso,
     updated_at: nowIso
-  }).eq("id", payment.id).neq("status", "success").select().maybeSingle();
+  }).eq("id", payment.id).neq("status", "success").select(CORPORATE_PAYMENT_COLUMNS).maybeSingle();
   if (!claimedPayment) {
-    const { data: existingPay } = await supabaseAdmin.from("corporate_payments").select("*").eq("id", payment.id).single();
-    const { data: existingSub } = await supabaseAdmin.from("corporate_subscriptions").select("*").eq("payment_reference", payment.reference).maybeSingle();
+    const { data: existingPay } = await supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("id", payment.id).single();
+    const { data: existingSub } = await supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("payment_reference", payment.reference).maybeSingle();
     return {
       verified: true,
       idempotent: true,
@@ -16676,7 +16879,7 @@ async function verifyAndActivateCorporatePayment(params) {
         ticker_upgrade_active: true,
         ticker_upgrade_payment_id: claimedPayment.id,
         updated_at: nowIso
-      }).eq("id", targetSubId).select().maybeSingle();
+      }).eq("id", targetSubId).select(CORPORATE_SUBSCRIPTION_COLUMNS).maybeSingle();
       updatedSub = subRow || null;
       await supabaseAdmin.from("corporate_payments").update({ subscription_id: targetSubId, updated_at: nowIso }).eq("id", claimedPayment.id);
       claimedPayment.subscription_id = targetSubId;
@@ -16688,7 +16891,7 @@ async function verifyAndActivateCorporatePayment(params) {
       subscription: mapSubscriptionRow(updatedSub)
     };
   }
-  const { data: plan } = await supabaseAdmin.from("corporate_subscription_plans").select("*").eq("id", payment.plan_id).single();
+  const { data: plan } = await supabaseAdmin.from("corporate_subscription_plans").select(CORPORATE_PLAN_COLUMNS).eq("id", payment.plan_id).single();
   const durationDays = Number(plan?.duration_days || 30);
   const startDate = /* @__PURE__ */ new Date();
   const expiryDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1e3);
@@ -16712,7 +16915,7 @@ async function verifyAndActivateCorporatePayment(params) {
     status: "active",
     start_date: startDate.toISOString(),
     expiry_date: expiryDate.toISOString()
-  }).select().single();
+  }).select(CORPORATE_SUBSCRIPTION_COLUMNS).single();
   if (subErr) {
     console.error("[CorporateAds] Subscription insert error:", subErr);
   } else if (createdSub) {
@@ -16771,7 +16974,7 @@ corporateAdsRouter.post(
       if (!targetPlanId) {
         return res.status(400).json({ success: false, error: "Subscription plan ID is required." });
       }
-      const { data: plan } = await supabaseAdmin.from("corporate_subscription_plans").select("*").eq("id", targetPlanId).maybeSingle();
+      const { data: plan } = await supabaseAdmin.from("corporate_subscription_plans").select(CORPORATE_PLAN_COLUMNS).eq("id", targetPlanId).maybeSingle();
       if (!plan || !isTickerUpgrade && !plan.is_active) {
         return res.status(404).json({
           success: false,
@@ -16808,7 +17011,7 @@ corporateAdsRouter.post(
         currency: plan.currency || "NGN",
         status: "pending",
         channel: "paystack"
-      }).select().single();
+      }).select("id, reference, amount_naira").single();
       if (payInsertErr || !pendingPay) {
         return res.status(500).json({
           success: false,
@@ -16885,7 +17088,7 @@ corporateAdsRouter.post(
       if (!reference) {
         return res.status(400).json({ success: false, error: "Payment reference is required." });
       }
-      const { data: payment } = await supabaseAdmin.from("corporate_payments").select("*").eq("reference", reference).eq("company_id", company.id).maybeSingle();
+      const { data: payment } = await supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("reference", reference).eq("company_id", company.id).maybeSingle();
       if (!payment) {
         return res.status(404).json({
           success: false,
@@ -16893,7 +17096,7 @@ corporateAdsRouter.post(
         });
       }
       if (payment.status === "success") {
-        const { data: sub } = await supabaseAdmin.from("corporate_subscriptions").select("*").eq("payment_reference", payment.reference).maybeSingle();
+        const { data: sub } = await supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("payment_reference", payment.reference).maybeSingle();
         return res.json({
           success: true,
           verified: true,
@@ -16947,7 +17150,7 @@ async function reconcilePendingPaymentsForCompany(companyId) {
     return { verifiedPayments: [], latestSubscription: null };
   }
   const cutoffIso = new Date(Date.now() - 72 * 60 * 60 * 1e3).toISOString();
-  const { data: pendingRows } = await supabaseAdmin.from("corporate_payments").select("*").eq("company_id", companyId).eq("status", "pending").gte("created_at", cutoffIso).order("created_at", { ascending: false }).limit(5);
+  const { data: pendingRows } = await supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("company_id", companyId).eq("status", "pending").gte("created_at", cutoffIso).order("created_at", { ascending: false }).limit(5);
   const verifiedPayments = [];
   let latestSubscription = null;
   if (!pendingRows || pendingRows.length === 0) {
@@ -16992,8 +17195,8 @@ corporateAdsRouter.post(
       await expireOverdueRecords(company.id);
       const [activeSub, subsRes, payRes] = await Promise.all([
         getActiveSubscriptionForCompany(company.id),
-        supabaseAdmin.from("corporate_subscriptions").select("*").eq("company_id", company.id).order("created_at", { ascending: false }),
-        supabaseAdmin.from("corporate_payments").select("*").eq("company_id", company.id).order("created_at", { ascending: false })
+        supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(30),
+        supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(50)
       ]);
       return res.json({
         success: true,
@@ -17014,7 +17217,7 @@ async function handleCorporatePaystackWebhookEvent(event) {
     const reference = String(event?.data?.reference || "");
     const isCorporateChannel = reference.startsWith("GRBX_CORP_") || event?.data?.metadata?.channel_type === "corporate_advertising";
     if (!isCorporateChannel || !reference) return false;
-    const { data: payment } = await supabaseAdmin.from("corporate_payments").select("*").eq("reference", reference).maybeSingle();
+    const { data: payment } = await supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("reference", reference).maybeSingle();
     if (!payment) return true;
     if (event.event === "charge.success") {
       await verifyAndActivateCorporatePayment({
@@ -17065,8 +17268,8 @@ corporateAdsRouter.get("/billing", requireCorporateAuth, async (req, res) => {
     await expireOverdueRecords(company.id);
     const [activeSub, subsRes, payRes] = await Promise.all([
       getActiveSubscriptionForCompany(company.id),
-      supabaseAdmin.from("corporate_subscriptions").select("*").eq("company_id", company.id).order("created_at", { ascending: false }),
-      supabaseAdmin.from("corporate_payments").select("*").eq("company_id", company.id).order("created_at", { ascending: false })
+      supabaseAdmin.from("corporate_subscriptions").select(CORPORATE_SUBSCRIPTION_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(30),
+      supabaseAdmin.from("corporate_payments").select(CORPORATE_PAYMENT_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(50)
     ]);
     return res.json({
       success: true,
@@ -17082,7 +17285,7 @@ corporateAdsRouter.get("/campaigns", requireCorporateAuth, async (req, res) => {
   try {
     const company = req.corporateCompany;
     await expireOverdueRecords(company.id);
-    const { data, error } = await supabaseAdmin.from("corporate_ad_campaigns").select("*").eq("company_id", company.id).order("created_at", { ascending: false });
+    const { data, error } = await supabaseAdmin.from("corporate_ad_campaigns").select(CORPORATE_CAMPAIGN_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(50);
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -17176,7 +17379,7 @@ corporateAdsRouter.post("/campaigns", requireCorporateAuth, async (req, res) => 
       const { data: updatedCo } = await supabaseAdmin.from("corporate_accounts").update({
         brand_highlight_color: validHighlightColor,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
-      }).eq("id", company.id).select().single();
+      }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
       if (updatedCo) nextCompany = updatedCo;
     }
     const initialStatus = submitForReview ? "Pending Review" : "Draft";
@@ -17193,7 +17396,7 @@ corporateAdsRouter.post("/campaigns", requireCorporateAuth, async (req, res) => 
       requested_duration_days: parsedDuration,
       brand_highlight_color: validHighlightColor || "",
       status: initialStatus
-    }).select().single();
+    }).select(CORPORATE_CAMPAIGN_COLUMNS).single();
     if (error || !created) {
       return res.status(500).json({
         success: false,
@@ -17225,7 +17428,7 @@ corporateAdsRouter.patch(
       if (!UUID_RE.test(id || "")) {
         return res.status(400).json({ success: false, error: "Invalid campaign ID." });
       }
-      const { data: camp } = await supabaseAdmin.from("corporate_ad_campaigns").select("*").eq("id", id).eq("company_id", company.id).maybeSingle();
+      const { data: camp } = await supabaseAdmin.from("corporate_ad_campaigns").select(CORPORATE_CAMPAIGN_COLUMNS).eq("id", id).eq("company_id", company.id).maybeSingle();
       if (!camp) {
         return res.status(404).json({ success: false, error: "Campaign not found." });
       }
@@ -17235,7 +17438,7 @@ corporateAdsRouter.patch(
         if (camp.status !== "Active") {
           return res.status(400).json({ success: false, error: "Only Active campaigns can be paused." });
         }
-        const { data: updated2 } = await supabaseAdmin.from("corporate_ad_campaigns").update({ status: "Paused", updated_at: nowIso }).eq("id", camp.id).select().single();
+        const { data: updated2 } = await supabaseAdmin.from("corporate_ad_campaigns").update({ status: "Paused", updated_at: nowIso }).eq("id", camp.id).select(CORPORATE_CAMPAIGN_COLUMNS).single();
         return res.json({ success: true, campaign: mapCampaignRow(updated2, company) });
       }
       if (action === "resume") {
@@ -17275,7 +17478,7 @@ corporateAdsRouter.patch(
           status: "Active",
           subscription_id: activeSub2.id,
           updated_at: nowIso
-        }).eq("id", camp.id).select().single();
+        }).eq("id", camp.id).select(CORPORATE_CAMPAIGN_COLUMNS).single();
         return res.json({ success: true, campaign: mapCampaignRow(updated2, company) });
       }
       if (!["Draft", "Rejected", "Paused", "Pending Review"].includes(camp.status)) {
@@ -17340,7 +17543,7 @@ corporateAdsRouter.patch(
         const { data: updatedCo } = await supabaseAdmin.from("corporate_accounts").update({
           brand_highlight_color: nextCampaignColor,
           updated_at: nowIso
-        }).eq("id", company.id).select().single();
+        }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
         if (updatedCo) nextCompany = updatedCo;
       }
       const maxDuration = Number(activeSub?.campaign_duration_days_snapshot || camp.requested_duration_days || 30);
@@ -17359,7 +17562,7 @@ corporateAdsRouter.patch(
         subscription_id: activeSub?.id || camp.subscription_id,
         rejection_reason: "",
         updated_at: nowIso
-      }).eq("id", camp.id).select().single();
+      }).eq("id", camp.id).select(CORPORATE_CAMPAIGN_COLUMNS).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -17410,7 +17613,7 @@ corporateAdsRouter.get(
     try {
       const company = req.corporateCompany;
       await expireOverdueRecords(company.id);
-      const { data, error } = await supabaseAdmin.from("corporate_ticker_campaigns").select("*").eq("company_id", company.id).order("created_at", { ascending: false });
+      const { data, error } = await supabaseAdmin.from("corporate_ticker_campaigns").select(CORPORATE_TICKER_COLUMNS).eq("company_id", company.id).order("created_at", { ascending: false }).limit(50);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -17514,7 +17717,7 @@ corporateAdsRouter.post(
         const { data: updatedCo } = await supabaseAdmin.from("corporate_accounts").update({
           brand_highlight_color: validHighlightColor,
           updated_at: (/* @__PURE__ */ new Date()).toISOString()
-        }).eq("id", company.id).select().single();
+        }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
         if (updatedCo) nextCompany = updatedCo;
       }
       const maxDuration = Number(activeSub.ticker_campaign_duration_days_snapshot || 30);
@@ -17535,7 +17738,7 @@ corporateAdsRouter.post(
         requested_duration_days: parsedDuration,
         brand_highlight_color: validHighlightColor || "",
         status: initialStatus
-      }).select().single();
+      }).select(CORPORATE_TICKER_COLUMNS).single();
       if (error || !created) {
         return res.status(500).json({
           success: false,
@@ -17568,7 +17771,7 @@ corporateAdsRouter.patch(
       if (!UUID_RE.test(id || "")) {
         return res.status(400).json({ success: false, error: "Invalid ticker campaign ID." });
       }
-      const { data: camp } = await supabaseAdmin.from("corporate_ticker_campaigns").select("*").eq("id", id).eq("company_id", company.id).maybeSingle();
+      const { data: camp } = await supabaseAdmin.from("corporate_ticker_campaigns").select(CORPORATE_TICKER_COLUMNS).eq("id", id).eq("company_id", company.id).maybeSingle();
       if (!camp) {
         return res.status(404).json({ success: false, error: "Ticker campaign not found." });
       }
@@ -17581,7 +17784,7 @@ corporateAdsRouter.patch(
             error: "Only Active Sponsor Ticker campaigns can be paused."
           });
         }
-        const { data: updated2 } = await supabaseAdmin.from("corporate_ticker_campaigns").update({ status: "Paused", updated_at: nowIso }).eq("id", camp.id).select().single();
+        const { data: updated2 } = await supabaseAdmin.from("corporate_ticker_campaigns").update({ status: "Paused", updated_at: nowIso }).eq("id", camp.id).select(CORPORATE_TICKER_COLUMNS).single();
         return res.json({ success: true, tickerCampaign: mapTickerCampaignRow(updated2, company) });
       }
       if (action === "resume") {
@@ -17621,7 +17824,7 @@ corporateAdsRouter.patch(
           status: "Active",
           subscription_id: activeSub2.id,
           updated_at: nowIso
-        }).eq("id", camp.id).select().single();
+        }).eq("id", camp.id).select(CORPORATE_TICKER_COLUMNS).single();
         return res.json({ success: true, tickerCampaign: mapTickerCampaignRow(updated2, company) });
       }
       if (!["Draft", "Rejected", "Paused", "Pending Review"].includes(camp.status)) {
@@ -17693,7 +17896,7 @@ corporateAdsRouter.patch(
         const { data: updatedCo } = await supabaseAdmin.from("corporate_accounts").update({
           brand_highlight_color: nextTickerColor,
           updated_at: nowIso
-        }).eq("id", company.id).select().single();
+        }).eq("id", company.id).select(CORPORATE_ACCOUNT_COLUMNS).single();
         if (updatedCo) nextCompany = updatedCo;
       }
       const maxDuration = Number(
@@ -17714,7 +17917,7 @@ corporateAdsRouter.patch(
         subscription_id: activeSub?.id || camp.subscription_id,
         rejection_reason: "",
         updated_at: nowIso
-      }).eq("id", camp.id).select().single();
+      }).eq("id", camp.id).select(CORPORATE_TICKER_COLUMNS).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -17767,14 +17970,14 @@ corporateAdsRouter.get(
       const fromParam = String(req.query.from || "").trim();
       const toParam = String(req.query.to || "").trim();
       const [companiesRes, plansRes, subsRes, paymentsRes, campaignsRes, tickerRes] = await Promise.all([
-        supabaseAdmin.from("corporate_accounts").select("id, status"),
-        supabaseAdmin.from("corporate_subscription_plans").select("id, name, is_active"),
-        supabaseAdmin.from("corporate_subscriptions").select("id, status, plan_id, plan_name_snapshot"),
-        supabaseAdmin.from("corporate_payments").select("*").order("created_at", { ascending: false }),
-        supabaseAdmin.from("corporate_ad_campaigns").select("id, status, impressions_count, clicks_count"),
+        supabaseAdmin.from("corporate_accounts").select("id, status").limit(300),
+        supabaseAdmin.from("corporate_subscription_plans").select("id, name, is_active").limit(50),
+        supabaseAdmin.from("corporate_subscriptions").select("id, status, plan_id, plan_name_snapshot").limit(300),
+        supabaseAdmin.from("corporate_payments").select("id, plan_id, plan_name_snapshot, status, amount_naira, paid_at, created_at").order("created_at", { ascending: false }).limit(300),
+        supabaseAdmin.from("corporate_ad_campaigns").select("id, status, impressions_count, clicks_count").limit(300),
         supabaseAdmin.from("corporate_ticker_campaigns").select(
           "id, status, impressions_count, bar_clicks_count, detail_views_count, website_clicks_count"
-        )
+        ).limit(300)
       ]);
       const allPayments = paymentsRes.data || [];
       const fromTs = fromParam ? new Date(fromParam).getTime() : null;
@@ -17889,7 +18092,7 @@ corporateAdsRouter.get(
     try {
       const status = String(req.query.status || "").trim();
       const search = String(req.query.search || "").trim().toLowerCase();
-      let q = supabaseAdmin.from("corporate_accounts").select("*").order("created_at", { ascending: false });
+      let q = supabaseAdmin.from("corporate_accounts").select(CORPORATE_ACCOUNT_COLUMNS).order("created_at", { ascending: false }).limit(150);
       if (status && COMPANY_STATUSES.has(status)) {
         q = q.eq("status", status);
       }
@@ -17980,7 +18183,7 @@ corporateAdsRouter.patch(
         reviewer_name: admin.name,
         reviewed_at: nowIso,
         updated_at: nowIso
-      }).eq("id", id).select().single();
+      }).eq("id", id).select(CORPORATE_ACCOUNT_COLUMNS).single();
       if (error || !updated) {
         return res.status(404).json({ success: false, error: error?.message || "Company not found." });
       }
@@ -18022,7 +18225,7 @@ corporateAdsRouter.get(
   requireCorporateAdmin,
   async (_req, res) => {
     try {
-      const { data, error } = await supabaseAdmin.from("corporate_subscription_plans").select("*").order("sort_order", { ascending: true }).order("monthly_price_naira", { ascending: true });
+      const { data, error } = await supabaseAdmin.from("corporate_subscription_plans").select(CORPORATE_PLAN_COLUMNS).order("sort_order", { ascending: true }).order("monthly_price_naira", { ascending: true }).limit(50);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -18091,7 +18294,7 @@ corporateAdsRouter.post(
         sort_order: Number(sortOrder) || 1,
         created_by: admin.id,
         updated_by: admin.id
-      }).select().single();
+      }).select(CORPORATE_PLAN_COLUMNS).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -18121,7 +18324,7 @@ corporateAdsRouter.patch(
     try {
       const admin = req.authUser;
       const { id } = req.params;
-      const { data: existing } = await supabaseAdmin.from("corporate_subscription_plans").select("*").eq("id", id).maybeSingle();
+      const { data: existing } = await supabaseAdmin.from("corporate_subscription_plans").select(CORPORATE_PLAN_COLUMNS).eq("id", id).maybeSingle();
       if (!existing) {
         return res.status(404).json({ success: false, error: "Corporate plan not found." });
       }
@@ -18157,7 +18360,7 @@ corporateAdsRouter.patch(
         sort_order: b.sortOrder !== void 0 ? Number(b.sortOrder) : existing.sort_order,
         updated_by: admin.id,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
-      }).eq("id", id).select().single();
+      }).eq("id", id).select(CORPORATE_PLAN_COLUMNS).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -18187,7 +18390,7 @@ corporateAdsRouter.get(
   async (_req, res) => {
     try {
       await expireOverdueRecords();
-      const { data, error } = await supabaseAdmin.from("corporate_subscriptions").select("*, corporate_accounts(company_name, brand_name, official_email)").order("created_at", { ascending: false });
+      const { data, error } = await supabaseAdmin.from("corporate_subscriptions").select(`${CORPORATE_SUBSCRIPTION_COLUMNS}, corporate_accounts(company_name, brand_name, official_email)`).order("created_at", { ascending: false }).limit(150);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -18211,7 +18414,7 @@ corporateAdsRouter.get(
   async (req, res) => {
     try {
       const status = String(req.query.status || "").trim();
-      let q = supabaseAdmin.from("corporate_payments").select("*, corporate_accounts(company_name, brand_name, official_email)").order("created_at", { ascending: false });
+      let q = supabaseAdmin.from("corporate_payments").select(`${CORPORATE_PAYMENT_COLUMNS}, corporate_accounts(company_name, brand_name, official_email)`).order("created_at", { ascending: false }).limit(150);
       if (status && ["pending", "success", "failed"].includes(status)) {
         q = q.eq("status", status);
       }
@@ -18241,7 +18444,7 @@ corporateAdsRouter.get(
       await expireOverdueRecords();
       const status = String(req.query.status || "").trim();
       const search = String(req.query.search || "").trim().toLowerCase();
-      let q = supabaseAdmin.from("corporate_ad_campaigns").select("*, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)").order("created_at", { ascending: false });
+      let q = supabaseAdmin.from("corporate_ad_campaigns").select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)`).order("created_at", { ascending: false }).limit(150);
       if (status && CAMPAIGN_STATUSES.has(status)) {
         q = q.eq("status", status);
       }
@@ -18272,7 +18475,7 @@ corporateAdsRouter.patch(
         return res.status(400).json({ success: false, error: "Invalid campaign ID." });
       }
       const { action, rejectionReason = "", adminFeedback = "" } = req.body || {};
-      const { data: camp } = await supabaseAdmin.from("corporate_ad_campaigns").select("*, corporate_accounts(*)").eq("id", id).maybeSingle();
+      const { data: camp } = await supabaseAdmin.from("corporate_ad_campaigns").select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(id, status, company_name)`).eq("id", id).maybeSingle();
       if (!camp) {
         return res.status(404).json({ success: false, error: "Campaign not found." });
       }
@@ -18285,7 +18488,8 @@ corporateAdsRouter.patch(
         updated_at: nowIso
       };
       if (action === "approve" || action === "activate") {
-        if (camp.corporate_accounts?.status !== "Approved") {
+        const corpAccount = Array.isArray(camp.corporate_accounts) ? camp.corporate_accounts[0] : camp.corporate_accounts;
+        if (corpAccount?.status !== "Approved") {
           return res.status(400).json({
             success: false,
             error: "Cannot activate campaign because the company is not Approved."
@@ -18350,10 +18554,11 @@ corporateAdsRouter.patch(
       } else {
         return res.status(400).json({ success: false, error: "Unsupported review action." });
       }
-      const { data: updated, error } = await supabaseAdmin.from("corporate_ad_campaigns").update(updates).eq("id", id).select("*, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)").single();
+      const { data: updated, error } = await supabaseAdmin.from("corporate_ad_campaigns").update(updates).eq("id", id).select(`${CORPORATE_CAMPAIGN_COLUMNS}, corporate_accounts(company_name, brand_name, status, logo_url, brand_highlight_color)`).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
+      const updatedCorpAccount = Array.isArray(updated.corporate_accounts) ? updated.corporate_accounts[0] : updated.corporate_accounts;
       await logCorporateAudit({
         actorUserId: admin.id,
         actorName: admin.name,
@@ -18363,7 +18568,7 @@ corporateAdsRouter.patch(
         targetId: id,
         details: {
           campaignName: updated.campaign_name,
-          companyName: updated.corporate_accounts?.company_name,
+          companyName: updatedCorpAccount?.company_name,
           status: updated.status,
           rejectionReason: updated.rejection_reason
         }
@@ -18379,7 +18584,7 @@ corporateAdsRouter.get(
   requireCorporateAdmin,
   async (_req, res) => {
     try {
-      const { data, error } = await supabaseAdmin.from("corporate_ad_audit_logs").select("*").order("created_at", { ascending: false }).limit(100);
+      const { data, error } = await supabaseAdmin.from("corporate_ad_audit_logs").select(CORPORATE_AUDIT_COLUMNS).order("created_at", { ascending: false }).limit(100);
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
@@ -18397,7 +18602,7 @@ corporateAdsRouter.get(
       await expireOverdueRecords();
       const status = String(req.query.status || "").trim();
       const search = String(req.query.search || "").trim().toLowerCase();
-      let q = supabaseAdmin.from("corporate_ticker_campaigns").select("*, corporate_accounts(company_name, brand_name, status, brand_highlight_color)").order("created_at", { ascending: false });
+      let q = supabaseAdmin.from("corporate_ticker_campaigns").select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(company_name, brand_name, status, brand_highlight_color)`).order("created_at", { ascending: false }).limit(150);
       if (status && CAMPAIGN_STATUSES.has(status)) {
         q = q.eq("status", status);
       }
@@ -18428,7 +18633,7 @@ corporateAdsRouter.patch(
         return res.status(400).json({ success: false, error: "Invalid ticker campaign ID." });
       }
       const { action, rejectionReason = "", adminFeedback = "" } = req.body || {};
-      const { data: camp } = await supabaseAdmin.from("corporate_ticker_campaigns").select("*, corporate_accounts(*)").eq("id", id).maybeSingle();
+      const { data: camp } = await supabaseAdmin.from("corporate_ticker_campaigns").select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(id, status, company_name)`).eq("id", id).maybeSingle();
       if (!camp) {
         return res.status(404).json({ success: false, error: "Ticker campaign not found." });
       }
@@ -18441,7 +18646,8 @@ corporateAdsRouter.patch(
         updated_at: nowIso
       };
       if (action === "approve" || action === "activate") {
-        if (camp.corporate_accounts?.status !== "Approved") {
+        const tickerCorpAccount = Array.isArray(camp.corporate_accounts) ? camp.corporate_accounts[0] : camp.corporate_accounts;
+        if (tickerCorpAccount?.status !== "Approved") {
           return res.status(400).json({
             success: false,
             error: "Cannot activate ticker ad because the company is not Approved."
@@ -18512,10 +18718,11 @@ corporateAdsRouter.patch(
       } else {
         return res.status(400).json({ success: false, error: "Unsupported review action." });
       }
-      const { data: updated, error } = await supabaseAdmin.from("corporate_ticker_campaigns").update(updates).eq("id", id).select("*, corporate_accounts(company_name, brand_name, status, brand_highlight_color)").single();
+      const { data: updated, error } = await supabaseAdmin.from("corporate_ticker_campaigns").update(updates).eq("id", id).select(`${CORPORATE_TICKER_COLUMNS}, corporate_accounts(company_name, brand_name, status, brand_highlight_color)`).single();
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
       }
+      const updatedTickerCorpAccount = Array.isArray(updated.corporate_accounts) ? updated.corporate_accounts[0] : updated.corporate_accounts;
       await logCorporateAudit({
         actorUserId: admin.id,
         actorName: admin.name,
@@ -18525,7 +18732,7 @@ corporateAdsRouter.patch(
         targetId: id,
         details: {
           campaignName: updated.campaign_name,
-          companyName: updated.corporate_accounts?.company_name,
+          companyName: updatedTickerCorpAccount?.company_name,
           status: updated.status,
           rejectionReason: updated.rejection_reason
         }
@@ -21483,7 +21690,8 @@ async function syncStudentSkills(params) {
 }
 campusRouter.get("/skills/categories", async (_req, res) => {
   try {
-    const { data, error } = await supabaseAdmin.from("campus_skill_categories").select("*").eq("is_active", true).order("sort_order", { ascending: true });
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    const { data, error } = await supabaseAdmin.from("campus_skill_categories").select("id, slug, name, group_name, icon, is_active, sort_order").eq("is_active", true).order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) {
       return res.json({ success: true, categories: DEFAULT_CAMPUS_SKILL_CATEGORIES });
     }
@@ -21521,7 +21729,7 @@ campusRouter.post("/skills/categories", requireAdmin, async (req, res) => {
         sort_order: Number(sortOrder) || 300
       },
       { onConflict: "slug" }
-    ).select("*").single();
+    ).select("id, slug, name, group_name, icon, is_active, sort_order").single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -21742,40 +21950,54 @@ campusRouter.get("/students", optionalAuth, async (req, res) => {
     const targetInstitution = institution.trim().toLowerCase();
     const targetSkill = (skill || "").trim().toLowerCase();
     const studentsMap = /* @__PURE__ */ new Map();
-    const userSkillsMap = /* @__PURE__ */ new Map();
+    const candidateMembers = [];
+    const candidateIds = [];
     try {
-      const { data: skillRows } = await supabaseAdmin.from("student_skills").select("user_id, skill_id, skill_name");
-      for (const row of skillRows || []) {
-        const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
-        if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
-        if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
-        userSkillsMap.set(row.user_id, entry);
-      }
-    } catch {
-    }
-    const matchesSkillFilter = (skillsList, skillIdsList) => {
-      if (!targetSkill) return true;
-      return skillsList.some((sk) => sk.toLowerCase().includes(targetSkill) || targetSkill.includes(sk.toLowerCase())) || skillIdsList.some((sid) => sid.toLowerCase() === targetSkill);
-    };
-    const rawUsersMap = /* @__PURE__ */ new Map();
-    try {
-      const usersRef = collection(db, "users");
-      const usersSnap = await getDocs(usersRef);
-      usersSnap.forEach((docSnap) => {
-        rawUsersMap.set(docSnap.id, docSnap.data());
-      });
-    } catch (usersErr) {
-      console.warn("Error reading users from Firestore:", usersErr);
-    }
-    try {
-      const memRef = collection(db, "campus_memberships");
-      const memSnap = await getDocs(memRef);
+      const memSnap = await getDocs(query(collection(db, "campus_memberships"), limit(120)));
       memSnap.forEach((docSnap) => {
         const data = docSnap.data();
         const memberId = data.userId || docSnap.id;
         if (!memberId || memberId.startsWith("scholar_peer_") || data.status === "suspended") {
           return;
         }
+        const mInst = (data.institution || "").trim().toLowerCase();
+        if (mInst && !(mInst === targetInstitution || mInst.includes(targetInstitution) || targetInstitution.includes(mInst))) {
+          return;
+        }
+        candidateMembers.push({ memberId, data });
+        candidateIds.push(memberId);
+      });
+    } catch (memErr) {
+      console.warn("Error reading campus memberships:", memErr);
+    }
+    const userSkillsMap = /* @__PURE__ */ new Map();
+    const rawUsersMap = /* @__PURE__ */ new Map();
+    if (candidateIds.length > 0) {
+      const scopedIds = candidateIds.slice(0, 120);
+      try {
+        const [{ data: skillRows }, { data: userRows }] = await Promise.all([
+          supabaseAdmin.from("student_skills").select("user_id, skill_id, skill_name").in("user_id", scopedIds),
+          supabaseAdmin.from("users").select("id, data").in("id", scopedIds)
+        ]);
+        for (const row of skillRows || []) {
+          const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
+          if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
+          if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
+          userSkillsMap.set(row.user_id, entry);
+        }
+        for (const u of userRows || []) {
+          if (u?.id && u?.data) rawUsersMap.set(u.id, u.data);
+        }
+      } catch (enrichErr) {
+        console.warn("Error enriching campus students:", enrichErr);
+      }
+    }
+    const matchesSkillFilter = (skillsList, skillIdsList) => {
+      if (!targetSkill) return true;
+      return skillsList.some((sk) => sk.toLowerCase().includes(targetSkill) || targetSkill.includes(sk.toLowerCase())) || skillIdsList.some((sid) => sid.toLowerCase() === targetSkill);
+    };
+    try {
+      candidateMembers.forEach(({ memberId, data }) => {
         const rawUser = rawUsersMap.get(memberId);
         if (rawUser && !isUserAccountActive(rawUser)) {
           return;
@@ -21836,11 +22058,14 @@ campusRouter.get("/students", optionalAuth, async (req, res) => {
     }
     if (effectiveViewerId) {
       try {
-        const reqRef = collection(db, "campus_connection_requests");
-        const reqSnap = await getDocs(reqRef);
-        reqSnap.forEach((docSnap) => {
+        const reqCol = collection(db, "campus_connection_requests");
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(reqCol, where("senderId", "==", effectiveViewerId), limit(40))),
+          getDocs(query(reqCol, where("recipientId", "==", effectiveViewerId), limit(40)))
+        ]);
+        sentSnap.forEach((docSnap) => {
           const reqData = docSnap.data();
-          if (reqData.senderId === requestingUserId && studentsMap.has(reqData.recipientId)) {
+          if (studentsMap.has(reqData.recipientId)) {
             const student = studentsMap.get(reqData.recipientId);
             if (reqData.status === "PENDING") {
               student.connectionStatus = "pending_sent";
@@ -21850,7 +22075,11 @@ campusRouter.get("/students", optionalAuth, async (req, res) => {
               student.connectionStatus = "rejected";
             }
             student.requestId = docSnap.id;
-          } else if (reqData.recipientId === requestingUserId && studentsMap.has(reqData.senderId)) {
+          }
+        });
+        recSnap.forEach((docSnap) => {
+          const reqData = docSnap.data();
+          if (studentsMap.has(reqData.senderId)) {
             const student = studentsMap.get(reqData.senderId);
             if (reqData.status === "PENDING") {
               student.connectionStatus = "pending_received";
@@ -21996,15 +22225,23 @@ campusRouter.get("/students/:targetUserId", optionalAuth, async (req, res) => {
     let requestId;
     if (effectiveViewerId && effectiveViewerId !== targetUserId) {
       try {
-        const reqSnap = await getDocs(collection(db, "campus_connection_requests"));
-        reqSnap.forEach((docSnap) => {
+        const reqCol = collection(db, "campus_connection_requests");
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(reqCol, where("senderId", "==", effectiveViewerId), limit(30))),
+          getDocs(query(reqCol, where("recipientId", "==", effectiveViewerId), limit(30)))
+        ]);
+        sentSnap.forEach((docSnap) => {
           const reqData = docSnap.data();
-          if (reqData.senderId === effectiveViewerId && reqData.recipientId === targetUserId) {
+          if (reqData.recipientId === targetUserId) {
             if (reqData.status === "PENDING") connectionStatus = "pending_sent";
             else if (reqData.status === "ACCEPTED") connectionStatus = "accepted";
             else if (reqData.status === "REJECTED") connectionStatus = "rejected";
             requestId = docSnap.id;
-          } else if (reqData.recipientId === effectiveViewerId && reqData.senderId === targetUserId) {
+          }
+        });
+        recSnap.forEach((docSnap) => {
+          const reqData = docSnap.data();
+          if (reqData.senderId === targetUserId) {
             if (reqData.status === "PENDING") connectionStatus = "pending_received";
             else if (reqData.status === "ACCEPTED") connectionStatus = "accepted";
             else if (reqData.status === "REJECTED") connectionStatus = "none";
@@ -22293,22 +22530,25 @@ campusRouter.get("/connections/:userId", async (req, res) => {
     const sent = [];
     const accepted = [];
     try {
-      const qRef = collection(db, "campus_connection_requests");
-      const snap = await getDocs(qRef);
-      snap.forEach((docSnap) => {
+      const qCol = collection(db, "campus_connection_requests");
+      const [recSnap, sentSnap] = await Promise.all([
+        getDocs(query(qCol, where("recipientId", "==", userId), limit(40))),
+        getDocs(query(qCol, where("senderId", "==", userId), limit(40)))
+      ]);
+      recSnap.forEach((docSnap) => {
         const item = { id: docSnap.id, ...docSnap.data() };
-        if (item.recipientId === userId) {
-          if (item.status === "PENDING") {
-            received.push(item);
-          } else if (item.status === "ACCEPTED") {
-            accepted.push(item);
-          }
-        } else if (item.senderId === userId) {
-          if (item.status === "PENDING" || item.status === "REJECTED") {
-            sent.push(item);
-          } else if (item.status === "ACCEPTED") {
-            accepted.push(item);
-          }
+        if (item.status === "PENDING") {
+          received.push(item);
+        } else if (item.status === "ACCEPTED") {
+          accepted.push(item);
+        }
+      });
+      sentSnap.forEach((docSnap) => {
+        const item = { id: docSnap.id, ...docSnap.data() };
+        if (item.status === "PENDING" || item.status === "REJECTED") {
+          sent.push(item);
+        } else if (item.status === "ACCEPTED") {
+          accepted.push(item);
         }
       });
     } catch (dbErr) {
@@ -22352,15 +22592,20 @@ campusRouter.post("/whatsapp-link", async (req, res) => {
     }
     if (!isAccepted) {
       try {
-        const qRef = collection(db, "campus_connection_requests");
-        const snap = await getDocs(qRef);
-        snap.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data.status === "ACCEPTED" && (data.senderId === requestingUserId && data.recipientId === targetUserId || data.recipientId === requestingUserId && data.senderId === targetUserId)) {
-            isAccepted = true;
-            institution = data.institution;
-          }
-        });
+        const qCol = collection(db, "campus_connection_requests");
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(qCol, where("senderId", "==", requestingUserId), limit(40))),
+          getDocs(query(qCol, where("recipientId", "==", requestingUserId), limit(40)))
+        ]);
+        for (const snap of [sentSnap, recSnap]) {
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data.status === "ACCEPTED" && (data.senderId === requestingUserId && data.recipientId === targetUserId || data.recipientId === requestingUserId && data.senderId === targetUserId)) {
+              isAccepted = true;
+              institution = data.institution;
+            }
+          });
+        }
       } catch (scanErr) {
         console.warn("Error scanning connection requests:", scanErr);
       }
@@ -22646,9 +22891,18 @@ campusRouter.get("/follow/list/:targetUserId", optionalAuth, async (req, res) =>
 init_supabase();
 import { Router as Router6 } from "express";
 var schoolBlogRouter = Router6();
+var SCHOOL_BLOG_COLUMNS2 = "institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at";
+var ASSIGNMENT_COLUMNS = "id, institution_id, institution_name, user_id, user_name, department, level, status, appointed_by, appointed_by_name, appointed_at, ended_by, ended_at, end_reason, created_at, updated_at";
+var APPLICATION_COLUMNS = "id, applicant_user_id, institution_id, institution_name, applicant_name, department, level, reason, experience, additional_info, status, reviewed_by, reviewer_name, review_notes, reviewed_at, created_at, updated_at";
 var HOMEPAGE_ARTICLE_COLUMNS = "id, blog_institution_id, institution_name, author_user_id, author_name, title, slug, excerpt, category, cover_image_url, status, eligible_views_count, qualifying_views_count, reactions_count, published_at, created_at, updated_at";
-var PUBLIC_CACHE_TTL_MS = 30 * 1e3;
-var HOMEPAGE_ARTICLE_LIMIT = 200;
+var ADMIN_OVERVIEW_ARTICLE_COLUMNS = `${HOMEPAGE_ARTICLE_COLUMNS}, moderation_reason, moderated_by, moderated_at`;
+var REWARD_ARTICLE_COLUMNS = "id, blog_institution_id, institution_name, author_user_id, author_name, title, category, status, eligible_views_count, qualifying_views_count, published_at, created_at, updated_at";
+var FULL_ARTICLE_COLUMNS = "id, blog_institution_id, institution_name, author_user_id, author_name, title, slug, excerpt, category, cover_image_url, content_blocks, content_text, status, eligible_views_count, qualifying_views_count, reactions_count, moderation_reason, moderated_by, moderated_at, published_at, created_at, updated_at";
+var REPORT_COLUMNS = "id, article_id, blog_institution_id, reporter_user_id, reporter_name, reason, status, resolved_by, resolved_at, created_at";
+var AUDIT_LOG_COLUMNS = "id, actor_user_id, actor_name, actor_role, action, institution_id, institution_name, target_type, target_id, details, created_at";
+var MILESTONE_COLUMNS = "id, article_id, blogger_user_id, institution_id, milestone_number, eligible_view_threshold, gp_amount, transaction_reference, created_at";
+var PUBLIC_CACHE_TTL_MS = 60 * 1e3;
+var HOMEPAGE_ARTICLE_LIMIT = 40;
 var publicHomepageCache = /* @__PURE__ */ new Map();
 var publicArticleCache = /* @__PURE__ */ new Map();
 var allBlogsSummaryCache = null;
@@ -22918,9 +23172,9 @@ schoolBlogRouter.get("/", optionalAuth, async (req, res) => {
       articleStats = allBlogsSummaryCache.articleStats;
     } else {
       const [blogsRes, bloggersRes, statsRes] = await Promise.all([
-        supabaseAdmin.from("school_blogs").select("*").eq("status", "active"),
-        supabaseAdmin.from("school_blogger_assignments").select("*").eq("status", "active"),
-        supabaseAdmin.from("school_blog_articles").select("blog_institution_id, published_at, status").eq("status", "published")
+        supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS2).eq("status", "active").limit(400),
+        supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("status", "active").limit(400),
+        supabaseAdmin.from("school_blog_articles").select("blog_institution_id, published_at, status").eq("status", "published").limit(1e3)
       ]);
       dbBlogs = blogsRes.data || [];
       activeBloggers = bloggersRes.data || [];
@@ -22997,6 +23251,11 @@ schoolBlogRouter.get("/", optionalAuth, async (req, res) => {
       }
       return a.institutionName.localeCompare(b.institutionName);
     });
+    if (!req.authUser) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=180");
+    } else {
+      res.setHeader("Cache-Control", "private, max-age=30");
+    }
     return res.json({ success: true, total: list.length, blogs: list });
   } catch (err) {
     console.error("Error in GET /api/school-blogs:", err);
@@ -23031,7 +23290,7 @@ schoolBlogRouter.get("/institution/:institutionKey", optionalAuth, async (req, r
         });
       }
       const [{ data: activeAssignRows }, { data: allArticles }] = await Promise.all([
-        supabaseAdmin.from("school_blogger_assignments").select("*").eq("institution_id", canonical.institutionId).eq("status", "active").order("appointed_at", { ascending: false }),
+        supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("institution_id", canonical.institutionId).eq("status", "active").order("appointed_at", { ascending: false }),
         supabaseAdmin.from("school_blog_articles").select(HOMEPAGE_ARTICLE_COLUMNS).eq("blog_institution_id", canonical.institutionId).eq("status", "published").order("published_at", { ascending: false }).limit(HOMEPAGE_ARTICLE_LIMIT)
       ]);
       const activeAssigns2 = Array.isArray(activeAssignRows) ? activeAssignRows : [];
@@ -23129,8 +23388,8 @@ schoolBlogRouter.get("/institution/:institutionKey", optionalAuth, async (req, r
     if (req.authUser) {
       const [followerCount, assignRes, appRes] = await Promise.all([
         getGenuineFollowerCount(req.authUser.id),
-        isHomeInstitution && !myActiveAssign ? supabaseAdmin.from("school_blogger_assignments").select("*").eq("institution_id", canonical.institutionId).eq("user_id", req.authUser.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null }),
-        isHomeInstitution && !myActiveAssign ? supabaseAdmin.from("school_blogger_applications").select("*").eq("institution_id", canonical.institutionId).eq("applicant_user_id", req.authUser.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null })
+        isHomeInstitution && !myActiveAssign ? supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("institution_id", canonical.institutionId).eq("user_id", req.authUser.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null }),
+        isHomeInstitution && !myActiveAssign ? supabaseAdmin.from("school_blogger_applications").select(APPLICATION_COLUMNS).eq("institution_id", canonical.institutionId).eq("applicant_user_id", req.authUser.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null })
       ]);
       viewerStatus.followerCount = followerCount;
       viewerStatus.isRewardEligible = Boolean(myActiveAssign) && followerCount >= MIN_FOLLOWERS_FOR_REWARDS;
@@ -23143,6 +23402,11 @@ schoolBlogRouter.get("/institution/:institutionKey", optionalAuth, async (req, r
         viewerStatus.bloggerRevokedStatus = !myActiveAssign && myAssign && (myAssign.status === "suspended" || myAssign.status === "removed") ? myAssign.status : null;
         viewerStatus.myApplication = myApp ? mapApplicationRow(myApp) : null;
       }
+    }
+    if (!req.authUser) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=180");
+    } else {
+      res.setHeader("Cache-Control", "private, max-age=20");
     }
     return res.json({
       success: true,
@@ -23166,8 +23430,8 @@ schoolBlogRouter.get("/my-blogger-status", requireAuth, async (req, res) => {
   try {
     const user = req.authUser;
     const [{ data: activeAssign }, { data: applications }, followerCount] = await Promise.all([
-      supabaseAdmin.from("school_blogger_assignments").select("*").eq("user_id", user.id).in("status", ["active", "suspended"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabaseAdmin.from("school_blogger_applications").select("*").eq("applicant_user_id", user.id).order("created_at", { ascending: false }).limit(10),
+      supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("user_id", user.id).in("status", ["active", "suspended"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabaseAdmin.from("school_blogger_applications").select(APPLICATION_COLUMNS).eq("applicant_user_id", user.id).order("created_at", { ascending: false }).limit(10),
       getGenuineFollowerCount(user.id)
     ]);
     return res.json({
@@ -23235,7 +23499,7 @@ schoolBlogRouter.post("/applications", requireAuth, async (req, res) => {
         error: `${user.institutionName} School Blog is currently suspended.`
       });
     }
-    const { data: latestAssign } = await supabaseAdmin.from("school_blogger_assignments").select("*").eq("institution_id", user.institutionId).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: latestAssign } = await supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("institution_id", user.institutionId).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (latestAssign?.status === "active") {
       return res.status(400).json({
         success: false,
@@ -23280,7 +23544,7 @@ schoolBlogRouter.post("/applications", requireAuth, async (req, res) => {
       experience: cleanExperience,
       additional_info: cleanAdditionalInfo,
       status: "Pending"
-    }).select("*").single();
+    }).select(APPLICATION_COLUMNS).single();
     if (insertErr) {
       return res.status(500).json({ success: false, error: insertErr.message });
     }
@@ -23329,7 +23593,7 @@ schoolBlogRouter.post("/applications/:applicationId/withdraw", requireAuth, asyn
   try {
     const user = req.authUser;
     const { applicationId } = req.params;
-    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select("*").eq("id", applicationId).maybeSingle();
+    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select("id, applicant_user_id, status").eq("id", applicationId).maybeSingle();
     if (!appRow) {
       return res.status(404).json({ success: false, error: "Application not found." });
     }
@@ -23342,7 +23606,7 @@ schoolBlogRouter.post("/applications/:applicationId/withdraw", requireAuth, asyn
     const { data: updated, error } = await supabaseAdmin.from("school_blogger_applications").update({
       status: "Withdrawn",
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
-    }).eq("id", applicationId).select("*").single();
+    }).eq("id", applicationId).select(APPLICATION_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -23363,12 +23627,12 @@ schoolBlogRouter.get("/articles/:articleId", optionalAuth, async (req, res) => {
     }
     let cachedArt = publicArticleCache.get(articleId);
     if (!cachedArt || cachedArt.expiresAt <= Date.now()) {
-      const { data: fetchedRow, error } = await supabaseAdmin.from("school_blog_articles").select("*").eq("id", articleId).maybeSingle();
+      const { data: fetchedRow, error } = await supabaseAdmin.from("school_blog_articles").select(FULL_ARTICLE_COLUMNS).eq("id", articleId).maybeSingle();
       if (error || !fetchedRow) {
         return res.status(404).json({ success: false, error: "Article not found." });
       }
       const [{ data: blogRow2 }, { data: authorRow }, authorFollowersCount2] = await Promise.all([
-        supabaseAdmin.from("school_blogs").select("*").eq("institution_id", fetchedRow.blog_institution_id).maybeSingle(),
+        supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS2).eq("institution_id", fetchedRow.blog_institution_id).maybeSingle(),
         fetchedRow.author_user_id ? supabaseAdmin.from("users").select("id, data").eq("id", fetchedRow.author_user_id).maybeSingle() : Promise.resolve({ data: null }),
         fetchedRow.author_user_id ? getGenuineFollowerCount(fetchedRow.author_user_id) : Promise.resolve(0)
       ]);
@@ -23557,7 +23821,7 @@ schoolBlogRouter.post("/articles/:articleId/react", requireAuth, async (req, res
         error: "This School Blog is currently suspended."
       });
     }
-    const { data: existing } = await supabaseAdmin.from("school_blog_article_reactions").select("*").eq("article_id", articleId).eq("user_id", user.id).maybeSingle();
+    const { data: existing } = await supabaseAdmin.from("school_blog_article_reactions").select("id, reaction_type").eq("article_id", articleId).eq("user_id", user.id).maybeSingle();
     let nextUserReaction = null;
     if (existing) {
       if (existing.reaction_type === reactionType) {
@@ -23679,7 +23943,7 @@ async function getVerifiedActiveBloggerAssignment(user) {
   if (isAccountSuspended(user)) {
     return null;
   }
-  const { data } = await supabaseAdmin.from("school_blogger_assignments").select("*").eq("user_id", user.id).eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const { data } = await supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).eq("user_id", user.id).eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle();
   return data;
 }
 schoolBlogRouter.get("/studio/articles", requireAuth, async (req, res) => {
@@ -23692,7 +23956,7 @@ schoolBlogRouter.get("/studio/articles", requireAuth, async (req, res) => {
         error: "You do not currently hold active School Blogger privileges."
       });
     }
-    const { data: articles } = await supabaseAdmin.from("school_blog_articles").select("*").eq("blog_institution_id", activeAssign.institution_id).eq("author_user_id", user.id).order("updated_at", { ascending: false });
+    const { data: articles } = await supabaseAdmin.from("school_blog_articles").select(FULL_ARTICLE_COLUMNS).eq("blog_institution_id", activeAssign.institution_id).eq("author_user_id", user.id).order("updated_at", { ascending: false }).limit(50);
     return res.json({
       success: true,
       hasActiveSubscription: true,
@@ -23722,8 +23986,8 @@ schoolBlogRouter.get("/studio/rewards", requireAuth, async (req, res) => {
       { data: userRow },
       followerCount
     ] = await Promise.all([
-      supabaseAdmin.from("school_blog_articles").select("*").eq("blog_institution_id", activeAssign.institution_id).eq("author_user_id", user.id).order("published_at", { ascending: false, nullsFirst: false }).order("updated_at", { ascending: false }),
-      supabaseAdmin.from("school_blog_reward_milestones").select("*").eq("blogger_user_id", user.id).order("created_at", { ascending: false }),
+      supabaseAdmin.from("school_blog_articles").select(REWARD_ARTICLE_COLUMNS).eq("blog_institution_id", activeAssign.institution_id).eq("author_user_id", user.id).order("published_at", { ascending: false, nullsFirst: false }).order("updated_at", { ascending: false }).limit(60),
+      supabaseAdmin.from("school_blog_reward_milestones").select(MILESTONE_COLUMNS).eq("blogger_user_id", user.id).order("created_at", { ascending: false }).limit(60),
       supabaseAdmin.from("users").select("id, data").eq("id", user.id).maybeSingle(),
       getGenuineFollowerCount(user.id)
     ]);
@@ -23759,7 +24023,7 @@ schoolBlogRouter.get("/studio/rewards", requireAuth, async (req, res) => {
     );
     const countsMap = new Map(viewCountPairs);
     const [{ data: finalMilestones }, { data: freshUserRow }] = await Promise.all([
-      supabaseAdmin.from("school_blog_reward_milestones").select("*").eq("blogger_user_id", user.id).order("created_at", { ascending: false }),
+      supabaseAdmin.from("school_blog_reward_milestones").select(MILESTONE_COLUMNS).eq("blogger_user_id", user.id).order("created_at", { ascending: false }).limit(60),
       supabaseAdmin.from("users").select("id, data").eq("id", user.id).maybeSingle()
     ]);
     const milestoneRows = finalMilestones || [];
@@ -23925,6 +24189,7 @@ schoolBlogRouter.post("/studio/upload-image", requireAuth, async (req, res) => {
     const storagePath = `${instFolder}/${user.id}/${Date.now()}_${safeName}.${ext}`;
     const { error: uploadErr } = await supabaseAdmin.storage.from("school-blog-media").upload(storagePath, buffer, {
       contentType: mimeType,
+      cacheControl: "31536000",
       upsert: false
     });
     if (uploadErr) {
@@ -24008,7 +24273,7 @@ schoolBlogRouter.post("/studio/articles", requireAuth, async (req, res) => {
       content_text: normalized.plainText,
       status: nextStatus,
       published_at: nextStatus === "published" ? nowIso : null
-    }).select("*").single();
+    }).select(FULL_ARTICLE_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -24069,7 +24334,7 @@ schoolBlogRouter.put("/studio/articles/:articleId", requireAuth, async (req, res
         error: "Your School Blogger privileges are not currently active."
       });
     }
-    const { data: existing } = await supabaseAdmin.from("school_blog_articles").select("*").eq("id", articleId).maybeSingle();
+    const { data: existing } = await supabaseAdmin.from("school_blog_articles").select(FULL_ARTICLE_COLUMNS).eq("id", articleId).maybeSingle();
     if (!existing) {
       return res.status(404).json({ success: false, error: "Article not found." });
     }
@@ -24130,7 +24395,7 @@ schoolBlogRouter.put("/studio/articles/:articleId", requireAuth, async (req, res
       status: nextStatus,
       published_at: nextStatus === "published" ? existing.published_at || nowIso : existing.published_at,
       updated_at: nowIso
-    }).eq("id", articleId).select("*").single();
+    }).eq("id", articleId).select(FULL_ARTICLE_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -24196,15 +24461,15 @@ schoolBlogRouter.get("/admin/overview", requireAdmin, async (_req, res) => {
       { data: rewardTxRows },
       { data: recentViews }
     ] = await Promise.all([
-      supabaseAdmin.from("school_blogs").select("*").order("institution_name", { ascending: true }),
-      supabaseAdmin.from("school_blogger_applications").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("school_blogger_assignments").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("school_blog_articles").select("*").order("created_at", { ascending: false }).limit(300),
-      supabaseAdmin.from("school_blog_reports").select("*").order("created_at", { ascending: false }).limit(100),
-      supabaseAdmin.from("school_blog_audit_logs").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("school_blog_reward_milestones").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("walletTransactions").select("id, data, created_at").eq("data->>type", "blogger_reward").order("created_at", { ascending: false }).limit(150),
-      supabaseAdmin.from("school_blog_eligible_article_views").select("article_id, user_id, created_at").order("created_at", { ascending: false }).limit(500)
+      supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS2).order("institution_name", { ascending: true }).limit(400),
+      supabaseAdmin.from("school_blogger_applications").select(APPLICATION_COLUMNS).order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin.from("school_blogger_assignments").select(ASSIGNMENT_COLUMNS).order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin.from("school_blog_articles").select(ADMIN_OVERVIEW_ARTICLE_COLUMNS).order("created_at", { ascending: false }).limit(150),
+      supabaseAdmin.from("school_blog_reports").select(REPORT_COLUMNS).order("created_at", { ascending: false }).limit(80),
+      supabaseAdmin.from("school_blog_audit_logs").select(AUDIT_LOG_COLUMNS).order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin.from("school_blog_reward_milestones").select(MILESTONE_COLUMNS).order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin.from("walletTransactions").select("id, data, created_at").eq("data->>type", "blogger_reward").order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin.from("school_blog_eligible_article_views").select("article_id, user_id, created_at").order("created_at", { ascending: false }).limit(250)
     ]);
     const blogRows = (blogs || []).map(mapBlogRow);
     const appRows = (apps || []).map(mapApplicationRow);
@@ -24436,7 +24701,7 @@ schoolBlogRouter.post("/admin/blogs/:institutionId/status", requireAdmin, async 
     if (!["active", "suspended"].includes(status)) {
       return res.status(400).json({ success: false, error: "Blog status must be active or suspended." });
     }
-    const { data: blogRow } = await supabaseAdmin.from("school_blogs").select("*").eq("institution_id", institutionId).maybeSingle();
+    const { data: blogRow } = await supabaseAdmin.from("school_blogs").select(SCHOOL_BLOG_COLUMNS2).eq("institution_id", institutionId).maybeSingle();
     if (!blogRow) {
       return res.status(404).json({ success: false, error: "Institution School Blog record not found." });
     }
@@ -24448,7 +24713,7 @@ schoolBlogRouter.post("/admin/blogs/:institutionId/status", requireAdmin, async 
     if (typeof description === "string" && description.trim().length >= 10) {
       updates.description = description.trim();
     }
-    const { data: updated, error } = await supabaseAdmin.from("school_blogs").update(updates).eq("institution_id", institutionId).select("*").single();
+    const { data: updated, error } = await supabaseAdmin.from("school_blogs").update(updates).eq("institution_id", institutionId).select(SCHOOL_BLOG_COLUMNS2).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -24478,7 +24743,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/approve", requireAdmin
     const admin = req.authUser;
     const { applicationId } = req.params;
     const { reviewNotes } = req.body || {};
-    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select("*").eq("id", applicationId).maybeSingle();
+    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select(APPLICATION_COLUMNS).eq("id", applicationId).maybeSingle();
     if (!appRow) {
       return res.status(404).json({ success: false, error: "Application not found." });
     }
@@ -24496,7 +24761,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/approve", requireAdmin
       });
     }
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    const { data: prevActives } = await supabaseAdmin.from("school_blogger_assignments").select("*").eq("institution_id", appRow.institution_id).eq("status", "active");
+    const { data: prevActives } = await supabaseAdmin.from("school_blogger_assignments").select("id, user_id").eq("institution_id", appRow.institution_id).eq("status", "active");
     for (const prev of prevActives || []) {
       await supabaseAdmin.from("school_blogger_assignments").update({
         status: "replaced",
@@ -24522,7 +24787,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/approve", requireAdmin
       appointed_by: admin.id,
       appointed_by_name: admin.name,
       appointed_at: nowIso
-    }).select("*").single();
+    }).select(ASSIGNMENT_COLUMNS).single();
     if (assignErr) {
       return res.status(500).json({ success: false, error: assignErr.message });
     }
@@ -24533,7 +24798,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/approve", requireAdmin
       review_notes: String(reviewNotes || "Approved as official School Blogger.").trim(),
       reviewed_at: nowIso,
       updated_at: nowIso
-    }).eq("id", applicationId).select("*").single();
+    }).eq("id", applicationId).select(APPLICATION_COLUMNS).single();
     await notifyUserOrAdmins({
       title: "School Blogger Application Approved!",
       message: `Congratulations! You are now the approved School Blogger for ${appRow.institution_name}. Open your School Blog to start publishing.`,
@@ -24570,7 +24835,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/reject", requireAdmin,
     const admin = req.authUser;
     const { applicationId } = req.params;
     const { reviewNotes } = req.body || {};
-    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select("*").eq("id", applicationId).maybeSingle();
+    const { data: appRow } = await supabaseAdmin.from("school_blogger_applications").select(APPLICATION_COLUMNS).eq("id", applicationId).maybeSingle();
     if (!appRow) {
       return res.status(404).json({ success: false, error: "Application not found." });
     }
@@ -24586,7 +24851,7 @@ schoolBlogRouter.post("/admin/applications/:applicationId/reject", requireAdmin,
       review_notes: cleanNotes,
       reviewed_at: nowIso,
       updated_at: nowIso
-    }).eq("id", applicationId).select("*").single();
+    }).eq("id", applicationId).select(APPLICATION_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -24623,7 +24888,7 @@ schoolBlogRouter.post("/admin/bloggers/:assignmentId/status", requireAdmin, asyn
     if (!["active", "suspended", "removed"].includes(status)) {
       return res.status(400).json({ success: false, error: "Status must be active, suspended, or removed." });
     }
-    const { data: assignRow } = await supabaseAdmin.from("school_blogger_assignments").select("*").eq("id", assignmentId).maybeSingle();
+    const { data: assignRow } = await supabaseAdmin.from("school_blogger_assignments").select("id, user_id, institution_id, institution_name, status").eq("id", assignmentId).maybeSingle();
     if (!assignRow) {
       return res.status(404).json({ success: false, error: "Blogger assignment record not found." });
     }
@@ -24634,7 +24899,7 @@ schoolBlogRouter.post("/admin/bloggers/:assignmentId/status", requireAdmin, asyn
       ended_at: status === "active" ? null : nowIso,
       end_reason: status === "active" ? null : String(reason || `Marked as ${status} by Admin`).trim(),
       updated_at: nowIso
-    }).eq("id", assignmentId).select("*").single();
+    }).eq("id", assignmentId).select(ASSIGNMENT_COLUMNS).single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -24672,7 +24937,7 @@ schoolBlogRouter.post("/admin/articles/:articleId/moderate", requireAdmin, async
     if (!["remove", "unpublish", "restore"].includes(action)) {
       return res.status(400).json({ success: false, error: "Action must be remove, unpublish, or restore." });
     }
-    const { data: art } = await supabaseAdmin.from("school_blog_articles").select("*").eq("id", articleId).maybeSingle();
+    const { data: art } = await supabaseAdmin.from("school_blog_articles").select("id, blog_institution_id, institution_name, author_user_id, title, status, published_at").eq("id", articleId).maybeSingle();
     if (!art) {
       return res.status(404).json({ success: false, error: "Article not found." });
     }
@@ -24685,7 +24950,7 @@ schoolBlogRouter.post("/admin/articles/:articleId/moderate", requireAdmin, async
       moderated_at: nowIso,
       published_at: action === "restore" ? art.published_at || nowIso : art.published_at,
       updated_at: nowIso
-    }).eq("id", articleId).select("*").single();
+    }).eq("id", articleId).select(HOMEPAGE_ARTICLE_COLUMNS + ", moderation_reason, moderated_by, moderated_at").single();
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }
@@ -25112,11 +25377,34 @@ supabaseRouter.get("/get", async (req, res) => {
 });
 supabaseRouter.post("/query", async (req, res) => {
   try {
-    const { table, limit: limit2 = 100 } = req.body;
+    const { table, where: whereClauses, limit: limit2 = 50 } = req.body;
     if (!table) {
       return res.status(400).json({ success: false, error: "Missing table in query" });
     }
-    const { data, error } = await supabaseAdmin.from(table).select("id, data, created_at, updated_at").order("created_at", { ascending: false }).limit(Math.min(Number(limit2) || 100, 300));
+    let query2 = supabaseAdmin.from(table).select("id, data, created_at, updated_at").order("created_at", { ascending: false });
+    if (Array.isArray(whereClauses)) {
+      for (const clause of whereClauses) {
+        if (!Array.isArray(clause) || clause.length < 3) continue;
+        const [field, op, val] = clause;
+        if (!field || val === void 0 || val === null || String(field).includes(".")) continue;
+        const safeField = String(field).replace(/[^a-zA-Z0-9_]/g, "");
+        if (safeField !== field) continue;
+        if (field === "id") {
+          if (op === "==") query2 = query2.eq("id", String(val));
+          else if (op === "!=") query2 = query2.neq("id", String(val));
+          else if (op === "in" && Array.isArray(val) && val.length > 0) query2 = query2.in("id", val.map(String));
+        } else if (op === "==" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+          query2 = query2.filter(`data->>${safeField}`, "eq", String(val));
+        } else if (op === "!=" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+          query2 = query2.filter(`data->>${safeField}`, "neq", String(val));
+        } else if (op === "in" && Array.isArray(val) && val.length > 0) {
+          query2 = query2.in(`data->>${safeField}`, val.map(String));
+        } else if (op === "array-contains" && (typeof val === "string" || typeof val === "number" || typeof val === "boolean")) {
+          query2 = query2.contains("data", { [safeField]: [val] });
+        }
+      }
+    }
+    const { data, error } = await query2.limit(Math.min(Number(limit2) || 50, 150));
     if (error) {
       console.warn(`[Supabase Proxy] Server query notice in ${table}:`, error.message);
       return res.status(500).json({ success: false, error: error.message });

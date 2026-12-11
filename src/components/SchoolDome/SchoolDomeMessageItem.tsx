@@ -540,9 +540,11 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
           <img
             src={
               message.userAvatar ||
-              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'
             }
             alt={message.userName}
+            loading="lazy"
+            decoding="async"
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover ring-2 ${
               isStaffOrAdmin
                 ? 'ring-amber-500 shadow-xs'

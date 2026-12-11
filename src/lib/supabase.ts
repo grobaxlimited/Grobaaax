@@ -96,7 +96,52 @@ if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
 }
 
 // In-memory registry of active table subscriber callbacks
-const inMemoryTableSubscribers = new Map<string, Set<() => void>>();
+const inMemoryTableSubscribers = new Map<string, Set<(payload?: any) => void>>();
+
+// Short-TTL read cache + in-flight request deduplication (dramatically reduces duplicate Supabase reads)
+const READ_CACHE_TTL_MS = 15_000;
+const QUERY_CACHE_TTL_MS = 12_000;
+const docReadCache = new Map<string, { expiresAt: number; data: any }>();
+const queryReadCache = new Map<string, { expiresAt: number; data: any[] }>();
+const inFlightDocReads = new Map<string, Promise<any>>();
+const inFlightQueryReads = new Map<string, Promise<any[]>>();
+
+let supabaseQuotaRestrictedUntil = 0;
+
+export function isQuotaRestrictionError(err: any): boolean {
+  if (!err) return false;
+  const status = Number(err.status || err.statusCode || 0);
+  const msg = String(err.message || err.error_description || err || '').toLowerCase();
+  return (
+    status === 402 ||
+    msg.includes('exceed_egress_quota') ||
+    msg.includes('spend caps') ||
+    msg.includes('restricted due to')
+  );
+}
+
+export function markSupabaseQuotaRestricted(err?: any): boolean {
+  if (err && !isQuotaRestrictionError(err)) return false;
+  supabaseQuotaRestrictedUntil = Date.now() + 30_000;
+  return true;
+}
+
+export function isSupabaseQuotaRestricted(): boolean {
+  return Date.now() < supabaseQuotaRestrictedUntil;
+}
+
+function invalidateSupabaseReadCache(table: string, docId?: string) {
+  if (docId) {
+    docReadCache.delete(`${table}:${docId}`);
+  } else {
+    for (const k of docReadCache.keys()) {
+      if (k.startsWith(`${table}:`)) docReadCache.delete(k);
+    }
+  }
+  for (const k of queryReadCache.keys()) {
+    if (k.startsWith(`${table}:`)) queryReadCache.delete(k);
+  }
+}
 
 function getGlobalBusChannel() {
   if (!globalBusChannel && typeof window !== 'undefined') {
@@ -111,12 +156,12 @@ function getGlobalBusChannel() {
         const payload = msg?.payload;
         if (!payload) return;
         const targetTable = normalizeTableName(payload.table || payload.originalTable || '');
+        invalidateSupabaseReadCache(targetTable, payload.docId);
         notifyTableListeners(targetTable, payload);
       })
       .subscribe((status: string) => {
         if (status === 'SUBSCRIBED') {
           globalBusSubscribed = true;
-          console.info('[Realtime] Grobaax WhatsApp-style real-time sync connected');
         }
       });
   }
@@ -127,7 +172,9 @@ if (crossTabChannel) {
   crossTabChannel.onmessage = (event: MessageEvent) => {
     const payload = event.data;
     if (payload?.table) {
-      notifyTableListeners(normalizeTableName(payload.table), payload);
+      const targetTable = normalizeTableName(payload.table);
+      invalidateSupabaseReadCache(targetTable, payload.docId);
+      notifyTableListeners(targetTable, payload);
     }
   };
 }
@@ -138,7 +185,7 @@ function notifyTableListeners(table: string, payload: any) {
   if (subscribers && subscribers.size > 0) {
     subscribers.forEach((cb) => {
       try {
-        cb();
+        cb(payload);
       } catch (err) {
         console.warn('[Realtime] Subscriber notification error:', err);
       }
@@ -158,6 +205,14 @@ function notifyTableListeners(table: string, payload: any) {
 }
 
 function broadcastTableMutation(table: string, originalTable: string, docId: string, data: any, op: 'set' | 'delete') {
+  invalidateSupabaseReadCache(table, docId);
+  if (op === 'set' && data) {
+    docReadCache.set(`${table}:${docId}`, {
+      expiresAt: Date.now() + READ_CACHE_TTL_MS,
+      data,
+    });
+  }
+
   const payload = {
     table,
     originalTable,
@@ -180,7 +235,7 @@ function broadcastTableMutation(table: string, originalTable: string, docId: str
   // 3. Broadcast to all other devices/users via Supabase Realtime WebSocket
   try {
     const bus = getGlobalBusChannel();
-    if (bus) {
+    if (bus && globalBusSubscribed) {
       bus.send({
         type: 'broadcast',
         event: 'db_mutation',
@@ -201,86 +256,126 @@ export function normalizeTableName(name: string): string {
 }
 
 /**
- * Fetch a single document from Supabase
+ * Fetch a single document from Supabase (with short-TTL cache & in-flight deduplication)
  */
-export async function getDocFromSupabase<T = any>(tableName: string, docId: string): Promise<T | null> {
-  try {
-    const table = normalizeTableName(tableName);
-    let data: any = null;
-    let error: any = null;
+export async function getDocFromSupabase<T = any>(
+  tableName: string,
+  docId: string,
+  options?: { bypassCache?: boolean }
+): Promise<T | null> {
+  const table = normalizeTableName(tableName);
+  const cacheKey = `${table}:${docId}`;
 
-    try {
-      const res = await supabase
-        .from(table)
-        .select('id, data')
-        .eq('id', docId)
-        .maybeSingle();
-      data = res.data;
-      error = res.error;
-    } catch (e: any) {
-      error = e;
+  if (!options?.bypassCache) {
+    const cached = docReadCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T | null;
     }
-
-    if (error || !data) {
-      // Fallback to supabaseAdmin
-      try {
-        const adminRes = await supabaseAdmin
-          .from(table)
-          .select('id, data')
-          .eq('id', docId)
-          .maybeSingle();
-        if (!adminRes.error && adminRes.data) {
-          data = adminRes.data;
-          error = null;
-        } else if (adminRes.error && !error) {
-          error = adminRes.error;
-        }
-      } catch (e: any) {
-        if (!error) error = e;
-      }
+    const inFlight = inFlightDocReads.get(cacheKey);
+    if (inFlight) {
+      return inFlight as Promise<T | null>;
     }
-
-    // Try server proxy fallback if direct fetch failed (e.g. browser CORS / iframe restrictions)
-    if ((error || !data) && typeof window !== 'undefined') {
-      try {
-        const proxyRes = await fetch(`/api/supabase/get?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`);
-        if (proxyRes.ok) {
-          const json = await proxyRes.json();
-          if (json.success && json.data) {
-            data = json.data;
-            error = null;
-          }
-        }
-      } catch {}
-    }
-
-    if (error || !data) {
-      if (typeof window !== 'undefined') {
-        try {
-          const cached = localStorage.getItem(`grobaax_table_fallback_${table}_${docId}`);
-          if (cached) return JSON.parse(cached) as T;
-          if (table === 'users') {
-            const userSpecific = localStorage.getItem(`grobax_user_profile_${docId}`);
-            if (userSpecific) return JSON.parse(userSpecific) as T;
-            const globalCached = localStorage.getItem('grobax_cached_user_profile');
-            if (globalCached) {
-              const parsed = JSON.parse(globalCached);
-              if (parsed.id === docId || parsed.uid === docId) return parsed as T;
-            }
-          }
-        } catch {}
-      }
-      return null;
-    }
-
-    return {
-      ...(data.data || {}),
-      id: data.id,
-    } as T;
-  } catch (err) {
-    console.warn(`[Supabase] Exception in getDocFromSupabase ${tableName}/${docId}:`, err);
-    return null;
   }
+
+  const promise = (async (): Promise<T | null> => {
+    try {
+      let data: any = null;
+      let error: any = null;
+
+      if (isSupabaseQuotaRestricted()) {
+        error = new Error('exceed_egress_quota');
+      } else {
+        try {
+          const res = await supabase
+            .from(table)
+            .select('id, data')
+            .eq('id', docId)
+            .maybeSingle();
+          data = res.data;
+          error = res.error;
+          if (error) markSupabaseQuotaRestricted(error);
+        } catch (e: any) {
+          error = e;
+          markSupabaseQuotaRestricted(error);
+        }
+
+        if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted()) {
+          // Fallback to supabaseAdmin only on non-quota errors (do not double-query on quota lock or empty result)
+          try {
+            const adminRes = await supabaseAdmin
+              .from(table)
+              .select('id, data')
+              .eq('id', docId)
+              .maybeSingle();
+            if (!adminRes.error) {
+              data = adminRes.data;
+              error = null;
+            } else {
+              markSupabaseQuotaRestricted(adminRes.error);
+            }
+          } catch (e: any) {
+            if (!error) error = e;
+            markSupabaseQuotaRestricted(e);
+          }
+        }
+
+        // Try server proxy fallback only if direct fetch threw a network/CORS error (never on quota lock)
+        if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted() && typeof window !== 'undefined') {
+          try {
+            const proxyRes = await fetch(`/api/supabase/get?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`);
+            if (proxyRes.ok) {
+              const json = await proxyRes.json();
+              if (json.success) {
+                data = json.data;
+                error = null;
+              }
+            } else if (proxyRes.status === 402) {
+              markSupabaseQuotaRestricted({ status: 402 });
+            }
+          } catch {}
+        }
+      }
+
+      if (error || !data) {
+        if (typeof window !== 'undefined') {
+          try {
+            const cached = localStorage.getItem(`grobaax_table_fallback_${table}_${docId}`);
+            if (cached) return JSON.parse(cached) as T;
+            if (table === 'users') {
+              const userSpecific = localStorage.getItem(`grobax_user_profile_${docId}`);
+              if (userSpecific) return JSON.parse(userSpecific) as T;
+              const globalCached = localStorage.getItem('grobax_cached_user_profile');
+              if (globalCached) {
+                const parsed = JSON.parse(globalCached);
+                if (parsed.id === docId || parsed.uid === docId) return parsed as T;
+              }
+            }
+          } catch {}
+        }
+        if (!error) {
+          docReadCache.set(cacheKey, { expiresAt: Date.now() + READ_CACHE_TTL_MS, data: null });
+        }
+        return null;
+      }
+
+      const result = {
+        ...(data.data || {}),
+        id: data.id,
+      } as T;
+      docReadCache.set(cacheKey, { expiresAt: Date.now() + READ_CACHE_TTL_MS, data: result });
+      return result;
+    } catch (err) {
+      console.warn(`[Supabase] Exception in getDocFromSupabase ${tableName}/${docId}:`, err);
+      return null;
+    } finally {
+      inFlightDocReads.delete(cacheKey);
+    }
+  })();
+
+  if (!options?.bypassCache) {
+    inFlightDocReads.set(cacheKey, promise);
+  }
+  return promise;
 }
 
 function deepMergeOperations(existing: any, incoming: any): any {
@@ -356,7 +451,9 @@ export async function setDocToSupabase<T = any>(
     updatedAt: (data as any)?.updatedAt || now,
   };
 
-  const existing = await getDocFromSupabase(tableName, docId);
+  const protectedTables = ['users', 'wallets', 'wallettransactions', 'transactions', 'guswinners', 'gusprizetransactions'];
+  const needsExistingRead = merge || protectedTables.includes(table.toLowerCase());
+  const existing = needsExistingRead ? await getDocFromSupabase(tableName, docId) : null;
 
   if (merge && existing) {
     finalPayload = deepMergeOperations(existing, finalPayload);
@@ -481,38 +578,48 @@ export async function setDocToSupabase<T = any>(
   const clientToUse = (isAuthoritative || isCallerSuperAdmin) ? supabaseAdmin : supabase;
   let error: any = null;
 
-  try {
-    const res = await clientToUse.from(table).upsert(row, { onConflict: 'id' });
-    error = res.error;
-  } catch (err: any) {
-    error = err;
-  }
-
-  if (error && clientToUse === supabase) {
+  if (isSupabaseQuotaRestricted()) {
+    error = new Error('exceed_egress_quota');
+  } else {
     try {
-      const adminRes = await supabaseAdmin.from(table).upsert(row, { onConflict: 'id' });
-      error = adminRes.error;
+      const res = await clientToUse.from(table).upsert(row, { onConflict: 'id' });
+      error = res.error;
+      if (error) markSupabaseQuotaRestricted(error);
     } catch (err: any) {
       error = err;
+      markSupabaseQuotaRestricted(error);
     }
-  }
 
-  // If direct fetch to Supabase encountered network/CORS/iframe issues, seamlessly retry through server proxy
-  if (error && typeof window !== 'undefined') {
-    try {
-      const proxyRes = await fetch('/api/supabase/upsert', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table, docId, data: finalPayload, now }),
-      });
-      if (proxyRes.ok) {
-        const json = await proxyRes.json();
-        if (json.success) {
-          error = null;
-        }
+    if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted() && clientToUse === supabase) {
+      try {
+        const adminRes = await supabaseAdmin.from(table).upsert(row, { onConflict: 'id' });
+        error = adminRes.error;
+        if (error) markSupabaseQuotaRestricted(error);
+      } catch (err: any) {
+        error = err;
+        markSupabaseQuotaRestricted(error);
       }
-    } catch (proxyErr) {
-      // Server proxy unreachable or device offline
+    }
+
+    // If direct fetch to Supabase encountered network/CORS/iframe issues, retry through server proxy (skip on quota lock)
+    if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted() && typeof window !== 'undefined') {
+      try {
+        const proxyRes = await fetch('/api/supabase/upsert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ table, docId, data: finalPayload, now }),
+        });
+        if (proxyRes.ok) {
+          const json = await proxyRes.json();
+          if (json.success) {
+            error = null;
+          }
+        } else if (proxyRes.status === 402) {
+          markSupabaseQuotaRestricted({ status: 402 });
+        }
+      } catch (proxyErr) {
+        // Server proxy unreachable or device offline
+      }
     }
   }
 
@@ -614,7 +721,53 @@ export async function deleteDocFromSupabase(tableName: string, docId: string): P
 }
 
 /**
- * Query multiple documents from Supabase
+ * Pushes simple Firestore-style where clauses down to Supabase PostgREST JSONB / id filters
+ * so only matching rows are transferred over the network.
+ */
+function applyPostgrestFilters(query: any, whereClauses?: [string, any, any][]): { query: any; allPushed: boolean } {
+  if (!whereClauses || whereClauses.length === 0) {
+    return { query, allPushed: true };
+  }
+  let q = query;
+  let allPushed = true;
+
+  for (const [field, op, val] of whereClauses) {
+    if (!field || val === undefined || val === null || field.includes('.')) {
+      allPushed = false;
+      continue;
+    }
+    const safeField = field.replace(/[^a-zA-Z0-9_]/g, '');
+    if (safeField !== field) {
+      allPushed = false;
+      continue;
+    }
+
+    if (field === 'id') {
+      if (op === '==') q = q.eq('id', String(val));
+      else if (op === '!=') q = q.neq('id', String(val));
+      else if (op === 'in' && Array.isArray(val) && val.length > 0) q = q.in('id', val.map(String));
+      else allPushed = false;
+      continue;
+    }
+
+    if (op === '==' && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+      q = q.filter(`data->>${safeField}`, 'eq', String(val));
+    } else if (op === '!=' && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+      q = q.filter(`data->>${safeField}`, 'neq', String(val));
+    } else if (op === 'in' && Array.isArray(val) && val.length > 0) {
+      q = q.in(`data->>${safeField}`, val.map(String));
+    } else if (op === 'array-contains' && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+      q = q.contains('data', { [safeField]: [val] });
+    } else {
+      allPushed = false;
+    }
+  }
+
+  return { query: q, allPushed };
+}
+
+/**
+ * Query multiple documents from Supabase (with SQL filter pushdown, bounded limits, and short-TTL cache)
  */
 export async function queryDocsFromSupabase<T = any>(
   tableName: string,
@@ -622,157 +775,232 @@ export async function queryDocsFromSupabase<T = any>(
     where?: [string, any, any][];
     orderBy?: { field: string; direction?: 'asc' | 'desc' }[];
     limit?: number;
+    bypassCache?: boolean;
   }
 ): Promise<T[]> {
-  try {
-    const table = normalizeTableName(tableName);
-    const hasWhere = Boolean(options?.where && options.where.length > 0);
-    const sqlLimit = (!hasWhere && options?.limit) ? Math.max(options.limit, 50) : 300;
+  const table = normalizeTableName(tableName);
+  const cacheKey = `${table}:q:${JSON.stringify({
+    where: options?.where || [],
+    orderBy: options?.orderBy || [],
+    limit: options?.limit || 50,
+  })}`;
 
-    let data: any = null;
-    let error: any = null;
+  if (!options?.bypassCache) {
+    const cached = queryReadCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T[];
+    }
+    const inFlight = inFlightQueryReads.get(cacheKey);
+    if (inFlight) {
+      return inFlight as Promise<T[]>;
+    }
+  }
 
+  const promise = (async (): Promise<T[]> => {
     try {
-      let query = supabase.from(table).select('id, data, created_at, updated_at');
-      query = query.order('created_at', { ascending: false });
-      query = query.limit(sqlLimit);
-      const res = await query;
-      data = res.data;
-      error = res.error;
-    } catch (e: any) {
-      error = e;
-    }
+      const requestedLimit = options?.limit && options.limit > 0 ? options.limit : 50;
+      const whereClauses = options?.where;
 
-    if (error || !data) {
-      try {
-        let adminQuery = supabaseAdmin
-          .from(table)
-          .select('id, data, created_at, updated_at')
-          .order('created_at', { ascending: false })
-          .limit(sqlLimit);
-        const adminRes = await adminQuery;
-        if (!adminRes.error && adminRes.data) {
-          data = adminRes.data;
-          error = null;
-        } else if (adminRes.error && !error) {
-          error = adminRes.error;
+      let data: any = null;
+      let error: any = null;
+
+      if (isSupabaseQuotaRestricted()) {
+        error = new Error('exceed_egress_quota');
+      } else {
+        try {
+          const base = supabase.from(table).select('id, data, created_at, updated_at');
+          const filtered = applyPostgrestFilters(base, whereClauses);
+          const sqlLimit = filtered.allPushed
+            ? Math.min(requestedLimit, 200)
+            : Math.min(Math.max(requestedLimit * 2, 50), 150);
+
+          let query = filtered.query.order('created_at', { ascending: false }).limit(sqlLimit);
+          const res = await query;
+          data = res.data;
+          error = res.error;
+          if (error) markSupabaseQuotaRestricted(error);
+        } catch (e: any) {
+          error = e;
+          markSupabaseQuotaRestricted(error);
         }
-      } catch (e: any) {
-        if (!error) error = e;
-      }
-    }
 
-    // Try server proxy fallback if direct client fetch failed
-    if ((error || !data) && typeof window !== 'undefined') {
-      try {
-        const proxyRes = await fetch('/api/supabase/query', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ table, limit: sqlLimit }),
-        });
-        if (proxyRes.ok) {
-          const json = await proxyRes.json();
-          if (json.success && json.data) {
-            data = json.data;
-            error = null;
+        if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted()) {
+          try {
+            const baseAdmin = supabaseAdmin.from(table).select('id, data, created_at, updated_at');
+            const filteredAdmin = applyPostgrestFilters(baseAdmin, whereClauses);
+            const sqlLimit = filteredAdmin.allPushed
+              ? Math.min(requestedLimit, 200)
+              : Math.min(Math.max(requestedLimit * 2, 50), 150);
+
+            const adminRes = await filteredAdmin.query
+              .order('created_at', { ascending: false })
+              .limit(sqlLimit);
+            if (!adminRes.error && adminRes.data) {
+              data = adminRes.data;
+              error = null;
+            } else if (adminRes.error) {
+              markSupabaseQuotaRestricted(adminRes.error);
+              if (!error) error = adminRes.error;
+            }
+          } catch (e: any) {
+            markSupabaseQuotaRestricted(e);
+            if (!error) error = e;
           }
         }
-      } catch {}
-    }
 
-    // Local fallback scan if offline or network failure
-    if ((error || !data || data.length === 0) && typeof window !== 'undefined') {
-      try {
-        const localItems: any[] = [];
-        const prefix = `grobaax_table_fallback_${table}_`;
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith(prefix)) {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              localItems.push({
-                id: parsed.id || k.replace(prefix, ''),
-                data: parsed,
-                created_at: parsed.createdAt || new Date().toISOString(),
-                updated_at: parsed.updatedAt || new Date().toISOString(),
-              });
+        // Try server proxy fallback ONLY if direct client fetch failed with non-quota error
+        if (error && !isQuotaRestrictionError(error) && !isSupabaseQuotaRestricted() && typeof window !== 'undefined') {
+          try {
+            const proxyRes = await fetch('/api/supabase/query', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                table,
+                where: whereClauses,
+                limit: Math.min(requestedLimit, 150),
+              }),
+            });
+            if (proxyRes.ok) {
+              const json = await proxyRes.json();
+              if (json.success && json.data) {
+                data = json.data;
+                error = null;
+              }
+            } else if (proxyRes.status === 402) {
+              markSupabaseQuotaRestricted({ status: 402 });
+            }
+          } catch {}
+        }
+      }
+
+      // Local fallback scan only if offline/network error or genuine offline fallback exists
+      if ((error || !data || data.length === 0) && typeof window !== 'undefined') {
+        try {
+          const localItems: any[] = [];
+          const prefix = `grobaax_table_fallback_${table}_`;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix)) {
+              const raw = localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                localItems.push({
+                  id: parsed.id || k.replace(prefix, ''),
+                  data: parsed,
+                  created_at: parsed.createdAt || new Date().toISOString(),
+                  updated_at: parsed.updatedAt || new Date().toISOString(),
+                });
+              }
             }
           }
-        }
-        if (localItems.length > 0) {
-          data = localItems;
-          error = null;
-        }
-      } catch {}
-    }
-
-    let items: T[] = (data || []).map((row: any) => ({
-      ...(row.data || {}),
-      id: row.id,
-      createdAt: row.data?.createdAt || row.created_at,
-      updatedAt: row.data?.updatedAt || row.updated_at,
-    }));
-
-    // Apply where filters in-memory for JSONB flexibility
-    if (options?.where && options.where.length > 0) {
-      items = items.filter((item: any) => {
-        return options.where!.every(([field, op, val]) => {
-          const itemVal = item[field];
-          switch (op) {
-            case '==':
-              return itemVal === val;
-            case '!=':
-              return itemVal !== val;
-            case '>':
-              return itemVal > val;
-            case '>=':
-              return itemVal >= val;
-            case '<':
-              return itemVal < val;
-            case '<=':
-              return itemVal <= val;
-            case 'in':
-              return Array.isArray(val) && val.includes(itemVal);
-            case 'array-contains':
-              return Array.isArray(itemVal) && itemVal.includes(val);
-            default:
-              return true;
+          if (localItems.length > 0) {
+            data = localItems;
+            error = null;
           }
+        } catch {}
+      }
+
+      let items: T[] = (data || []).map((row: any) => ({
+        ...(row.data || {}),
+        id: row.id,
+        createdAt: row.data?.createdAt || row.created_at,
+        updatedAt: row.data?.updatedAt || row.updated_at,
+      }));
+
+      // Apply in-memory where verification for complex ops/local fallback safety
+      if (whereClauses && whereClauses.length > 0) {
+        items = items.filter((item: any) => {
+          return whereClauses.every(([field, op, val]) => {
+            const itemVal = item[field];
+            switch (op) {
+              case '==':
+                return itemVal === val;
+              case '!=':
+                return itemVal !== val;
+              case '>':
+                return itemVal > val;
+              case '>=':
+                return itemVal >= val;
+              case '<':
+                return itemVal < val;
+              case '<=':
+                return itemVal <= val;
+              case 'in':
+                return Array.isArray(val) && val.includes(itemVal);
+              case 'array-contains':
+                return Array.isArray(itemVal) && itemVal.includes(val);
+              default:
+                return true;
+            }
+          });
         });
-      });
-    }
+      }
 
-    // Apply ordering
-    if (options?.orderBy && options.orderBy.length > 0) {
-      items.sort((a: any, b: any) => {
-        for (const ord of options.orderBy!) {
-          const aVal = a[ord.field];
-          const bVal = b[ord.field];
-          if (aVal === bVal) continue;
-          const dir = ord.direction === 'desc' ? -1 : 1;
-          if (aVal === undefined || aVal === null) return 1;
-          if (bVal === undefined || bVal === null) return -1;
-          return aVal > bVal ? dir : -dir;
-        }
-        return 0;
-      });
-    }
+      // Apply ordering
+      if (options?.orderBy && options.orderBy.length > 0) {
+        items.sort((a: any, b: any) => {
+          for (const ord of options.orderBy!) {
+            const aVal = a[ord.field];
+            const bVal = b[ord.field];
+            if (aVal === bVal) continue;
+            const dir = ord.direction === 'desc' ? -1 : 1;
+            if (aVal === undefined || aVal === null) return 1;
+            if (bVal === undefined || bVal === null) return -1;
+            return aVal > bVal ? dir : -dir;
+          }
+          return 0;
+        });
+      }
 
-    // Apply limit AFTER where filter and sorting so results are strictly correct
-    if (options?.limit && items.length > options.limit) {
-      items = items.slice(0, options.limit);
-    }
+      // Apply limit AFTER where filter and sorting
+      if (options?.limit && items.length > options.limit) {
+        items = items.slice(0, options.limit);
+      }
 
-    return items;
-  } catch (err) {
-    console.warn(`[Supabase] Exception querying ${tableName}:`, err);
-    return [];
+      if (!error) {
+        queryReadCache.set(cacheKey, { expiresAt: Date.now() + QUERY_CACHE_TTL_MS, data: items });
+      }
+      return items;
+    } catch (err) {
+      console.warn(`[Supabase] Exception querying ${tableName}:`, err);
+      return [];
+    } finally {
+      inFlightQueryReads.delete(cacheKey);
+    }
+  })();
+
+  if (!options?.bypassCache) {
+    inFlightQueryReads.set(cacheKey, promise);
   }
+  return promise;
 }
 
+// Multiplexed Realtime subscriptions registry so duplicate callers share 1 WebSocket channel & 1 query
+interface SharedSubscriptionEntry {
+  key: string;
+  table: string;
+  tableName: string;
+  options?: {
+    filterDocId?: string;
+    where?: [string, any, any][];
+    orderBy?: { field: string; direction?: 'asc' | 'desc' }[];
+    limit?: number;
+  };
+  callbacks: Set<(items: any[]) => void>;
+  lastItems?: any[];
+  hasLoaded: boolean;
+  isFetching: boolean;
+  debounceTimer: any;
+  channel: any;
+  subscriberCb: (payload?: any) => void;
+  localHandler?: (e: any) => void;
+  refCount: number;
+}
+
+const sharedSubscriptions = new Map<string, SharedSubscriptionEntry>();
+
 /**
- * Subscribe to real-time changes on a Supabase table with instant synchronization
+ * Subscribe to real-time changes on a Supabase table via multiplexed WebSocket channels (zero polling intervals).
  */
 export function subscribeToSupabase<T = any>(
   tableName: string,
@@ -785,119 +1013,191 @@ export function subscribeToSupabase<T = any>(
   }
 ): () => void {
   const table = normalizeTableName(tableName);
-  const channelId = `realtime:${table}:${options?.filterDocId || 'all'}:${Math.random().toString(36).substring(7)}`;
+  const subKey = JSON.stringify({
+    t: table,
+    id: options?.filterDocId || '',
+    w: options?.where || [],
+    o: options?.orderBy || [],
+    l: options?.limit || 50,
+  });
 
   // Ensure global realtime bus is connected
   getGlobalBusChannel();
 
-  let isCancelled = false;
-  let isFetching = false;
+  let entry = sharedSubscriptions.get(subKey);
 
-  // Run initial fetch and notification
-  const fetchAndNotify = async () => {
-    if (isCancelled || isFetching) return;
-    isFetching = true;
-    try {
-      if (options?.filterDocId) {
-        const single = await getDocFromSupabase<T>(tableName, options.filterDocId);
-        if (!isCancelled) {
-          onData(single ? [single] : []);
+  if (entry) {
+    entry.callbacks.add(onData);
+    entry.refCount += 1;
+    if (entry.hasLoaded && entry.lastItems !== undefined) {
+      try {
+        onData(entry.lastItems as T[]);
+      } catch {}
+    }
+  } else {
+    const channelId = `realtime:${table}:${options?.filterDocId || 'q'}:${Math.random().toString(36).substring(7)}`;
+    const callbacks = new Set<(items: any[]) => void>([onData]);
+
+    entry = {
+      key: subKey,
+      table,
+      tableName,
+      options,
+      callbacks,
+      hasLoaded: false,
+      isFetching: false,
+      debounceTimer: null,
+      channel: null,
+      subscriberCb: () => {},
+      refCount: 1,
+    };
+
+    const currentEntry = entry;
+
+    const emitItems = (items: any[]) => {
+      currentEntry.lastItems = items;
+      currentEntry.hasLoaded = true;
+      currentEntry.callbacks.forEach((cb) => {
+        try {
+          cb(items);
+        } catch {}
+      });
+    };
+
+    const fetchAndNotify = async (bypassCache: boolean = false) => {
+      if (currentEntry.refCount <= 0 || currentEntry.isFetching) return;
+      currentEntry.isFetching = true;
+      try {
+        if (options?.filterDocId) {
+          const single = await getDocFromSupabase<T>(tableName, options.filterDocId, { bypassCache });
+          if (currentEntry.refCount > 0) {
+            emitItems(single ? [single] : []);
+          }
+        } else {
+          const list = await queryDocsFromSupabase<T>(tableName, { ...options, bypassCache });
+          if (currentEntry.refCount > 0) {
+            emitItems(list);
+          }
         }
-      } else {
-        const list = await queryDocsFromSupabase<T>(tableName, options);
-        if (!isCancelled) {
-          onData(list);
+      } catch (err) {
+        console.warn(`[Realtime] Sync notice for ${tableName}:`, err);
+      } finally {
+        currentEntry.isFetching = false;
+      }
+    };
+
+    const scheduleRefresh = (payload?: any) => {
+      // Zero-egress fast path: if single-doc subscription already received full new doc data, emit directly without SELECT!
+      if (options?.filterDocId && payload) {
+        if (payload.op === 'delete' || payload.eventType === 'DELETE') {
+          docReadCache.delete(`${table}:${options.filterDocId}`);
+          emitItems([]);
+          return;
+        }
+        const incomingData = payload.new?.data || payload.data;
+        if (incomingData && typeof incomingData === 'object') {
+          const patched = { ...incomingData, id: options.filterDocId };
+          docReadCache.set(`${table}:${options.filterDocId}`, {
+            expiresAt: Date.now() + READ_CACHE_TTL_MS,
+            data: patched,
+          });
+          emitItems([patched]);
+          return;
         }
       }
-    } catch (err) {
-      console.warn(`[Realtime] Sync notice for ${tableName}:`, err);
-    } finally {
-      isFetching = false;
+
+      if (currentEntry.debounceTimer) clearTimeout(currentEntry.debounceTimer);
+      currentEntry.debounceTimer = setTimeout(() => {
+        invalidateSupabaseReadCache(table, options?.filterDocId);
+        fetchAndNotify(true);
+      }, 250);
+    };
+
+    // Initial load (respects short-TTL cache & deduplication)
+    fetchAndNotify(false);
+
+    // In-memory local table subscriber
+    if (!inMemoryTableSubscribers.has(table)) {
+      inMemoryTableSubscribers.set(table, new Set());
     }
-  };
+    currentEntry.subscriberCb = (payload?: any) => {
+      if (options?.filterDocId && payload?.docId && payload.docId !== options.filterDocId) {
+        return;
+      }
+      scheduleRefresh(payload);
+    };
+    inMemoryTableSubscribers.get(table)!.add(currentEntry.subscriberCb);
 
-  fetchAndNotify();
-
-  // Register in memory table subscriber for direct sub-millisecond local triggers
-  if (!inMemoryTableSubscribers.has(table)) {
-    inMemoryTableSubscribers.set(table, new Set());
-  }
-  const subscriberCb = (payload?: any) => {
-    if (options?.filterDocId && payload?.docId && payload.docId !== options.filterDocId) {
-      return;
+    // Filtered Postgres Realtime WebSocket channel (no polling setInterval!)
+    const pgFilterConfig: any = {
+      event: '*',
+      schema: 'public',
+      table,
+    };
+    if (options?.filterDocId) {
+      pgFilterConfig.filter = `id=eq.${options.filterDocId}`;
     }
-    fetchAndNotify();
-  };
-  inMemoryTableSubscribers.get(table)!.add(subscriberCb);
 
-  // Create real-time postgres changes channel
-  const channel = supabase
-    .channel(channelId)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: table,
-      },
-      (changePayload: any) => {
+    currentEntry.channel = supabase
+      .channel(channelId)
+      .on('postgres_changes', pgFilterConfig, (changePayload: any) => {
         const changedDocId = changePayload?.new?.id || changePayload?.old?.id;
         if (options?.filterDocId && changedDocId && changedDocId !== options.filterDocId) {
           return;
         }
-        fetchAndNotify();
-      }
-    )
-    .subscribe();
+        scheduleRefresh(changePayload);
+      })
+      .subscribe();
 
-  activeChannels.set(channelId, channel);
+    activeChannels.set(channelId, currentEntry.channel);
 
-  // WhatsApp-grade silent background sync: check every 3.5 seconds while page is active
-  // Guarantees zero missed updates even under unstable mobile network conditions
-  let syncInterval: any = null;
-  if (typeof window !== 'undefined') {
-    syncInterval = setInterval(() => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        fetchAndNotify();
-      }
-    }, 3500);
-  }
-
-  // Listen to in-window mutation events for instantaneous synchronization across components
-  let localCleanup: (() => void) | null = null;
-  if (typeof window !== 'undefined') {
-    const localHandler = (e: any) => {
-      const detail = e.detail;
-      if (!detail) return;
-      if (
-        detail.table === table ||
-        detail.originalTable === tableName ||
-        detail.table === tableName ||
-        normalizeTableName(detail.table || '') === table
-      ) {
-        if (options?.filterDocId && detail.docId && detail.docId !== options.filterDocId) {
-          return;
+    if (typeof window !== 'undefined') {
+      currentEntry.localHandler = (e: any) => {
+        const detail = e.detail;
+        if (!detail) return;
+        if (
+          detail.table === table ||
+          detail.originalTable === tableName ||
+          detail.table === tableName ||
+          normalizeTableName(detail.table || '') === table
+        ) {
+          if (options?.filterDocId && detail.docId && detail.docId !== options.filterDocId) {
+            return;
+          }
+          scheduleRefresh(detail);
         }
-        fetchAndNotify();
-      }
-    };
-    window.addEventListener('supabase_table_changed', localHandler);
-    localCleanup = () => {
-      window.removeEventListener('supabase_table_changed', localHandler);
-    };
+      };
+      window.addEventListener('supabase_table_changed', currentEntry.localHandler);
+    }
+
+    sharedSubscriptions.set(subKey, currentEntry);
   }
 
+  let unsubscribed = false;
   return () => {
-    isCancelled = true;
-    if (syncInterval) clearInterval(syncInterval);
-    if (localCleanup) localCleanup();
-    const set = inMemoryTableSubscribers.get(table);
-    if (set) {
-      set.delete(subscriberCb);
-      if (set.size === 0) inMemoryTableSubscribers.delete(table);
+    if (unsubscribed) return;
+    unsubscribed = true;
+    const target = sharedSubscriptions.get(subKey);
+    if (!target) return;
+
+    target.callbacks.delete(onData);
+    target.refCount -= 1;
+
+    if (target.refCount <= 0) {
+      if (target.debounceTimer) clearTimeout(target.debounceTimer);
+      if (target.localHandler && typeof window !== 'undefined') {
+        window.removeEventListener('supabase_table_changed', target.localHandler);
+      }
+      const set = inMemoryTableSubscribers.get(target.table);
+      if (set) {
+        set.delete(target.subscriberCb);
+        if (set.size === 0) inMemoryTableSubscribers.delete(target.table);
+      }
+      if (target.channel) {
+        supabase.removeChannel(target.channel);
+      }
+      sharedSubscriptions.delete(subKey);
     }
-    supabase.removeChannel(channel);
-    activeChannels.delete(channelId);
   };
 }
 

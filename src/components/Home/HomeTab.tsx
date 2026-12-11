@@ -39,6 +39,8 @@ export const HomeTab: React.FC = () => {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedEventForDetails, setSelectedEventForDetails] = useState<PlatformEventItem | null>(null);
   const [eventCategoryFilter, setEventCategoryFilter] = useState<string>('All');
+  const EVENTS_PER_PAGE = 5;
+  const [visibleEventsCount, setVisibleEventsCount] = useState<number>(EVENTS_PER_PAGE);
 
   // Always land fresh at the very top of HomeTab so the Welcome to Grobaax banner is visible first
   useLayoutEffect(() => {
@@ -156,6 +158,7 @@ export const HomeTab: React.FC = () => {
             <img
               src="/images/home_hero_trophy.jpg"
               alt="Grobaax Academic Championship Trophy"
+              decoding="async"
               className="w-full h-full object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.45)] relative z-10 rounded-2xl"
               onError={(e) => {
                 // Fallback to stylized SVG trophy if image is unavailable
@@ -470,7 +473,10 @@ export const HomeTab: React.FC = () => {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setEventCategoryFilter(cat.id)}
+              onClick={() => {
+                setEventCategoryFilter(cat.id);
+                setVisibleEventsCount(EVENTS_PER_PAGE);
+              }}
               className={`px-3 py-1 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                 eventCategoryFilter === cat.id
                   ? 'bg-[#ffbe1a] text-slate-950 shadow-sm'
@@ -489,7 +495,7 @@ export const HomeTab: React.FC = () => {
               No campus events found under this category right now.
             </div>
           ) : (
-            displayEvents.map((ev: PlatformEventItem) => {
+            displayEvents.slice(0, visibleEventsCount).map((ev: PlatformEventItem) => {
               const catObj = PLATFORM_EVENT_CATEGORIES.find((c) => c.id === ev.category);
               const catLabel = catObj?.label || ev.category;
               const hasPrize = Boolean(ev.prizeReward && ev.prizeReward.trim() !== '' && ev.prizeReward.trim() !== '0');
@@ -515,6 +521,8 @@ export const HomeTab: React.FC = () => {
                         '/images/campus_stadium_banner.jpg'
                       }
                       alt={ev.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = '/images/campus_stadium_banner.jpg';
@@ -601,6 +609,17 @@ export const HomeTab: React.FC = () => {
                 </div>
               );
             })
+          )}
+          {displayEvents.length > visibleEventsCount && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleEventsCount((prev) => prev + EVENTS_PER_PAGE)}
+                className="px-5 py-2.5 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-blue-600 dark:text-blue-400 shadow-sm transition cursor-pointer"
+              >
+                Show More Events ({displayEvents.length - visibleEventsCount} remaining)
+              </button>
+            </div>
           )}
         </div>
       </section>

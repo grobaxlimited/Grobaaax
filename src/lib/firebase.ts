@@ -2672,10 +2672,20 @@ export const adjustUserGpInFirestore = async (
   }
 };
 
-// Map Firebase Auth Errors to User-Friendly Messages
+// Map Auth Errors to User-Friendly Messages
 export const formatAuthError = (errorCodeOrMessage: string): string => {
   if (!errorCodeOrMessage) return 'An authentication error occurred. Please try again.';
-  
+
+  const lower = errorCodeOrMessage.toLowerCase();
+  if (
+    lower.includes('exceed_egress_quota') ||
+    lower.includes('service-quota-exceeded') ||
+    lower.includes('spend caps') ||
+    lower.includes('restricted due to')
+  ) {
+    return 'Database service temporarily paused because the Supabase project exceeded its monthly egress quota. Please upgrade the Supabase plan or lift spend caps in the Supabase Dashboard to restore login and live data.';
+  }
+
   // Extract auth/xxx error code if embedded in error message
   const match = errorCodeOrMessage.match(/auth\/[a-zA-Z0-9-]+/);
   const code = match ? match[0] : errorCodeOrMessage;
@@ -9159,7 +9169,7 @@ export const cleanupMockSponsorshipCampaignsFromFirestore = async (): Promise<vo
     }
 
     try {
-      const snap = await getDocs(collection(db, 'sponsors'));
+      const snap = await getDocs(query(collection(db, 'sponsors'), limit(30)));
       for (const d of snap.docs) {
         if (isMockSponsorshipCampaign({ id: d.id, ...d.data() })) {
           try {

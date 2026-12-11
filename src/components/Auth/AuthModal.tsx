@@ -179,7 +179,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onAuthSuccess(profile);
       onClose();
     } catch (err: any) {
-      console.error('Login error:', err);
+      console.warn('Login notice:', err?.message || err);
       setErrorMessage(formatAuthError(err.code || err.message || ''));
     } finally {
       setIsSubmitting(false);

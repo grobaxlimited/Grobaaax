@@ -90,7 +90,7 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
     setIsCompressing(true);
 
     try {
-      const result = await compressProductImage(file, 1024, 0.82);
+      const result = await compressProductImage(file, 720, 0.74);
       if (!result.dataUrl) {
         throw new Error('Failed to read image data.');
       }

@@ -42,6 +42,8 @@ export const WelcomeVideoBox: React.FC<WelcomeVideoBoxProps> = ({
               <img
                 src={thumbnailUrl}
                 alt="Video Thumbnail"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover opacity-80 group-hover:opacity-95 group-hover:scale-110 transition-all duration-500"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = 'none';

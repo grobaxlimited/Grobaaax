@@ -252,8 +252,10 @@ export const AdminMinimartManager: React.FC = () => {
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <img
-                        src={product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150&auto=format&fit=crop&q=80'}
+                        src={product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150&auto=format&fit=crop&q=75'}
                         alt={product.productName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                         onError={(e) => {
                           (e.target as any).src = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150&auto=format&fit=crop&q=80';
@@ -455,8 +457,10 @@ export const AdminMinimartManager: React.FC = () => {
                       <div className="flex items-center justify-between p-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
                         <div className="flex items-center gap-2 min-w-0">
                           <img
-                            src={targetProduct.imageUrls?.[0] || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150&auto=format&fit=crop&q=80'}
+                            src={targetProduct.imageUrls?.[0] || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150&auto=format&fit=crop&q=75'}
                             alt={targetProduct.productName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-10 h-10 rounded-lg object-cover"
                           />
                           <div className="min-w-0">
@@ -804,9 +808,11 @@ export const AdminMinimartManager: React.FC = () => {
                   src={
                     (productToDelete.imageUrls && productToDelete.imageUrls[0]) ||
                     (productToDelete as any).images?.[0] ||
-                    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200&auto=format&fit=crop&q=80'
+                    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200&auto=format&fit=crop&q=75'
                   }
                   alt={productToDelete.productName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

@@ -40,6 +40,8 @@ function toCanonical(inst: StaticInstitution): CanonicalInstitution {
 
 const RESOLVED_INSTITUTION_CACHE_TTL_MS = 5 * 60 * 1000;
 const BLOG_RECORD_CACHE_TTL_MS = 60 * 1000;
+const SCHOOL_BLOG_COLUMNS =
+  'institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at';
 const resolvedInstitutionCache = new Map<
   string,
   { expiresAt: number; value: CanonicalInstitution }
@@ -152,12 +154,15 @@ export async function resolveCanonicalInstitution(params: {
     }
   }
 
+const SCHOOL_BLOG_COLUMNS =
+  'institution_id, institution_name, short_name, category, state, logo, slug, description, status, created_at, updated_at';
+
   // 2. Check existing school_blogs table by ID, slug, or normalized name
   try {
     if (rawId) {
       const { data } = await supabaseAdmin
         .from('school_blogs')
-        .select('*')
+        .select(SCHOOL_BLOG_COLUMNS)
         .or(`institution_id.eq.${rawId},slug.eq.${rawId}`)
         .maybeSingle();
       if (data) {
@@ -178,7 +183,7 @@ export async function resolveCanonicalInstitution(params: {
       }
     }
     if (rawName) {
-      const { data: allBlogs } = await supabaseAdmin.from('school_blogs').select('*').limit(400);
+      const { data: allBlogs } = await supabaseAdmin.from('school_blogs').select(SCHOOL_BLOG_COLUMNS).limit(400);
       const norm = normalizeName(rawName);
       const found = (allBlogs || []).find(
         (b: any) =>
@@ -286,7 +291,7 @@ export async function ensureSchoolBlogRecord(inst: CanonicalInstitution) {
 
   const { data: existing } = await supabaseAdmin
     .from('school_blogs')
-    .select('*')
+    .select(SCHOOL_BLOG_COLUMNS)
     .eq('institution_id', inst.institutionId)
     .maybeSingle();
 
@@ -302,7 +307,7 @@ export async function ensureSchoolBlogRecord(inst: CanonicalInstitution) {
   const slugCandidate = inst.slug || slugifyText(inst.institutionName) || inst.institutionId;
   const { data: bySlug } = await supabaseAdmin
     .from('school_blogs')
-    .select('*')
+    .select(SCHOOL_BLOG_COLUMNS)
     .eq('slug', slugCandidate)
     .maybeSingle();
   if (bySlug) {
@@ -328,14 +333,14 @@ export async function ensureSchoolBlogRecord(inst: CanonicalInstitution) {
       description: defaultDesc,
       status: 'active',
     })
-    .select('*')
+    .select(SCHOOL_BLOG_COLUMNS)
     .single();
 
   if (error) {
     // Handle possible concurrent insert race cleanly
     const { data: retry } = await supabaseAdmin
       .from('school_blogs')
-      .select('*')
+      .select(SCHOOL_BLOG_COLUMNS)
       .eq('institution_id', inst.institutionId)
       .maybeSingle();
     if (retry) {

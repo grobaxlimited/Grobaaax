@@ -40,6 +40,11 @@ export const CommunityTab: React.FC = () => {
   };
 
   const [annCategory, setAnnCategory] = useState<string>('All');
+  const [visibleAnnouncementsCount, setVisibleAnnouncementsCount] = useState<number>(8);
+
+  useEffect(() => {
+    setVisibleAnnouncementsCount(8);
+  }, [annCategory]);
 
   // Filtered Announcements
   const filteredAnnouncements = (announcements || []).filter(a => {
@@ -130,7 +135,7 @@ export const CommunityTab: React.FC = () => {
 
           {/* Announcements List */}
           <div className="space-y-4">
-            {filteredAnnouncements.map(ann => (
+            {filteredAnnouncements.slice(0, visibleAnnouncementsCount).map(ann => (
               <div
                 key={ann.id}
                 className={`p-6 rounded-2xl bg-white dark:bg-slate-900 border transition-all space-y-3 relative overflow-hidden ${
@@ -175,6 +180,8 @@ export const CommunityTab: React.FC = () => {
                   <img
                     src={ann.authorAvatar}
                     alt={ann.author}
+                    loading="lazy"
+                    decoding="async"
                     className="w-5 h-5 rounded-full object-cover"
                   />
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -183,6 +190,17 @@ export const CommunityTab: React.FC = () => {
                 </div>
               </div>
             ))}
+            {visibleAnnouncementsCount < filteredAnnouncements.length && (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setVisibleAnnouncementsCount((prev) => prev + 8)}
+                  className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                >
+                  Load More Notices ({filteredAnnouncements.length - visibleAnnouncementsCount} remaining)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

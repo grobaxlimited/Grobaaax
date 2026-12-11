@@ -219,8 +219,10 @@ export const AdminCommunityView: React.FC<AdminCommunityViewProps> = ({
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <img
-                      src={ann.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                      src={ann.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'}
                       alt={ann.author}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover ring-1 ring-amber-400"
                     />
                     <span className="font-bold text-slate-800 dark:text-slate-200">

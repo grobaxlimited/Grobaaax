@@ -99,6 +99,8 @@ export const GusWinnersView: React.FC<GusWinnersViewProps> = ({ season, onBack }
               <img
                 src={secondPlace.userAvatar}
                 alt={secondPlace.userName}
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 rounded-full border-2 border-slate-300 mx-auto object-cover"
               />
               <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
@@ -118,6 +120,8 @@ export const GusWinnersView: React.FC<GusWinnersViewProps> = ({ season, onBack }
                 <img
                   src={firstPlace.userAvatar}
                   alt={firstPlace.userName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-16 h-16 rounded-full border-2 border-amber-400 mx-auto object-cover ring-4 ring-amber-500/20"
                 />
               </div>
@@ -136,6 +140,8 @@ export const GusWinnersView: React.FC<GusWinnersViewProps> = ({ season, onBack }
               <img
                 src={thirdPlace.userAvatar}
                 alt={thirdPlace.userName}
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 rounded-full border-2 border-amber-700 mx-auto object-cover"
               />
               <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">

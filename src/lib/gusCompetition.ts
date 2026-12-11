@@ -928,6 +928,40 @@ export const seedGusQuestionBank = async (seasonId?: string): Promise<void> => {
 // 3. MULTI-SEASON MANAGEMENT
 // =========================================================================
 
+let _gusSeasonsCache: { ts: number; list: GusSeason[] } | null = null;
+let _gusSeasonsInFlight: Promise<GusSeason[]> | null = null;
+
+export const fetchGusSeasons = async (forceRefresh = false): Promise<GusSeason[]> => {
+  if (!forceRefresh && _gusSeasonsCache && Date.now() - _gusSeasonsCache.ts < 60_000) {
+    return _gusSeasonsCache.list;
+  }
+  if (_gusSeasonsInFlight) return _gusSeasonsInFlight;
+
+  _gusSeasonsInFlight = (async () => {
+    try {
+      const q = query(collection(db, 'gusSeasons'), limit(20));
+      const snapshot = await getDocs(q);
+      if (snapshot.empty) {
+        await ensureGusDefaultCompetition().catch(() => {});
+      }
+      const seasons: GusSeason[] = [];
+      snapshot.forEach((docSnap) => {
+        seasons.push({ id: docSnap.id, ...(docSnap.data() as any) });
+      });
+      seasons.sort((a, b) => (b.seasonNumber || 1) - (a.seasonNumber || 1));
+      _gusSeasonsCache = { ts: Date.now(), list: seasons };
+      return seasons;
+    } catch (err) {
+      console.warn('GUS Seasons fetch notice:', err);
+      return _gusSeasonsCache?.list || [];
+    } finally {
+      _gusSeasonsInFlight = null;
+    }
+  })();
+
+  return _gusSeasonsInFlight;
+};
+
 export const subscribeToGusSeasons = (callback: (seasons: GusSeason[]) => void) => {
   const q = query(collection(db, 'gusSeasons'), limit(20));
   return onSnapshot(
@@ -2144,7 +2178,11 @@ export const adminBulkDeleteGusQuestions = async (options?: {
       return ids.length;
     }
 
-    const qSnap = await getDocs(collection(db, 'gusQuestions'));
+    const qConstraints: any[] = [];
+    if (options?.seasonId) qConstraints.push(where('seasonId', '==', options.seasonId));
+    if (options?.roundNumber !== undefined) qConstraints.push(where('roundNumber', '==', options.roundNumber));
+    qConstraints.push(limit(200));
+    const qSnap = await getDocs(query(collection(db, 'gusQuestions'), ...qConstraints));
     let docsToDelete = qSnap.docs;
 
     if (options?.seasonId) {

@@ -16,7 +16,7 @@ import {
   Info,
 } from 'lucide-react';
 import { SchoolDomeSeason, UserProfile, SchoolDomeParticipant } from '../../types';
-import { db, collection, query, where, onSnapshot, auth } from '../../lib/firebase';
+import { db, collection, query, where, limit, onSnapshot, auth } from '../../lib/firebase';
 
 interface SchoolDomeContendersModalProps {
   isOpen: boolean;
@@ -46,13 +46,14 @@ export const SchoolDomeContendersModal: React.FC<SchoolDomeContendersModalProps>
   const [activeRosterTab, setActiveRosterTab] = useState<'all' | 'standing' | 'knockout'>('standing');
   const [participantsMap, setParticipantsMap] = useState<Record<string, SchoolDomeParticipant>>({});
 
-  // Real-time listener for all registered scholar details for this season
+  // Real-time listener for registered scholar details for this season (bounded)
   useEffect(() => {
     if (!isOpen || !season?.id) return;
     try {
       const q = query(
         collection(db, 'school_dome_registrations'),
-        where('seasonId', '==', season.id)
+        where('seasonId', '==', season.id),
+        limit(60)
       );
       const unsubscribe = onSnapshot(
         q,
@@ -462,6 +463,8 @@ export const SchoolDomeContendersModal: React.FC<SchoolDomeContendersModalProps>
                           <img
                             src={avatarUrl}
                             alt={scholarName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-7 h-7 rounded-full object-cover shrink-0 border border-slate-300 dark:border-slate-700"
                           />
                         ) : (

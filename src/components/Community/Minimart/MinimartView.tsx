@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { MinimartProduct, MinimartCategory } from '../../../types';
 import { CreateProductModal } from './CreateProductModal';
@@ -49,6 +49,11 @@ export const MinimartView: React.FC = () => {
   const [conditionFilter, setConditionFilter] = useState<string>('all');
   const [sellerTierFilter, setSellerTierFilter] = useState<'all' | 'vip' | 'premium' | 'free'>('all');
   const [viewMode, setViewMode] = useState<'all' | 'my_listings'>('all');
+  const [visibleCount, setVisibleCount] = useState<number>(12);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [selectedCategory, searchQuery, sortBy, conditionFilter, sellerTierFilter, viewMode]);
 
   // Modals
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -393,8 +398,9 @@ export const MinimartView: React.FC = () => {
           </button>
         </div>
       ) : (
+        <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-          {filteredProducts.map((product) => {
+          {filteredProducts.slice(0, visibleCount).map((product) => {
             const isOwner =
               currentUser.id === product.sellerId ||
               (!!currentUser?.name && !!product.sellerName && currentUser.name.toLowerCase() === product.sellerName.toLowerCase()) ||
@@ -405,7 +411,7 @@ export const MinimartView: React.FC = () => {
             const productImage =
               (product.imageUrls && product.imageUrls.length > 0 && product.imageUrls[0]) ||
               (product as any).images?.[0] ||
-              'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80';
+              'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=480&auto=format&fit=crop&q=75';
 
             return (
               <div
@@ -418,9 +424,11 @@ export const MinimartView: React.FC = () => {
                   <img
                     src={productImage}
                     alt={product.productName}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => {
-                      (e.target as any).src = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80';
+                      (e.target as any).src = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=480&auto=format&fit=crop&q=75';
                     }}
                   />
 
@@ -487,8 +495,10 @@ export const MinimartView: React.FC = () => {
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
                       <img
-                        src={product.sellerProfileImage || (product as any).sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                        src={product.sellerProfileImage || (product as any).sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'}
                         alt={product.sellerName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-6 h-6 rounded-full object-cover shrink-0 border border-blue-900/30"
                       />
                       <div className="min-w-0 flex items-center gap-1">
@@ -550,6 +560,19 @@ export const MinimartView: React.FC = () => {
             );
           })}
         </div>
+
+        {visibleCount < filteredProducts.length && (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 12)}
+              className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+            >
+              Load More Listings ({filteredProducts.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
+        </div>
       )}
 
       {/* Modals */}
@@ -601,9 +624,11 @@ export const MinimartView: React.FC = () => {
                   src={
                     (productToDelete.imageUrls && productToDelete.imageUrls[0]) ||
                     (productToDelete as any).images?.[0] ||
-                    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200&auto=format&fit=crop&q=80'
+                    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200&auto=format&fit=crop&q=75'
                   }
                   alt={productToDelete.productName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

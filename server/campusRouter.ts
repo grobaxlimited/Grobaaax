@@ -12,6 +12,7 @@ import {
   getDocs,
   addDoc,
   serverTimestamp,
+  limit,
 } from '../src/lib/supabaseFirestoreAdapter';
 import { supabaseAdmin } from '../src/lib/supabase';
 import { DEFAULT_CAMPUS_SKILL_CATEGORIES } from '../src/data/campusSkillsData';
@@ -338,9 +339,10 @@ async function syncStudentSkills(params: {
 // 0. GET EXTENSIBLE CAMPUS SKILL CATEGORIES
 campusRouter.get('/skills/categories', async (_req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     const { data, error } = await supabaseAdmin
       .from('campus_skill_categories')
-      .select('*')
+      .select('id, slug, name, group_name, icon, is_active, sort_order')
       .eq('is_active', true)
       .order('sort_order', { ascending: true });
 
@@ -389,7 +391,7 @@ campusRouter.post('/skills/categories', requireAdmin, async (req: Request, res: 
         },
         { onConflict: 'slug' }
       )
-      .select('*')
+      .select('id, slug, name, group_name, icon, is_active, sort_order')
       .single();
 
     if (error) {
@@ -661,19 +663,57 @@ campusRouter.get('/students', optionalAuth, async (req: Request, res: Response) 
     const targetSkill = (skill || '').trim().toLowerCase();
     const studentsMap = new Map<string, CampusStudentCard>();
 
-    // Preload relational student_skills for fast lookup
-    const userSkillsMap = new Map<string, { skills: string[]; skillIds: string[] }>();
+    // 1. Read joined Campus memberships first (bounded) before enriching users & student_skills
+    const candidateMembers: Array<{ memberId: string; data: CampusMembership }> = [];
+    const candidateIds: string[] = [];
     try {
-      const { data: skillRows } = await supabaseAdmin
-        .from('student_skills')
-        .select('user_id, skill_id, skill_name');
-      for (const row of skillRows || []) {
-        const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
-        if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
-        if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
-        userSkillsMap.set(row.user_id, entry);
+      const memSnap = await getDocs(query(collection(db, 'campus_memberships'), limit(120)));
+      memSnap.forEach((docSnap) => {
+        const data = docSnap.data() as CampusMembership;
+        const memberId = data.userId || docSnap.id;
+        if (!memberId || memberId.startsWith('scholar_peer_') || data.status === 'suspended') {
+          return;
+        }
+        const mInst = (data.institution || '').trim().toLowerCase();
+        if (mInst && !(mInst === targetInstitution || mInst.includes(targetInstitution) || targetInstitution.includes(mInst))) {
+          return;
+        }
+        candidateMembers.push({ memberId, data });
+        candidateIds.push(memberId);
+      });
+    } catch (memErr) {
+      console.warn('Error reading campus memberships:', memErr);
+    }
+
+    // 2. Scoped lookup for student_skills and user profiles only for matched members
+    const userSkillsMap = new Map<string, { skills: string[]; skillIds: string[] }>();
+    const rawUsersMap = new Map<string, any>();
+    if (candidateIds.length > 0) {
+      const scopedIds = candidateIds.slice(0, 120);
+      try {
+        const [{ data: skillRows }, { data: userRows }] = await Promise.all([
+          supabaseAdmin
+            .from('student_skills')
+            .select('user_id, skill_id, skill_name')
+            .in('user_id', scopedIds),
+          supabaseAdmin
+            .from('users')
+            .select('id, data')
+            .in('id', scopedIds),
+        ]);
+        for (const row of skillRows || []) {
+          const entry = userSkillsMap.get(row.user_id) || { skills: [], skillIds: [] };
+          if (!entry.skills.includes(row.skill_name)) entry.skills.push(row.skill_name);
+          if (!entry.skillIds.includes(row.skill_id)) entry.skillIds.push(row.skill_id);
+          userSkillsMap.set(row.user_id, entry);
+        }
+        for (const u of userRows || []) {
+          if (u?.id && u?.data) rawUsersMap.set(u.id, u.data);
+        }
+      } catch (enrichErr) {
+        console.warn('Error enriching campus students:', enrichErr);
       }
-    } catch {}
+    }
 
     const matchesSkillFilter = (skillsList: string[], skillIdsList: string[]) => {
       if (!targetSkill) return true;
@@ -683,29 +723,9 @@ campusRouter.get('/students', optionalAuth, async (req: Request, res: Response) 
       );
     };
 
-    // 1. Preload users collection as lookup map to enrich joined Campus members (never expose unjoined users)
-    const rawUsersMap = new Map<string, any>();
+    // 3. Strictly build cards for matched joined members
     try {
-      const usersRef = collection(db, 'users');
-      const usersSnap = await getDocs(usersRef);
-      usersSnap.forEach((docSnap) => {
-        rawUsersMap.set(docSnap.id, docSnap.data());
-      });
-    } catch (usersErr) {
-      console.warn('Error reading users from Firestore:', usersErr);
-    }
-
-    // 2. Strictly list ONLY students who have joined Campus (active records in campus_memberships)
-    try {
-      const memRef = collection(db, 'campus_memberships');
-      const memSnap = await getDocs(memRef);
-      memSnap.forEach((docSnap) => {
-        const data = docSnap.data() as CampusMembership;
-        const memberId = data.userId || docSnap.id;
-        if (!memberId || memberId.startsWith('scholar_peer_') || data.status === 'suspended') {
-          return;
-        }
-
+      candidateMembers.forEach(({ memberId, data }) => {
         const rawUser = rawUsersMap.get(memberId);
         if (rawUser && !isUserAccountActive(rawUser)) {
           return;
@@ -830,14 +850,17 @@ campusRouter.get('/students', optionalAuth, async (req: Request, res: Response) 
       console.warn('Error reading campus memberships:', memErr);
     }
 
-    // 4. Fetch connection requests for the requesting user to set connectionStatus
+    // 4. Fetch connection requests scoped to the requesting user only
     if (effectiveViewerId) {
       try {
-        const reqRef = collection(db, 'campus_connection_requests');
-        const reqSnap = await getDocs(reqRef);
-        reqSnap.forEach((docSnap) => {
+        const reqCol = collection(db, 'campus_connection_requests');
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(reqCol, where('senderId', '==', effectiveViewerId), limit(40))),
+          getDocs(query(reqCol, where('recipientId', '==', effectiveViewerId), limit(40))),
+        ]);
+        sentSnap.forEach((docSnap) => {
           const reqData = docSnap.data() as CampusConnectionRequest;
-          if (reqData.senderId === requestingUserId && studentsMap.has(reqData.recipientId)) {
+          if (studentsMap.has(reqData.recipientId)) {
             const student = studentsMap.get(reqData.recipientId)!;
             if (reqData.status === 'PENDING') {
               student.connectionStatus = 'pending_sent';
@@ -847,7 +870,11 @@ campusRouter.get('/students', optionalAuth, async (req: Request, res: Response) 
               student.connectionStatus = 'rejected';
             }
             student.requestId = docSnap.id;
-          } else if (reqData.recipientId === requestingUserId && studentsMap.has(reqData.senderId)) {
+          }
+        });
+        recSnap.forEach((docSnap) => {
+          const reqData = docSnap.data() as CampusConnectionRequest;
+          if (studentsMap.has(reqData.senderId)) {
             const student = studentsMap.get(reqData.senderId)!;
             if (reqData.status === 'PENDING') {
               student.connectionStatus = 'pending_received';
@@ -1070,15 +1097,23 @@ campusRouter.get('/students/:targetUserId', optionalAuth, async (req: Request, r
 
     if (effectiveViewerId && effectiveViewerId !== targetUserId) {
       try {
-        const reqSnap = await getDocs(collection(db, 'campus_connection_requests'));
-        reqSnap.forEach((docSnap) => {
+        const reqCol = collection(db, 'campus_connection_requests');
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(reqCol, where('senderId', '==', effectiveViewerId), limit(30))),
+          getDocs(query(reqCol, where('recipientId', '==', effectiveViewerId), limit(30))),
+        ]);
+        sentSnap.forEach((docSnap) => {
           const reqData = docSnap.data() as CampusConnectionRequest;
-          if (reqData.senderId === effectiveViewerId && reqData.recipientId === targetUserId) {
+          if (reqData.recipientId === targetUserId) {
             if (reqData.status === 'PENDING') connectionStatus = 'pending_sent';
             else if (reqData.status === 'ACCEPTED') connectionStatus = 'accepted';
             else if (reqData.status === 'REJECTED') connectionStatus = 'rejected';
             requestId = docSnap.id;
-          } else if (reqData.recipientId === effectiveViewerId && reqData.senderId === targetUserId) {
+          }
+        });
+        recSnap.forEach((docSnap) => {
+          const reqData = docSnap.data() as CampusConnectionRequest;
+          if (reqData.senderId === targetUserId) {
             if (reqData.status === 'PENDING') connectionStatus = 'pending_received';
             else if (reqData.status === 'ACCEPTED') connectionStatus = 'accepted';
             else if (reqData.status === 'REJECTED') connectionStatus = 'none';
@@ -1410,24 +1445,27 @@ campusRouter.get('/connections/:userId', async (req: Request, res: Response) => 
     const sent: CampusConnectionRequest[] = [];
     const accepted: CampusConnectionRequest[] = [];
 
-    // Query Firestore
+    // Query Firestore scoped to userId
     try {
-      const qRef = collection(db, 'campus_connection_requests');
-      const snap = await getDocs(qRef);
-      snap.forEach((docSnap) => {
+      const qCol = collection(db, 'campus_connection_requests');
+      const [recSnap, sentSnap] = await Promise.all([
+        getDocs(query(qCol, where('recipientId', '==', userId), limit(40))),
+        getDocs(query(qCol, where('senderId', '==', userId), limit(40))),
+      ]);
+      recSnap.forEach((docSnap) => {
         const item = { id: docSnap.id, ...docSnap.data() } as CampusConnectionRequest;
-        if (item.recipientId === userId) {
-          if (item.status === 'PENDING') {
-            received.push(item);
-          } else if (item.status === 'ACCEPTED') {
-            accepted.push(item);
-          }
-        } else if (item.senderId === userId) {
-          if (item.status === 'PENDING' || item.status === 'REJECTED') {
-            sent.push(item);
-          } else if (item.status === 'ACCEPTED') {
-            accepted.push(item);
-          }
+        if (item.status === 'PENDING') {
+          received.push(item);
+        } else if (item.status === 'ACCEPTED') {
+          accepted.push(item);
+        }
+      });
+      sentSnap.forEach((docSnap) => {
+        const item = { id: docSnap.id, ...docSnap.data() } as CampusConnectionRequest;
+        if (item.status === 'PENDING' || item.status === 'REJECTED') {
+          sent.push(item);
+        } else if (item.status === 'ACCEPTED') {
+          accepted.push(item);
         }
       });
     } catch (dbErr) {
@@ -1481,22 +1519,27 @@ campusRouter.post('/whatsapp-link', async (req: Request, res: Response) => {
       }
     }
 
-    // Fallback scan if requestId was not provided or not found
+    // Scoped fallback query if requestId was not provided or not found
     if (!isAccepted) {
       try {
-        const qRef = collection(db, 'campus_connection_requests');
-        const snap = await getDocs(qRef);
-        snap.forEach((docSnap) => {
-          const data = docSnap.data() as CampusConnectionRequest;
-          if (
-            data.status === 'ACCEPTED' &&
-            ((data.senderId === requestingUserId && data.recipientId === targetUserId) ||
-              (data.recipientId === requestingUserId && data.senderId === targetUserId))
-          ) {
-            isAccepted = true;
-            institution = data.institution;
-          }
-        });
+        const qCol = collection(db, 'campus_connection_requests');
+        const [sentSnap, recSnap] = await Promise.all([
+          getDocs(query(qCol, where('senderId', '==', requestingUserId), limit(40))),
+          getDocs(query(qCol, where('recipientId', '==', requestingUserId), limit(40))),
+        ]);
+        for (const snap of [sentSnap, recSnap]) {
+          snap.forEach((docSnap) => {
+            const data = docSnap.data() as CampusConnectionRequest;
+            if (
+              data.status === 'ACCEPTED' &&
+              ((data.senderId === requestingUserId && data.recipientId === targetUserId) ||
+                (data.recipientId === requestingUserId && data.senderId === targetUserId))
+            ) {
+              isAccepted = true;
+              institution = data.institution;
+            }
+          });
+        }
       } catch (scanErr) {
         console.warn('Error scanning connection requests:', scanErr);
       }

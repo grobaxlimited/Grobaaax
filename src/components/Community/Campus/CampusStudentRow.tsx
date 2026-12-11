@@ -115,6 +115,8 @@ export const CampusStudentRow: React.FC<CampusStudentRowProps> = ({
           <img
             src={avatarUrl}
             alt={student.name}
+            loading="lazy"
+            decoding="async"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
             referrerPolicy="no-referrer"
             onError={(e) => {

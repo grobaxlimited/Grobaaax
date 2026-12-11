@@ -73,6 +73,8 @@ export const SponsoredBlogAdCard: React.FC<SponsoredBlogAdCardProps> = ({
               <img
                 src={ad.logoUrl}
                 alt={`${ad.brandName} logo`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
                 className="w-full h-full object-contain rounded-lg"
@@ -114,6 +116,8 @@ export const SponsoredBlogAdCard: React.FC<SponsoredBlogAdCardProps> = ({
               <img
                 src={ad.creativeImageUrl}
                 alt={ad.headline}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 className="w-full h-full object-cover"
@@ -130,6 +134,8 @@ export const SponsoredBlogAdCard: React.FC<SponsoredBlogAdCardProps> = ({
                     <img
                       src={ad.logoUrl}
                       alt={`${ad.brandName} logo`}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain rounded-lg"
                     />

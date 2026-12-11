@@ -932,6 +932,8 @@ export const AdminCorporateAdsView: React.FC = () => {
                       <img
                         src={camp.creativeImageUrl}
                         alt={camp.headline}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-20 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
                       />
@@ -1353,6 +1355,8 @@ export const AdminCorporateAdsView: React.FC = () => {
                   <img
                     src={selectedCompany.logoUrl}
                     alt={`${selectedCompany.brandName} logo`}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
                   />
@@ -1530,6 +1534,8 @@ export const AdminCorporateAdsView: React.FC = () => {
                   <img
                     src={selectedCampaign.creativeImageUrl}
                     alt={selectedCampaign.headline}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full max-h-56 object-cover rounded-xl border border-slate-200"
                   />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
+import { SWRConfig, GROBAX_SWR_CONFIG } from './lib/swrCache';
 import { Header } from './components/Navigation/Header';
 import { Navbar } from './components/Navigation/Navbar';
 import { HomeTab } from './components/Home/HomeTab';
@@ -481,8 +482,16 @@ function StudentAppRoot() {
 
 export default function App() {
   if (typeof window !== 'undefined' && isCorporateAdvertisingDomain()) {
-    return <CorporateAdvertisingPortal />;
+    return (
+      <SWRConfig value={GROBAX_SWR_CONFIG}>
+        <CorporateAdvertisingPortal />
+      </SWRConfig>
+    );
   }
 
-  return <StudentAppRoot />;
+  return (
+    <SWRConfig value={GROBAX_SWR_CONFIG}>
+      <StudentAppRoot />
+    </SWRConfig>
+  );
 }

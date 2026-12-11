@@ -1,22 +1,26 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { SchoolDomeSeason } from '../../types';
 import { Search } from 'lucide-react';
-import { subscribeSchoolDomeSeasons } from '../../lib/schoolDomeService';
+import { fetchSchoolDomeSeasons } from '../../lib/schoolDomeService';
+import { useSWR } from '../../lib/swrCache';
 
 interface SchoolDomeResultsTabProps {
   currentSeason: SchoolDomeSeason | null;
 }
 
+const SEASONS_PAGE_SIZE = 5;
+
 export const SchoolDomeResultsTab: React.FC<SchoolDomeResultsTabProps> = () => {
-  const [seasons, setSeasons] = useState<SchoolDomeSeason[]>([]);
+  const { data: seasons = [] } = useSWR<SchoolDomeSeason[]>(
+    'school_dome_seasons',
+    () => fetchSchoolDomeSeasons()
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [visibleCount, setVisibleCount] = useState<number>(SEASONS_PAGE_SIZE);
 
   useEffect(() => {
-    const unsub = subscribeSchoolDomeSeasons((list) => {
-      setSeasons(list);
-    });
-    return () => unsub();
-  }, []);
+    setVisibleCount(SEASONS_PAGE_SIZE);
+  }, [searchQuery]);
 
   // Only completed seasons
   const completedSeasons = useMemo(() => {
@@ -38,6 +42,11 @@ export const SchoolDomeResultsTab: React.FC<SchoolDomeResultsTabProps> = () => {
     });
   }, [completedSeasons, searchQuery]);
 
+  const paginatedSeasons = useMemo(
+    () => displayedSeasons.slice(0, visibleCount),
+    [displayedSeasons, visibleCount]
+  );
+
   return (
     <div
       id="school-dome-results-page"
@@ -58,86 +67,102 @@ export const SchoolDomeResultsTab: React.FC<SchoolDomeResultsTabProps> = () => {
 
       {/* Completed Seasons Results List */}
       <div className="space-y-6">
-        {displayedSeasons.length > 0 ? (
-          displayedSeasons.map((season) => {
-            const seasonLabel = `SEASON ${season.seasonNumber || 1}`;
-            const winners = season.winners || [];
+        {paginatedSeasons.length > 0 ? (
+          <>
+            {paginatedSeasons.map((season) => {
+              const seasonLabel = `SEASON ${season.seasonNumber || 1}`;
+              const winners = season.winners || [];
 
-            return (
-              <div
-                key={season.id}
-                id={`season-result-${season.id}`}
-                className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4"
-              >
-                {/* Season Name / Number */}
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase">
-                    {seasonLabel}
-                  </h2>
-                  <p className="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase mt-1">
-                    LAST PEOPLE STANDING
-                  </p>
-                </div>
-
-                {/* Last People Standing / Winners List */}
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/80 pt-1">
-                  {winners.length > 0 ? (
-                    winners.map((winner, idx) => {
-                      const name = winner.userName || 'Scholar';
-                      const institution = winner.institution || 'Verified Higher Institution';
-                      const gpEarned = `${(winner.prizeWon || 0).toLocaleString()} GP`;
-                      const avatar = winner.avatar;
-
-                      return (
-                        <div
-                          key={winner.userId || idx}
-                          id={`winner-item-${winner.userId || idx}`}
-                          className="py-3.5 flex items-center gap-3 sm:gap-4 first:pt-0 last:pb-0"
-                        >
-                          {/* Profile pic */}
-                          <div className="shrink-0">
-                            {avatar ? (
-                              <img
-                                src={avatar}
-                                alt={name}
-                                className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shadow-2xs"
-                                referrerPolicy="no-referrer"
-                              />
-                            ) : (
-                              <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center font-black text-base shadow-2xs">
-                                {name.charAt(0).toUpperCase()}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Winner Details: Name — Institution — Equal GP */}
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                              <span className="font-extrabold text-slate-900 dark:text-white">
-                                {name}
-                              </span>
-                              <span className="text-slate-400 dark:text-slate-500">—</span>
-                              <span className="text-slate-600 dark:text-slate-300 font-medium">
-                                {institution}
-                              </span>
-                              <span className="text-slate-400 dark:text-slate-500">—</span>
-                              <span className="font-black text-amber-600 dark:text-amber-400">
-                                {gpEarned}
-                              </span>
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 py-3">
-                      No winners recorded for this season.
+              return (
+                <div
+                  key={season.id}
+                  id={`season-result-${season.id}`}
+                  className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4"
+                >
+                  {/* Season Name / Number */}
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase">
+                      {seasonLabel}
+                    </h2>
+                    <p className="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase mt-1">
+                      LAST PEOPLE STANDING
                     </p>
-                  )}
+                  </div>
+
+                  {/* Last People Standing / Winners List */}
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/80 pt-1">
+                    {winners.length > 0 ? (
+                      winners.map((winner, idx) => {
+                        const name = winner.userName || 'Scholar';
+                        const institution = winner.institution || 'Verified Higher Institution';
+                        const gpEarned = `${(winner.prizeWon || 0).toLocaleString()} GP`;
+                        const avatar = winner.avatar;
+
+                        return (
+                          <div
+                            key={winner.userId || idx}
+                            id={`winner-item-${winner.userId || idx}`}
+                            className="py-3.5 flex items-center gap-3 sm:gap-4 first:pt-0 last:pb-0"
+                          >
+                            {/* Profile pic */}
+                            <div className="shrink-0">
+                              {avatar ? (
+                                <img
+                                  src={avatar}
+                                  alt={name}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shadow-2xs"
+                                  referrerPolicy="no-referrer"
+                                />
+                              ) : (
+                                <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center font-black text-base shadow-2xs">
+                                  {name.charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Winner Details: Name — Institution — Equal GP */}
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                                <span className="font-extrabold text-slate-900 dark:text-white">
+                                  {name}
+                                </span>
+                                <span className="text-slate-400 dark:text-slate-500">—</span>
+                                <span className="text-slate-600 dark:text-slate-300 font-medium">
+                                  {institution}
+                                </span>
+                                <span className="text-slate-400 dark:text-slate-500">—</span>
+                                <span className="font-black text-amber-600 dark:text-amber-400">
+                                  {gpEarned}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 py-3">
+                        No winners recorded for this season.
+                      </p>
+                    )}
+                  </div>
                 </div>
+              );
+            })}
+
+            {visibleCount < displayedSeasons.length && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + SEASONS_PAGE_SIZE)}
+                  className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                >
+                  Load More Seasons ({displayedSeasons.length - visibleCount} remaining)
+                </button>
               </div>
-            );
-          })
+            )}
+          </>
         ) : (
           <div className="p-10 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
             {searchQuery ? (

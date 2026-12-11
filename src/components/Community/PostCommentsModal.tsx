@@ -259,9 +259,11 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                   <img
                     src={
                       post.author.avatar ||
-                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'
                     }
                     alt={post.author.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover ring-2 ring-blue-500/20 border border-slate-200 dark:border-slate-700 shadow-sm"
                   />
                   {post.author.isRepresentative && (
@@ -331,6 +333,8 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                 <img
                   src={post.image}
                   alt="Discussion Attachment"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain max-h-96"
                 />
               </div>
@@ -494,9 +498,11 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                           <img
                             src={
                               topComment.author.avatar ||
-                              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
+                              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'
                             }
                             alt={topComment.author.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-8 h-8 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 mt-0.5"
                           />
                           <div className="space-y-0.5">
@@ -633,9 +639,11 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                                   <img
                                     src={
                                       reply.author.avatar ||
-                                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
+                                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'
                                     }
                                     alt={reply.author.name}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-7 h-7 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 mt-0.5"
                                   />
                                   <div className="space-y-0.5">
@@ -788,9 +796,11 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
             <img
               src={
                 currentUser.avatar ||
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
+                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'
               }
               alt={currentUser.name}
+              loading="lazy"
+              decoding="async"
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 hidden sm:block mb-0.5"
             />
 

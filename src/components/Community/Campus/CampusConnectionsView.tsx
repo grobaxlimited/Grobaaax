@@ -203,6 +203,8 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     <img
                       src={req.senderAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${req.senderId}`}
                       alt={req.senderName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-11 h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />
@@ -307,6 +309,8 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     <img
                       src={req.recipientAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${req.recipientId}`}
                       alt={req.recipientName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-11 h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />
@@ -424,6 +428,8 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     <img
                       src={otherAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(otherName)}`}
                       alt={otherName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-11 h-11 rounded-full object-cover border-2 border-blue-500/30 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />

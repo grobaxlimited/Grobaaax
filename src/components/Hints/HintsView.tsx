@@ -6,9 +6,10 @@ import {
   PRIMARY_SUPER_ADMIN_UID,
 } from '../../types';
 import {
-  subscribeToCompetitionHints,
+  fetchCompetitionHints,
   getCachedCompetitionHints,
 } from '../../lib/hintsService';
+import { useSWR } from '../../lib/swrCache';
 import { isSubscriptionExpired } from '../../lib/firebase';
 import {
   Lightbulb,
@@ -51,6 +52,7 @@ export function HintsView() {
   const [accessFilter, setAccessFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(8);
   const [selectedHintToUnlock, setSelectedHintToUnlock] = useState<CompetitionHint | null>(null);
 
   // Administrative check
@@ -151,23 +153,34 @@ export function HintsView() {
     return legacyList;
   };
 
-  // Subscribe to real-time hints
-  useEffect(() => {
-    const unsub = subscribeToCompetitionHints(
-      (updatedHints) => {
-        setHints(updatedHints);
-        setLoading(false);
-      },
-      (err) => {
-        console.warn('Hints listener error:', err);
-        setLoading(false);
-      }
-    );
+  // Fetch & cache competition hints via SWR (zero always-on Realtime subscription)
+  const {
+    data: swrHints,
+    isLoading: swrLoading,
+    mutate: mutateHints,
+  } = useSWR('competition_hints', () => fetchCompetitionHints(), {
+    fallbackData: getCachedCompetitionHints(),
+  });
 
-    return () => {
-      if (unsub) unsub();
+  useEffect(() => {
+    if (Array.isArray(swrHints)) {
+      setHints(swrHints);
+    }
+    setLoading(swrLoading && hints.length === 0);
+  }, [swrHints, swrLoading]);
+
+  useEffect(() => {
+    const onHintsUpdated = () => {
+      setHints(getCachedCompetitionHints());
+      void mutateHints();
     };
-  }, []);
+    window.addEventListener('grobax_hints_updated', onHintsUpdated);
+    return () => window.removeEventListener('grobax_hints_updated', onHintsUpdated);
+  }, [mutateHints]);
+
+  useEffect(() => {
+    setVisibleCount(8);
+  }, [selectedCompetition, accessFilter, searchQuery]);
 
   // Filter only published hints for students
   const publishedHints = useMemo(() => {
@@ -575,8 +588,9 @@ export function HintsView() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredHints.map((hint) => {
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {filteredHints.slice(0, visibleCount).map((hint) => {
             const hasAccess = canAccessHint(hint);
             const questions = getHintQuestions(hint);
             const questionCount = questions.length;
@@ -800,6 +814,19 @@ export function HintsView() {
               </div>
             );
           })}
+          </div>
+
+          {visibleCount < filteredHints.length && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 8)}
+                className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+              >
+                Load More Hints ({filteredHints.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
 

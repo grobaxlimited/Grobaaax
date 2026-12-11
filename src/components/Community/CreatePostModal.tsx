@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { CreateProductModal } from './Minimart/CreateProductModal';
 import { UserBadgeItem } from '../ui/UserBadgeItem';
 import { isSubscriptionExpired } from '../../lib/firebase';
+import { compressPostImage } from '../../utils/imageCompressor';
 import { X, Image as ImageIcon, Tag, Send, AlertCircle, FileText, ShoppingBag, Crown, Upload, Sparkles, Clock } from 'lucide-react';
 
 interface CreatePostModalProps {
@@ -11,10 +12,10 @@ interface CreatePostModalProps {
 }
 
 const PRESET_ATTACHMENTS = [
-  { name: 'Study Group', url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80' },
-  { name: 'STEM Lab', url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&auto=format&fit=crop&q=80' },
-  { name: 'Campus Library', url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&auto=format&fit=crop&q=80' },
-  { name: 'Championship', url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800&auto=format&fit=crop&q=80' },
+  { name: 'Study Group', url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=75' },
+  { name: 'STEM Lab', url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=75' },
+  { name: 'Campus Library', url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600&auto=format&fit=crop&q=75' },
+  { name: 'Championship', url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600&auto=format&fit=crop&q=75' },
 ];
 
 export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClose }) => {
@@ -68,13 +69,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
     setTags(tags.filter(t => t !== tagToRemove));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     const file = files[0];
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Image must be 2MB or less.');
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be 5MB or less.');
       return;
     }
 
@@ -83,16 +84,16 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (uploadEvent) => {
-      const base64 = uploadEvent.target?.result as string;
-      if (base64) {
-        setImageUrl(base64);
+    try {
+      const { dataUrl } = await compressPostImage(file, 720, 0.72);
+      if (dataUrl) {
+        setImageUrl(dataUrl);
         setShowImageInput(true);
         setError('');
       }
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      setError('Could not process selected image.');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -173,6 +174,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
           <img
             src={currentUser.avatar}
             alt={currentUser.name}
+            loading="lazy"
+            decoding="async"
             className="w-10 h-10 rounded-full object-cover border border-blue-900/30"
           />
           <div>
@@ -358,7 +361,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
 
             {imageUrl && (
               <div className="relative rounded-xl overflow-hidden max-h-40 border border-slate-200 dark:border-slate-700 bg-slate-950">
-                <img src={imageUrl} alt="Attachment" className="w-full h-full object-cover" />
+                <img src={imageUrl} alt="Attachment" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setImageUrl('')}
