@@ -129,35 +129,25 @@ export const HomeTab: React.FC = () => {
       {/* ======================================================== */}
       <section
         id="home-welcome-hero-banner"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-br from-[#09183B] via-[#0F2761] to-[#163A8A] text-white px-6 py-7 sm:px-9 sm:py-9 md:px-11 md:py-10 border border-[#24489B]/55 shadow-[0_24px_60px_-18px_rgba(9,24,59,0.45)]"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-transparent text-slate-900 dark:text-white px-6 py-7 sm:px-9 sm:py-9 md:px-11 md:py-10 border border-slate-200/85 dark:border-white/10"
       >
-        {/* Subtle radial architectural lighting */}
-        <div
-          aria-hidden="true"
-          className="absolute -top-28 -right-20 w-[26rem] h-[26rem] rounded-full bg-[radial-gradient(circle,rgba(245,183,26,0.16)_0%,rgba(245,183,26,0)_70%)] pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-32 left-1/4 w-[24rem] h-[24rem] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,rgba(56,189,248,0)_70%)] pointer-events-none"
-        />
-
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-7 sm:gap-10">
           {/* Left Editorial Copy & Single Decisive CTA */}
           <div className="flex-1 w-full text-left space-y-3 sm:space-y-3.5">
             <div className="space-y-1">
-              <p className="text-sm sm:text-base font-medium text-blue-200/90 tracking-wide">
+              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 tracking-wide">
                 Welcome to
               </p>
-              <h1 className="text-[2.75rem] sm:text-5xl md:text-[3.5rem] font-extrabold tracking-[-0.03em] text-white leading-[1.02]">
-                Groba<span className="text-[#F5B71A]">ax</span>
+              <h1 className="text-[2.75rem] sm:text-5xl md:text-[3.5rem] font-extrabold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.02]">
+                Groba<span className="text-amber-500 dark:text-[#F5B71A]">ax</span>
               </h1>
             </div>
 
-            <p className="font-editorial-serif italic text-base sm:text-lg text-amber-200/95 tracking-wide">
+            <p className="font-editorial-serif italic text-base sm:text-lg text-amber-600 dark:text-amber-200/95 tracking-wide">
               Learn • Compete • Win
             </p>
 
-            <p className="text-sm sm:text-[15px] text-blue-100/85 max-w-lg leading-relaxed font-normal">
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 max-w-lg leading-relaxed font-normal">
               Represent your school, showcase your knowledge and earn GP rewards!
             </p>
 
@@ -165,7 +155,7 @@ export const HomeTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('school_dome')}
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#F5B71A] hover:bg-[#FFC93C] active:scale-[0.98] text-[#09183B] font-bold text-sm shadow-[0_10px_28px_-8px_rgba(245,183,26,0.55)] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#F5B71A] hover:bg-[#FFC93C] active:scale-[0.98] text-[#09183B] font-bold text-sm shadow-[0_10px_28px_-8px_rgba(245,183,26,0.45)] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5 fill-current shrink-0" />
                 <span>Explore Competitions</span>
@@ -176,7 +166,7 @@ export const HomeTab: React.FC = () => {
 
           {/* Right Framed Trophy Visual */}
           <div className="relative w-48 sm:w-56 md:w-64 lg:w-[272px] aspect-square shrink-0">
-            <div className="w-full h-full rounded-2xl overflow-hidden bg-[#071330] border border-white/15 shadow-[0_24px_48px_-14px_rgba(2,8,28,0.7)] ring-1 ring-inset ring-white/10 flex items-center justify-center">
+            <div className="w-full h-full rounded-2xl overflow-hidden bg-transparent border border-slate-200/80 dark:border-white/15 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_48px_-14px_rgba(2,8,28,0.65)] flex items-center justify-center">
               {!heroImageError ? (
                 <img
                   src="/images/home_hero_trophy.jpg"
@@ -187,10 +177,10 @@ export const HomeTab: React.FC = () => {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-[#F5B71A]/15 border border-[#F5B71A]/35 flex items-center justify-center text-[#F5B71A]">
+                  <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-[#F5B71A]">
                     <Trophy className="w-8 h-8" />
                   </div>
-                  <span className="text-xs font-semibold text-blue-100/80">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Grobaax Championship
                   </span>
                 </div>
