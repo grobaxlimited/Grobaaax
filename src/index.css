@@ -35,8 +35,9 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Mobile Viewport & Touch Stabilization - Smooth vertical scroll, zero zoom */
+/* Mobile Viewport & Touch Stabilization - Smooth vertical scroll, compact mobile scale, zero horizontal overflow */
 html {
+  font-size: 12.5px;
   touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -44,7 +45,32 @@ html {
   min-height: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 360px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 430px) {
+  html {
+    font-size: 13.75px;
+  }
+}
+
+@media (min-width: 640px) {
+  html {
+    font-size: 14.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 15.5px;
+  }
 }
 
 body {
@@ -55,6 +81,7 @@ body {
   min-height: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: clip;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }

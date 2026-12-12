@@ -15,22 +15,22 @@ export const WalletButton: React.FC<WalletButtonProps> = ({ className = '', show
   ).toLocaleString();
 
   return (
-    <div className={`inline-flex items-center rounded-xl bg-gradient-to-r from-blue-950/20 via-blue-900/15 to-blue-800/20 hover:from-blue-950/30 hover:to-blue-800/30 border border-blue-700/40 text-blue-900 dark:text-blue-300 shadow-xs transition-all ${className}`}>
+    <div className={`inline-flex items-center rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-950/20 via-blue-900/15 to-blue-800/20 hover:from-blue-950/30 hover:to-blue-800/30 border border-blue-700/40 text-blue-900 dark:text-blue-300 shadow-xs transition-all ${className}`}>
       <button
         onClick={() => setIsWalletModalOpen(true)}
-        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-extrabold text-xs cursor-pointer group"
+        className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 font-extrabold text-[11px] sm:text-xs cursor-pointer group"
         title="View Account, Wallet & GP Balance"
       >
         {showIcon && (
-          <div className="w-5 h-5 rounded-full bg-blue-500/20 group-hover:bg-blue-500/30 flex items-center justify-center shrink-0 transition-colors">
-            <Wallet className="w-3 h-3 text-blue-500" />
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-blue-500/20 group-hover:bg-blue-500/30 flex items-center justify-center shrink-0 transition-colors">
+            <Wallet className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-500" />
           </div>
         )}
-        <span className="font-black text-slate-900 dark:text-white tracking-wide">
+        <span className="font-black text-slate-900 dark:text-white tracking-wide tabular-nums">
           {isBalanceHidden ? '••••' : formattedBalance}
         </span>
-        <span className="text-[10px] text-blue-500 uppercase font-black tracking-wider flex items-center gap-0.5">
-          GP <Sparkles className="w-2.5 h-2.5 text-amber-400 inline" />
+        <span className="text-[9px] sm:text-[10px] text-blue-500 uppercase font-black tracking-wider flex items-center gap-0.5">
+          GP <Sparkles className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-amber-400 inline" />
         </span>
       </button>
 
@@ -41,11 +41,11 @@ export const WalletButton: React.FC<WalletButtonProps> = ({ className = '', show
           e.stopPropagation();
           toggleBalanceHidden();
         }}
-        className="pr-2 py-1.5 text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer"
+        className="pr-1.5 sm:pr-2 py-1 sm:py-1.5 text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer"
         title={isBalanceHidden ? 'Reveal GP Balance' : 'Hide GP Balance (Private Mode)'}
         aria-label="Toggle balance privacy"
       >
-        {isBalanceHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+        {isBalanceHidden ? <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
       </button>
     </div>
   );
