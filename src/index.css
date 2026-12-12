@@ -35,9 +35,9 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Mobile Viewport & Touch Stabilization - Smooth vertical scroll, compact mobile scale, zero horizontal overflow */
+/* Mobile Viewport & Touch Stabilization - Smooth vertical scroll, extra-compact mobile scale (300dp-420dp), zero horizontal overflow */
 html {
-  font-size: 12.5px;
+  font-size: 10.5px;
   touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -51,19 +51,19 @@ html {
 
 @media (min-width: 360px) {
   html {
-    font-size: 13px;
+    font-size: 11px;
   }
 }
 
 @media (min-width: 430px) {
   html {
-    font-size: 13.75px;
+    font-size: 12px;
   }
 }
 
 @media (min-width: 640px) {
   html {
-    font-size: 14.5px;
+    font-size: 14px;
   }
 }
 

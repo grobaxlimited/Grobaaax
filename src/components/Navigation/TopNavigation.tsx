@@ -116,9 +116,9 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
         className="sticky top-0 z-50 w-full bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/90 dark:border-slate-800/90 shadow-xs backdrop-blur-xl transition-colors"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8">
           {/* Top Header Row */}
-          <div className="h-12 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
+          <div className="min-h-[44px] py-1 sm:h-14 sm:py-0 flex items-center justify-between gap-1 sm:gap-3">
             {/* Left Section: On iPhone/iOS, shows Brand Mark. On Android/Desktop, keeps Top Navigation */}
             {isIOS ? (
               <div className="flex items-center gap-2 select-none">
@@ -183,13 +183,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                         }
                       }}
                       title={item.label}
-                      className={`relative p-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl transition-all flex items-center gap-1.5 sm:gap-2 justify-center cursor-pointer ${
+                      className={`relative p-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl transition-all flex items-center gap-1 sm:gap-2 justify-center cursor-pointer ${
                         isActive
                           ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className="w-[15px] h-[15px] sm:w-4 sm:h-4 shrink-0" />
                       <span className="hidden md:inline text-xs font-bold whitespace-nowrap">
                         {item.label}
                       </span>

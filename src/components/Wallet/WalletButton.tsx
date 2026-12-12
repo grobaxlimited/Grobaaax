@@ -18,7 +18,7 @@ export const WalletButton: React.FC<WalletButtonProps> = ({ className = '', show
     <div className={`inline-flex items-center rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-950/20 via-blue-900/15 to-blue-800/20 hover:from-blue-950/30 hover:to-blue-800/30 border border-blue-700/40 text-blue-900 dark:text-blue-300 shadow-xs transition-all ${className}`}>
       <button
         onClick={() => setIsWalletModalOpen(true)}
-        className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 font-extrabold text-[11px] sm:text-xs cursor-pointer group"
+        className="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1 sm:py-1.5 font-extrabold text-xs cursor-pointer group"
         title="View Account, Wallet & GP Balance"
       >
         {showIcon && (
@@ -29,7 +29,7 @@ export const WalletButton: React.FC<WalletButtonProps> = ({ className = '', show
         <span className="font-black text-slate-900 dark:text-white tracking-wide tabular-nums">
           {isBalanceHidden ? '••••' : formattedBalance}
         </span>
-        <span className="text-[9px] sm:text-[10px] text-blue-500 uppercase font-black tracking-wider flex items-center gap-0.5">
+        <span className="text-[0.65rem] sm:text-[10px] text-blue-500 uppercase font-black tracking-wider flex items-center gap-0.5">
           GP <Sparkles className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-amber-400 inline" />
         </span>
       </button>
