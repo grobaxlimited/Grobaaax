@@ -565,21 +565,21 @@ export const WalletModal: React.FC = () => {
       {/* Top Header (Full-Width Sticky Header - positioned cleanly below iOS system safe area) */}
       <div
         id="profile-hub-header"
-        className="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shrink-0 shadow-xs"
+        className="sticky top-0 z-30 flex items-center justify-between px-3 sm:px-8 py-2 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shrink-0 shadow-xs"
       >
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-gradient-to-br from-blue-900/30 to-blue-800/30 text-blue-900 dark:text-blue-400 rounded-2xl border border-blue-500/30 shadow-xs">
-            <Wallet className="w-5 h-5" />
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="p-1.5 sm:p-2.5 bg-gradient-to-br from-blue-900/30 to-blue-800/30 text-blue-900 dark:text-blue-400 rounded-xl sm:rounded-2xl border border-blue-500/30 shadow-xs shrink-0">
+            <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h2 className="text-sm sm:text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight truncate">
                 Profile & Account Hub
               </h2>
               {currentUser.isRepresentative && (
-                <span className="px-2 py-0.5 text-[10px] font-black rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/30 uppercase tracking-wider flex items-center gap-1">
-                  <Award className="w-3 h-3 text-amber-400" />
-                  Representative
+                <span className="px-1.5 sm:px-2 py-0.5 text-[8.5px] sm:text-[10px] font-black rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/30 uppercase tracking-wider flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <Award className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400" />
+                  Rep
                 </span>
               )}
             </div>
@@ -590,7 +590,7 @@ export const WalletModal: React.FC = () => {
         </div>
 
         {/* Right Header Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs font-bold text-blue-900 dark:text-blue-300">
             <Coins className="w-4 h-4 text-amber-400" />
             <span>{isBalanceHidden ? '•••• GP' : `${authoritativeGpBalance} GP`}</span>
@@ -606,17 +606,17 @@ export const WalletModal: React.FC = () => {
 
           <button
             onClick={() => setIsWalletModalOpen(false)}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-xs transition-all cursor-pointer border border-slate-200 dark:border-slate-700 shadow-xs"
+            className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-2 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-[11px] sm:text-xs transition-all cursor-pointer border border-slate-200 dark:border-slate-700 shadow-xs"
             title="Close modal and return to campus"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="font-bold">Close</span>
           </button>
         </div>
       </div>
 
       {/* Sticky Tab Navigation */}
-      <div className="relative z-20 flex items-center gap-1.5 px-4 sm:px-8 py-2.5 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar shrink-0">
+      <div className="relative z-20 flex items-center gap-1 sm:gap-1.5 px-3 sm:px-8 py-1.5 sm:py-2.5 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar shrink-0">
         {[
           { id: 'profile', label: 'Profile & Achievements', icon: User },
           { id: 'airtime_data', label: 'Airtime & Data', icon: Smartphone, badge: 'VTU' },
@@ -632,17 +632,17 @@ export const WalletModal: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-extrabold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer shrink-0 ${
                 isActive
                   ? 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-600/20'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
-                  className={`px-1.5 py-0.5 rounded-md text-[9px] font-extrabold ${
+                  className={`px-1 sm:px-1.5 py-[1px] sm:py-0.5 rounded text-[8.5px] sm:text-[9px] font-extrabold ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
@@ -657,26 +657,26 @@ export const WalletModal: React.FC = () => {
       </div>
 
       {/* Main Full-Screen Body Scroll Container */}
-      <div className="flex-1 overflow-y-auto w-full p-4 sm:p-6 md:p-8">
-        <div className="max-w-7xl mx-auto w-full space-y-6">
+      <div className="flex-1 overflow-y-auto w-full p-2.5 sm:p-6 md:p-8">
+        <div className="max-w-7xl mx-auto w-full space-y-3.5 sm:space-y-6">
           {/* TAB 1: PROFILE & ACHIEVEMENTS */}
           {activeTab === 'profile' && (
-            <div className="space-y-6">
+            <div className="space-y-3.5 sm:space-y-6">
               {/* Profile Card Summary - 100% Solid Opaque Executive Canvas */}
-              <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+              <div className="p-3 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-6">
+                <div className="flex flex-row items-start sm:items-center gap-3 sm:gap-5 w-full">
                   <div className="relative group shrink-0">
                     <img
                       src={currentUser.avatar || currentUser.profileImage}
                       alt={currentUser.name}
                       loading="lazy"
                       decoding="async"
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-slate-300 dark:border-slate-700 shadow-sm bg-slate-100 dark:bg-slate-800"
+                      className="w-14 h-14 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl object-cover border-2 border-slate-300 dark:border-slate-700 shadow-sm bg-slate-100 dark:bg-slate-800"
                       referrerPolicy="no-referrer"
                     />
                     {currentUser.equippedBadge ? (
                       <div
-                        className="absolute -bottom-2 -right-2 p-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm shadow-md flex items-center justify-center border-2 border-white dark:border-slate-900"
+                        className="absolute -bottom-1.5 -right-1.5 p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm shadow-md flex items-center justify-center border-2 border-white dark:border-slate-900"
                         title={`Equipped Badge: ${typeof currentUser.equippedBadge === 'object' ? (currentUser.equippedBadge.name || currentUser.equippedBadge.title || 'Badge') : currentUser.equippedBadge}`}
                       >
                         <span>{typeof currentUser.equippedBadge === 'object' ? (currentUser.equippedBadge.icon || '🎖️') : '🎖️'}</span>
@@ -687,16 +687,16 @@ export const WalletModal: React.FC = () => {
                         onClick={() => {
                           if (!isEditingProfile) handleOpenEditProfile();
                         }}
-                        className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer border-2 border-white dark:border-slate-900"
+                        className="absolute -bottom-1 -right-1 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer border-2 border-white dark:border-slate-900"
                         title="Change profile picture"
                       >
-                        <Camera className="w-3.5 h-3.5" />
+                        <Camera className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2.5 flex-wrap">
+                  <div className="space-y-1.5 sm:space-y-2 flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
                       <UserBadgeItem
                         name={currentUser.name || currentUser.fullName}
                         verified={currentUser.verified !== false}
@@ -707,42 +707,42 @@ export const WalletModal: React.FC = () => {
                         size="lg"
                       />
                       {currentUser.isRepresentative && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1">
-                          <Award className="w-3 h-3" />
+                        <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-extrabold text-[9px] sm:text-[11px] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+                          <Award className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                           Official Representative
                         </span>
                       )}
-                      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-[11px]">
+                      <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-[9px] sm:text-[11px] whitespace-nowrap">
                         {isSubscriptionExpired(currentUser) ? 'Free Scholar' : (currentUser.membershipTier || 'Free Scholar')}
                       </span>
                     </div>
 
-                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-2 flex-wrap">
+                    <div className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 sm:gap-2 flex-wrap">
                       <span className="text-blue-600 dark:text-blue-400 font-black">@{currentUser.username || 'scholar'}</span>
                       <span className="text-slate-400 dark:text-slate-600">•</span>
                       <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                        <School className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                        <School className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500 shrink-0" />
                         {currentUser.institution || currentUser.academicProfile?.institutionName || 'Higher Education Scholar'}
                       </span>
                       {currentUser.faculty && (
                         <>
                           <span className="text-slate-400 dark:text-slate-600">•</span>
-                          <span className="truncate max-w-[220px]">{currentUser.faculty}</span>
+                          <span className="truncate max-w-[180px] sm:max-w-[220px]">{currentUser.faculty}</span>
                         </>
                       )}
                       <span className="text-slate-400 dark:text-slate-600">•</span>
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-extrabold border border-slate-200 dark:border-slate-700">
+                      <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-extrabold border border-slate-200 dark:border-slate-700">
                         {currentUser.level || '100 Level'}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-700 dark:text-slate-200 mt-1 max-w-2xl leading-relaxed bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 font-medium">
+                    <p className="text-[10px] sm:text-xs text-slate-700 dark:text-slate-200 mt-1 max-w-2xl leading-snug sm:leading-relaxed bg-slate-50 dark:bg-slate-800 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 font-medium">
                       {currentUser.bio || 'Verified academic scholar participating in the Grobaax inter-campus leagues, GUS tournaments, and intellectual competitions.'}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex sm:flex-row md:flex-col gap-2.5 w-full md:w-auto shrink-0 pt-2 md:pt-0">
+                <div className="flex flex-row md:flex-col gap-2 w-full md:w-auto shrink-0 pt-1 md:pt-0">
                   <button
                     onClick={() => {
                       if (isEditingProfile) {
@@ -751,9 +751,9 @@ export const WalletModal: React.FC = () => {
                         handleOpenEditProfile();
                       }
                     }}
-                    className="flex-1 md:flex-initial px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-blue-500/20"
+                    className="flex-1 md:flex-initial px-3 sm:px-4 py-1.5 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-md shadow-blue-500/20"
                   >
-                    <Edit className="w-3.5 h-3.5" />
+                    <Edit className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span>{isEditingProfile ? 'Close Editor' : 'Edit Profile'}</span>
                   </button>
 
@@ -767,9 +767,9 @@ export const WalletModal: React.FC = () => {
                         setIsWalletModalOpen(false);
                         setViewMode('admin');
                       }}
-                      className="flex-1 md:flex-initial px-4 py-2.5 bg-gradient-to-r from-slate-900 to-blue-950 hover:from-slate-800 hover:to-blue-900 text-white text-xs font-black rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md border border-blue-600/40"
+                      className="flex-1 md:flex-initial px-3 sm:px-4 py-1.5 sm:py-2.5 bg-gradient-to-r from-slate-900 to-blue-950 hover:from-slate-800 hover:to-blue-900 text-white text-[11px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-md border border-blue-600/40"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                      <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
                       <span>Admin Dashboard</span>
                     </button>
                   )}
@@ -792,58 +792,58 @@ export const WalletModal: React.FC = () => {
                 const progressToMinWithdraw = Math.min(100, Math.round((rawGp / effectiveMinGp) * 100));
 
                 return (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
                     {/* PILLAR 1: Authoritative GP Balance & Treasury Ledger */}
-                    <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-[310px] space-y-5">
-                      <div className="space-y-4">
+                    <div className="p-3.5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-0 sm:min-h-[310px] space-y-3 sm:space-y-5">
+                      <div className="space-y-2.5 sm:space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-black uppercase tracking-wider">
-                            <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+                          <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-[9.5px] sm:text-xs font-black uppercase tracking-wider">
+                            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 animate-pulse" />
                             <span>Authoritative GP Balance</span>
                           </div>
 
                           <button
                             type="button"
                             onClick={toggleBalanceHidden}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-xs"
+                            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[10px] sm:text-xs font-bold transition-all cursor-pointer shadow-xs"
                             title={isBalanceHidden ? 'Reveal GP Balance' : 'Hide GP Balance (Private Mode)'}
                           >
-                            {isBalanceHidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                            {isBalanceHidden ? <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" /> : <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />}
                             <span>{isBalanceHidden ? 'Private' : 'Visible'}</span>
                           </button>
                         </div>
 
                         <div>
-                          <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-baseline gap-2">
+                          <div className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-baseline gap-1.5 sm:gap-2">
                             <span>{isBalanceHidden ? '••••••••' : authoritativeGpBalance}</span>
-                            <span className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400 tracking-wider">GP</span>
+                            <span className="text-base sm:text-2xl font-black text-blue-600 dark:text-blue-400 tracking-wider">GP</span>
                           </div>
 
-                          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">
+                          <div className="text-[10.5px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5 sm:mt-1">
                             ≈ ₦{isBalanceHidden ? '••••••' : estimatedNaira} NGN <span className="text-slate-500 dark:text-slate-400 font-medium">(Official rate: 1 GP = ₦{effectiveRate} NGN)</span>
                           </div>
 
-                          <div className="flex items-center gap-2 sm:gap-3 flex-wrap mt-3.5">
-                            <span className="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-xs font-black flex items-center gap-1.5">
-                              <Zap className="w-3.5 h-3.5 text-amber-500" />
+                          <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap mt-2.5 sm:mt-3.5">
+                            <span className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-[10px] sm:text-xs font-black flex items-center gap-1 sm:gap-1.5">
+                              <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                               <span>{isUserSubscribed ? '2.0x Boost Multiplier Active' : '1.0x Standard Scholar Rate'}</span>
                             </span>
 
-                            <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5">
-                              <Coins className="w-3.5 h-3.5 text-amber-500" />
+                            <span className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5">
+                              <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                               <span>{rawGp >= effectiveMinGp ? '✅ Qualified for Direct Cash Out' : `Min Cash Out: ${effectiveMinGp.toLocaleString()} GP`}</span>
                             </span>
                           </div>
 
                           {/* Progress bar to min cashout */}
-                          <div className="mt-3.5 space-y-1.5 bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
-                            <div className="flex justify-between items-center text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          <div className="mt-2.5 sm:mt-3.5 space-y-1 sm:space-y-1.5 bg-slate-50 dark:bg-slate-800 p-2 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700">
+                            <div className="flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300">
                               <span>Cash Out Progress</span>
                               <span className="text-blue-600 dark:text-blue-400 font-extrabold">{progressToMinWithdraw}% of Target</span>
                             </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 sm:h-2 overflow-hidden">
                               <div
-                                className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                                className="bg-blue-600 h-1.5 sm:h-2 rounded-full transition-all duration-500"
                                 style={{ width: `${progressToMinWithdraw}%` }}
                               />
                             </div>
@@ -851,54 +851,54 @@ export const WalletModal: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-2.5 sm:pt-4 border-t border-slate-200 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => setActiveTab('airtime_data')}
-                          className="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer shadow-sm text-center"
+                          className="px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] sm:text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm text-center"
                         >
-                          <Smartphone className="w-4 h-4 text-emerald-100 shrink-0" />
+                          <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-100 shrink-0" />
                           <span className="truncate">Airtime / Data</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setActiveTab('withdraw')}
-                          className="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-blue-500/20 text-center"
+                          className="px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] sm:text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-md shadow-blue-500/20 text-center"
                         >
-                          <Banknote className="w-4 h-4 text-blue-100 shrink-0" />
+                          <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-100 shrink-0" />
                           <span className="truncate">Cash Out</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setActiveTab('history')}
-                          className="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer text-center"
+                          className="px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-[10px] sm:text-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center"
                         >
-                          <History className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                          <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                           <span className="truncate">Logs</span>
                         </button>
                       </div>
                     </div>
 
                     {/* PILLAR 2: Institutional Status & Academic Credentials */}
-                    <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-[310px] space-y-5">
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-black uppercase tracking-wider">
-                            <School className="w-3.5 h-3.5 text-indigo-500" />
+                    <div className="p-3.5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-0 sm:min-h-[310px] space-y-3 sm:space-y-5">
+                      <div className="space-y-2.5 sm:space-y-4">
+                        <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-[9.5px] sm:text-xs font-black uppercase tracking-wider">
+                            <School className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500" />
                             <span>Institutional Status</span>
                           </div>
 
                           <div className="flex items-center gap-1.5">
                             {currentUser.isRepresentative ? (
-                              <span className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[11px] font-black uppercase tracking-wider flex items-center gap-1">
-                                <Award className="w-3.5 h-3.5" />
+                              <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[9px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+                                <Award className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                 Official Representative
                               </span>
                             ) : (
-                              <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-[11px] font-black uppercase tracking-wider flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-[9px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+                                <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                 Verified Student Member
                               </span>
                             )}
@@ -906,12 +906,12 @@ export const WalletModal: React.FC = () => {
                         </div>
 
                         <div>
-                          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                            <GraduationCap className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                          <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2">
+                            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 shrink-0" />
                             <span className="leading-snug">{userInstitutionName}</span>
                           </h3>
-                          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 mt-1.5 flex-wrap font-medium">
-                            <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 mt-1 sm:mt-1.5 flex-wrap font-medium">
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 text-[10px] sm:text-xs font-bold border border-slate-200 dark:border-slate-700">
                               {matchedInstitution?.category || (currentUser.academicProfile as any)?.category || currentUser.academicProfile?.institutionCategory || 'Higher Education Institution'}
                             </span>
                             {matchedInstitution?.state && (
@@ -924,30 +924,30 @@ export const WalletModal: React.FC = () => {
                         </div>
 
                         {/* Academic Specifics Grid (Solid Opaque High-Legibility Boxes) */}
-                        <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Faculty</div>
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 text-[10.5px] sm:text-xs">
+                          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
+                            <div className="text-[8.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Faculty</div>
                             <div className="font-bold text-slate-900 dark:text-slate-100 truncate" title={facultyName}>
                               {facultyName}
                             </div>
                           </div>
 
-                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Department</div>
+                          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
+                            <div className="text-[8.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Department</div>
                             <div className="font-bold text-slate-900 dark:text-slate-100 truncate" title={deptName}>
                               {deptName}
                             </div>
                           </div>
 
-                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Academic Level</div>
+                          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
+                            <div className="text-[8.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Academic Level</div>
                             <div className="font-bold text-blue-600 dark:text-blue-400 truncate">
                               {levelName}
                             </div>
                           </div>
 
-                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Student ID / Matric</div>
+                          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-0.5">
+                            <div className="text-[8.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider">Student ID / Matric</div>
                             <div className="font-bold text-amber-600 dark:text-amber-400 truncate">
                               {matricNumber || `@${currentUser.username || 'scholar'}`}
                             </div>
@@ -955,16 +955,16 @@ export const WalletModal: React.FC = () => {
                         </div>
 
                         {Array.isArray(currentUser.skills) && currentUser.skills.length > 0 && (
-                          <div className="p-3.5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 space-y-2">
-                            <div className="text-[10px] text-blue-700 dark:text-blue-300 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5" />
+                          <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 space-y-1.5 sm:space-y-2">
+                            <div className="text-[8.5px] sm:text-[10px] text-blue-700 dark:text-blue-300 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                               <span>Campus Skills</span>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-1 sm:gap-1.5">
                               {currentUser.skills.map((sk) => (
                                 <span
                                   key={sk}
-                                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 text-[11px] font-bold text-slate-800 dark:text-slate-200"
+                                  className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 text-[9.5px] sm:text-[11px] font-bold text-slate-800 dark:text-slate-200"
                                 >
                                   {sk}
                                 </span>
@@ -974,15 +974,15 @@ export const WalletModal: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mt-4">
-                        <span className="flex items-center gap-1.5 font-bold">
-                          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                          Academic record verified on campus ledger
+                      <div className="pt-2.5 sm:pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 mt-2 sm:mt-4 gap-2">
+                        <span className="flex items-center gap-1 sm:gap-1.5 font-bold">
+                          <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Academic record verified on campus ledger</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => handleOpenEditProfile()}
-                          className="text-blue-600 dark:text-blue-400 font-black hover:underline cursor-pointer"
+                          className="text-blue-600 dark:text-blue-400 font-black hover:underline cursor-pointer whitespace-nowrap shrink-0"
                         >
                           Edit Details →
                         </button>
@@ -1178,26 +1178,26 @@ export const WalletModal: React.FC = () => {
               )}
 
               {/* HEAD-TO-TOE REDESIGNED: Scholar Achievements, Honours & Trophy Cabinet (100% Solid Opaque Surfaces) */}
-              <div id="scholar-achievements-section" className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+              <div id="scholar-achievements-section" className="p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5 sm:space-y-6">
                 {/* Section Header with Equipped Badge Spotlight */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-xs">
-                      <Trophy className="w-6 h-6" />
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4 pb-3 sm:pb-5 border-b border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5">
+                    <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-xs">
+                      <Trophy className="w-4 h-4 sm:w-6 sm:h-6" />
                     </div>
                     <div>
-                      <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                      <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <span>Scholar Achievements, Honours & Trophy Cabinet</span>
                         {currentUser.equippedBadge && (
                           <span
-                            className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow-xs flex items-center justify-center"
+                            className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] sm:text-xs font-black shadow-xs flex items-center justify-center"
                             title={`Equipped Badge: ${typeof currentUser.equippedBadge === 'object' ? (currentUser.equippedBadge as any).name || 'Honour' : currentUser.equippedBadge}`}
                           >
                             <span>{typeof currentUser.equippedBadge === 'object' ? (currentUser.equippedBadge as any).icon || '🏆' : '🏆'}</span>
                           </span>
                         )}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Authoritative track record of academic milestones, School Dome Arena ranks, and campus honours.
                       </p>
                     </div>
@@ -1210,15 +1210,15 @@ export const WalletModal: React.FC = () => {
                   const progressToMinWithdraw = Math.min(100, Math.round((rawGp / effectiveMinGp) * 100));
 
                   return (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
                       {/* Milestone 1: GP Treasury & Cash Out Qualification */}
-                      <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-3">
+                      <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-2 sm:space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1">
-                            <Coins className="w-3.5 h-3.5" />
+                          <span className="text-[9.5px] sm:text-[11px] font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1">
+                            <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             GP Milestone
                           </span>
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
+                          <span className={`px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black ${
                             rawGp >= effectiveMinGp
                               ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
                               : 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800'
@@ -1227,21 +1227,21 @@ export const WalletModal: React.FC = () => {
                           </span>
                         </div>
                         <div>
-                          <div className="text-lg font-black text-slate-900 dark:text-white">
+                          <div className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
                             {rawGp.toLocaleString()} GP
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                          <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
                             Target: {effectiveMinGp.toLocaleString()} GP Min Cash Out
                           </div>
                         </div>
                         <div>
-                          <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                          <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 sm:h-2 overflow-hidden">
                             <div
-                              className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                              className="bg-blue-600 h-1.5 sm:h-2 rounded-full transition-all duration-500"
                               style={{ width: `${progressToMinWithdraw}%` }}
                             />
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 flex justify-between font-medium">
+                          <div className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 mt-1 flex justify-between font-medium">
                             <span>0 GP</span>
                             <span>{rawGp >= effectiveMinGp ? '✅ Qualified' : `${(effectiveMinGp - rawGp).toLocaleString()} GP left`}</span>
                           </div>
@@ -1249,51 +1249,51 @@ export const WalletModal: React.FC = () => {
                       </div>
 
                       {/* Milestone 3: Verified Scholar Standing */}
-                      <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-3">
+                      <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-2 sm:space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
-                            <ShieldCheck className="w-3.5 h-3.5" />
+                          <span className="text-[9.5px] sm:text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
+                            <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             Verification
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-[10px] font-black">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-[9px] sm:text-[10px] font-black">
                             Active
                           </span>
                         </div>
                         <div>
-                          <div className="text-lg font-black text-slate-900 dark:text-white">
+                          <div className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
                             Verified Scholar
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                          <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
                             {currentUser.level || 'Post-Grad'} • {currentUser.faculty || 'Engineering'}
                           </div>
                         </div>
-                        <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
-                          <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-200 dark:border-slate-700 text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
+                          <GraduationCap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500" />
                           <span>Campus Ledger Synchronized</span>
                         </div>
                       </div>
 
                       {/* Milestone 4: Marketplace & Privileges */}
-                      <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-3">
+                      <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-2 sm:space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
-                            <ShoppingBag className="w-3.5 h-3.5" />
+                          <span className="text-[9.5px] sm:text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                            <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             Commerce Status
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-[10px] font-black">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-[9px] sm:text-[10px] font-black">
                             Eligible
                           </span>
                         </div>
                         <div>
-                          <div className="text-lg font-black text-slate-900 dark:text-white">
+                          <div className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
                             Instant VTU Privileges
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                          <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
                             Airtime, MTN/GLO Data & Mini Mart
                           </div>
                         </div>
-                        <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
-                          <Zap className="w-3.5 h-3.5 text-amber-500" />
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-200 dark:border-slate-700 text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 font-medium">
+                          <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                           <span>Zero Processing Fee</span>
                         </div>
                       </div>
@@ -1303,27 +1303,27 @@ export const WalletModal: React.FC = () => {
               </div>
 
               {/* 5. TROPHY CABINET & ACADEMIC HONOURS / ACHIEVEMENTS */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
-                      <Trophy className="w-5 h-5" />
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+                      <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <h4 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                      <h4 className="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <span>Trophy Cabinet & Honours</span>
-                        <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        <span className="text-[9.5px] sm:text-[11px] font-black px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap">
                           {currentUser.purchasedBadgeIds.length} Unlocked
                         </span>
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400">
                         Equip your academic badges to display honours on your Smart Campus Pass and community forums.
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   {badgeStore.map((badge) => {
                     const isEquipped = currentUser.equippedBadgeId === badge.id;
                     const isUnlocked = currentUser.purchasedBadgeIds.includes(badge.id);
@@ -1331,7 +1331,7 @@ export const WalletModal: React.FC = () => {
                     return (
                       <div
                         key={badge.id}
-                        className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all flex flex-col justify-between gap-2 sm:gap-3 ${
                           isEquipped
                             ? 'bg-amber-50/80 dark:bg-amber-950/20 border-amber-400 dark:border-amber-500/50 shadow-xs ring-1 ring-amber-400/40'
                             : isUnlocked
@@ -1339,29 +1339,29 @@ export const WalletModal: React.FC = () => {
                             : 'bg-slate-100/60 dark:bg-slate-950/40 border-slate-200/60 dark:border-slate-800/40 opacity-80'
                         }`}
                       >
-                        <div className="flex items-start gap-3">
-                          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                        <div className="flex items-start gap-2.5 sm:gap-3">
+                          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-lg sm:text-2xl shrink-0 shadow-inner">
                             {badge.image}
                           </div>
                           <div className="flex-1 min-w-0">
                             {isEquipped && (
-                              <div className="mb-1">
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-500 text-slate-950">
+                              <div className="mb-0.5 sm:mb-1">
+                                <span className="px-1.5 py-[1px] sm:py-0.5 rounded text-[8px] sm:text-[9px] font-black uppercase tracking-wider bg-amber-500 text-slate-950">
                                   Equipped
                                 </span>
                               </div>
                             )}
-                            <h5 className="font-extrabold text-xs text-slate-900 dark:text-white truncate mb-0.5">
+                            <h5 className="font-extrabold text-[11px] sm:text-xs text-slate-900 dark:text-white truncate mb-0.5">
                               {badge.name}
                             </h5>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
                               {badge.description}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                        <div className="flex items-center justify-between gap-2 pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400">
                             {isUnlocked ? 'Unlocked' : `${badge.gpPrice} GP`}
                           </span>
 
@@ -1369,7 +1369,7 @@ export const WalletModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => equipBadge('')}
-                              className="px-3 py-1 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer"
+                              className="px-2.5 sm:px-3 py-1 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer"
                             >
                               Unequip
                             </button>
@@ -1377,7 +1377,7 @@ export const WalletModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => equipBadge(badge.id)}
-                              className="px-3 py-1 rounded-xl text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-300 transition shadow-xs cursor-pointer active:scale-95"
+                              className="px-2.5 sm:px-3 py-1 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-300 transition shadow-xs cursor-pointer active:scale-95"
                             >
                               Equip Honour
                             </button>
@@ -1385,10 +1385,10 @@ export const WalletModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedBadgeForPurchase(badge)}
-                              className="px-3 py-1 rounded-xl text-xs font-black text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 transition shadow-xs cursor-pointer active:scale-95 flex items-center gap-1"
+                              className="px-2.5 sm:px-3 py-1 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-black text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 transition shadow-xs cursor-pointer active:scale-95 flex items-center gap-1"
                             >
                               <span>Unlock</span>
-                              <Sparkles className="w-3 h-3 text-amber-900" />
+                              <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-900" />
                             </button>
                           )}
                         </div>
@@ -2026,25 +2026,36 @@ export const WalletModal: React.FC = () => {
                   </div>
                 )}
 
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
                     <div>
-                      <h3 className="font-black text-slate-900 dark:text-slate-100 text-base flex items-center gap-2">
-                        <Banknote className="w-5 h-5 text-blue-500" />
+                      <h3 className="font-black text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <Banknote className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
                         <span>Cash Out GP Balance</span>
+                        {isFreeScholar ? (
+                          <span className="sm:hidden px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 text-[8.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 whitespace-nowrap">
+                            <Lock className="w-2.5 h-2.5" />
+                            Free Tier (Disabled)
+                          </span>
+                        ) : (
+                          <span className="sm:hidden px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 dark:text-emerald-400 text-[8.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 whitespace-nowrap">
+                            <CheckCircle2 className="w-2.5 h-2.5" />
+                            Eligible Scholar
+                          </span>
+                        )}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                         Your available balance is <strong className="text-blue-500 font-extrabold">{authoritativeGpBalance} GP</strong>. Withdraw your earned competition GP directly to your registered bank account.
                       </p>
                     </div>
 
                     {isFreeScholar ? (
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 text-[11px] font-black uppercase tracking-wider flex items-center gap-1">
+                      <span className="hidden sm:flex px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 text-[11px] font-black uppercase tracking-wider items-center gap-1 whitespace-nowrap shrink-0">
                         <Lock className="w-3.5 h-3.5" />
                         Free Tier (Disabled)
                       </span>
                     ) : (
-                      <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-black uppercase tracking-wider flex items-center gap-1">
+                      <span className="hidden sm:flex px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 dark:text-emerald-400 text-[11px] font-black uppercase tracking-wider items-center gap-1 whitespace-nowrap shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Eligible Scholar
                       </span>
@@ -2053,16 +2064,16 @@ export const WalletModal: React.FC = () => {
 
                   {withdrawalMessage && (
                     <div
-                      className={`p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 ${
+                      className={`p-2.5 sm:p-3.5 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-bold border flex items-center gap-2 ${
                         withdrawalMessage.type === 'success'
                           ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
                           : 'bg-rose-500/10 text-rose-500 border-rose-500/30'
                       }`}
                     >
                       {withdrawalMessage.type === 'success' ? (
-                        <Check className="w-4 h-4 shrink-0" />
+                        <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       ) : (
-                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       )}
                       <span>{withdrawalMessage.text}</span>
                     </div>
@@ -2070,10 +2081,10 @@ export const WalletModal: React.FC = () => {
 
                   {/* Quick Presets */}
                   <div className={isFreeScholar ? 'opacity-50 pointer-events-none' : ''}>
-                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                    <label className="block text-[9.5px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 sm:mb-2">
                       Quick Preset GP Amounts:
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                       {[
                         { gp: effectiveMinGp, label: `${effectiveMinGp.toLocaleString()} GP (Min)` },
                         ...(effectiveMinGp < 5000 ? [{ gp: 5000, label: '5,000 GP' }] : []),
@@ -2088,7 +2099,7 @@ export const WalletModal: React.FC = () => {
                           type="button"
                           disabled={isFreeScholar}
                           onClick={() => setWithdrawGpAmount(preset.gp)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                          className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition-all cursor-pointer border whitespace-nowrap ${
                             withdrawGpAmount === preset.gp
                               ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
                               : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-500'
@@ -2100,9 +2111,9 @@ export const WalletModal: React.FC = () => {
                     </div>
                   </div>
 
-                  <form onSubmit={handleWithdraw} className="space-y-4 max-w-lg">
+                  <form onSubmit={handleWithdraw} className="space-y-3 sm:space-y-4 max-w-lg">
                     <div className={isFreeScholar ? 'opacity-50' : ''}>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[10.5px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                         GP Amount to Cash Out
                       </label>
                       <input
@@ -2112,18 +2123,18 @@ export const WalletModal: React.FC = () => {
                         max={gpConversionConfig.maximumWithdrawalGP || 500000}
                         value={withdrawGpAmount}
                         onChange={e => setWithdrawGpAmount(Number(e.target.value))}
-                        className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-900 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
+                        className="w-full p-2 sm:p-3 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-900 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
                         required
                       />
-                      <div className="mt-1 flex justify-between text-xs text-slate-500">
+                      <div className="mt-1 flex justify-between text-[10px] sm:text-xs text-slate-500">
                         <span>Available: <strong className="text-blue-500">{authoritativeGpBalance} GP</strong></span>
                         <span>Min: <strong className="text-amber-500">{effectiveMinGp.toLocaleString()} GP</strong></span>
                       </div>
                     </div>
 
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${isFreeScholar ? 'opacity-50' : ''}`}>
+                    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 ${isFreeScholar ? 'opacity-50' : ''}`}>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10.5px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                           Bank Name
                         </label>
                         <input
@@ -2132,13 +2143,13 @@ export const WalletModal: React.FC = () => {
                           placeholder="e.g. FirstBank, GTBank, Zenith, Access, Kuda"
                           value={bankName}
                           onChange={e => setBankName(e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
+                          className="w-full p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
                           required={!isFreeScholar}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10.5px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                           10-Digit Account Number
                         </label>
                         <input
@@ -2148,7 +2159,7 @@ export const WalletModal: React.FC = () => {
                           placeholder="0123456789"
                           value={accountNumber}
                           onChange={e => setAccountNumber(e.target.value.replace(/\D/g, ''))}
-                          className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
+                          className="w-full p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
                           required={!isFreeScholar}
                         />
                       </div>
@@ -2158,17 +2169,17 @@ export const WalletModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('upgrade')}
-                        className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs rounded-xl shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                        className="w-full py-2.5 sm:py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-[10.5px] sm:text-xs rounded-lg sm:rounded-xl shadow-md cursor-pointer transition-all flex items-center justify-center gap-1.5 sm:gap-2 px-2"
                       >
-                        <Crown className="w-4 h-4 text-slate-950" />
+                        <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 shrink-0" />
                         <span>🔒 Cash Out Disabled for Free Scholars — Click to Upgrade Tier</span>
                       </button>
                     ) : (
                       <button
                         type="submit"
-                        className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white font-black text-xs rounded-xl shadow-lg shadow-blue-950/20 cursor-pointer transition-all flex items-center justify-center gap-2"
+                        className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-lg shadow-blue-950/20 cursor-pointer transition-all flex items-center justify-center gap-1.5 sm:gap-2"
                       >
-                        <Banknote className="w-4 h-4" />
+                        <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         <span>Submit Cash Out Request ({withdrawGpAmount.toLocaleString()} GP)</span>
                       </button>
                     )}
@@ -2176,33 +2187,33 @@ export const WalletModal: React.FC = () => {
                 </div>
 
                 {/* Withdrawal History */}
-                <div className="space-y-3">
-                  <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+                <div className="space-y-2 sm:space-y-3">
+                  <h4 className="text-[10.5px] sm:text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                     Past Withdrawal History ({withdrawals.length})
                   </h4>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5 sm:space-y-2">
                     {withdrawals.length === 0 ? (
-                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+                      <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-[10.5px] sm:text-xs text-slate-400">
                         No withdrawal requests yet.
                       </div>
                     ) : (
                       withdrawals.map(w => (
                         <div
                           key={w.id}
-                          className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+                          className="p-2.5 sm:p-3.5 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-[10.5px] sm:text-xs gap-2"
                         >
-                          <div>
+                          <div className="min-w-0">
                             <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                               <span>{w.amountGP.toLocaleString()} GP</span>
                             </div>
-                            <div className="text-slate-400 text-[11px] mt-0.5">
+                            <div className="text-slate-400 text-[9.5px] sm:text-[11px] mt-0.5 truncate">
                               {w.bankName} • {w.accountNumber} • {w.requestDate}
                             </div>
                           </div>
 
                           <span
-                            className={`px-2.5 py-1 font-bold text-[10px] rounded-md border ${
+                            className={`px-2 py-0.5 sm:py-1 font-bold text-[9px] sm:text-[10px] rounded-md border whitespace-nowrap shrink-0 ${
                               w.status === 'Paid' || w.status === 'Approved'
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                                 : w.status === 'Pending'
@@ -2223,18 +2234,18 @@ export const WalletModal: React.FC = () => {
 
           {/* TAB 4: TRANSACTIONS HISTORY */}
           {activeTab === 'history' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3">
                 <div>
-                  <h3 className="font-black text-slate-900 dark:text-slate-100 text-sm uppercase tracking-wider flex items-center gap-2">
-                    <History className="w-4 h-4 text-blue-500" />
+                  <h3 className="font-black text-slate-900 dark:text-slate-100 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 sm:gap-2">
+                    <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" />
                     <span>Personal Transaction Ledger</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                     Authoritative real-time record of all your GP additions (quizzes, rewards, refunds) and deductions (VTU airtime/data, badges, withdrawals, subscriptions).
                   </p>
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold bg-slate-100 dark:bg-slate-800 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl self-start sm:self-auto whitespace-nowrap">
                   {transactions.filter(t => !t.userId || t.userId === currentUser.id || t.userId === firebaseUser?.uid || (t.userEmail && t.userEmail === currentUser.email)).length} Recorded Transactions
                 </div>
               </div>
@@ -2358,51 +2369,51 @@ export const WalletModal: React.FC = () => {
                 };
 
                 return (
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {/* User Summary Stats */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[11px] mb-1">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                      <div className="p-2.5 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[9.5px] sm:text-[11px] mb-0.5 sm:mb-1">
                           <span>Total Credited (+)</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
+                          <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500" />
                         </div>
-                        <div className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                          +{totalUserCredits.toLocaleString()} <span className="text-xs font-semibold">GP</span>
+                        <div className="text-sm sm:text-lg font-black text-emerald-600 dark:text-emerald-400">
+                          +{totalUserCredits.toLocaleString()} <span className="text-[10px] sm:text-xs font-semibold">GP</span>
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[11px] mb-1">
+                      <div className="p-2.5 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[9.5px] sm:text-[11px] mb-0.5 sm:mb-1">
                           <span>Total Debited (-)</span>
-                          <ArrowDownRight className="w-3.5 h-3.5 text-rose-500" />
+                          <ArrowDownRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-500" />
                         </div>
-                        <div className="text-lg font-black text-rose-600 dark:text-rose-400">
-                          -{totalUserDebits.toLocaleString()} <span className="text-xs font-semibold">GP</span>
+                        <div className="text-sm sm:text-lg font-black text-rose-600 dark:text-rose-400">
+                          -{totalUserDebits.toLocaleString()} <span className="text-[10px] sm:text-xs font-semibold">GP</span>
                         </div>
                       </div>
 
-                      <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[11px] mb-1">
+                      <div className="col-span-2 sm:col-span-1 p-2.5 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[9.5px] sm:text-[11px] mb-0.5 sm:mb-1">
                           <span>Current GP Balance</span>
-                          <Coins className="w-3.5 h-3.5 text-amber-500" />
+                          <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                         </div>
-                        <div className="text-lg font-black text-amber-600 dark:text-amber-400">
-                          {(typeof currentUser.gpBalance === 'number' ? currentUser.gpBalance : Number(currentUser.gpBalance || 0)).toLocaleString()} <span className="text-xs font-semibold">GP</span>
+                        <div className="text-sm sm:text-lg font-black text-amber-600 dark:text-amber-400">
+                          {(typeof currentUser.gpBalance === 'number' ? currentUser.gpBalance : Number(currentUser.gpBalance || 0)).toLocaleString()} <span className="text-[10px] sm:text-xs font-semibold">GP</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Filter & Search Bar */}
-                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 sm:space-y-2.5">
                       <div className="flex flex-col sm:flex-row items-center gap-2">
                         <div className="relative flex-1 w-full">
-                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                          <Search className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                           <input
                             type="text"
-                            placeholder="Search your transactions, reference ID, descriptions..."
+                            placeholder="Search transactions, ref ID, descriptions..."
                             value={ledgerSearchTerm}
                             onChange={(e) => setLedgerSearchTerm(e.target.value)}
-                            className="w-full pl-8 pr-8 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                            className="w-full pl-8 pr-8 py-1.5 sm:py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                           />
                           {ledgerSearchTerm && (
                             <button
@@ -2415,10 +2426,10 @@ export const WalletModal: React.FC = () => {
                         </div>
 
                         {/* Direction Toggle */}
-                        <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+                        <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-0.5 sm:p-1 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0 w-full sm:w-auto">
                           <button
                             onClick={() => setLedgerDirectionFilter('all')}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                            className={`flex-1 sm:flex-initial px-1.5 sm:px-2.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-bold transition cursor-pointer whitespace-nowrap text-center ${
                               ledgerDirectionFilter === 'all'
                                 ? 'bg-blue-600 text-white shadow-xs'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -2428,36 +2439,36 @@ export const WalletModal: React.FC = () => {
                           </button>
                           <button
                             onClick={() => setLedgerDirectionFilter('credit')}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1 cursor-pointer ${
+                            className={`flex-1 sm:flex-initial px-1.5 sm:px-2.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-bold transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer whitespace-nowrap ${
                               ledgerDirectionFilter === 'credit'
                                 ? 'bg-emerald-600 text-white shadow-xs'
                                 : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
                             }`}
                           >
-                            <ArrowUpRight className="w-3 h-3" />
-                            Additions (+)
+                            <ArrowUpRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                            <span>Additions (+)</span>
                           </button>
                           <button
                             onClick={() => setLedgerDirectionFilter('debit')}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1 cursor-pointer ${
+                            className={`flex-1 sm:flex-initial px-1.5 sm:px-2.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-bold transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer whitespace-nowrap ${
                               ledgerDirectionFilter === 'debit'
                                 ? 'bg-rose-600 text-white shadow-xs'
                                 : 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
                             }`}
                           >
-                            <ArrowDownRight className="w-3 h-3" />
-                            Deductions (-)
+                            <ArrowDownRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                            <span>Deductions (-)</span>
                           </button>
                         </div>
                       </div>
 
                       {/* Category Filter */}
-                      <div className="flex items-center gap-2 text-[11px]">
-                        <span className="text-slate-400 font-medium">Filter Category:</span>
+                      <div className="flex items-center gap-2 text-[10px] sm:text-[11px]">
+                        <span className="text-slate-400 font-medium whitespace-nowrap">Filter Category:</span>
                         <select
                           value={ledgerTypeFilter}
                           onChange={(e) => setLedgerTypeFilter(e.target.value)}
-                          className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="px-2 sm:px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10.5px] sm:text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
                           <option value="all">All Categories</option>
                           <option value="spin">🎡 Daily Spin Rewards</option>
@@ -2476,7 +2487,7 @@ export const WalletModal: React.FC = () => {
                               setLedgerDirectionFilter('all');
                               setLedgerTypeFilter('all');
                             }}
-                            className="text-blue-600 dark:text-blue-400 font-semibold hover:underline ml-auto"
+                            className="text-blue-600 dark:text-blue-400 font-semibold hover:underline ml-auto whitespace-nowrap"
                           >
                             Reset filters
                           </button>
@@ -2486,14 +2497,14 @@ export const WalletModal: React.FC = () => {
 
                     {/* Transactions List */}
                     {filteredUserTxs.length === 0 ? (
-                      <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
-                        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                          <Receipt className="w-6 h-6" />
+                      <div className="p-6 sm:p-10 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-2.5 sm:space-y-3">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
+                          <Receipt className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
-                        <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+                        <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
                           {userTxs.length === 0 ? 'No Transactions Recorded Yet' : 'No Matching Transactions'}
                         </h4>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                        <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                           {userTxs.length === 0
                             ? 'Your wallet has no transaction entries yet. Play Dome Speed Quizzes, purchase profile badges, or redeem airtime to see your real-time entries appear here!'
                             : 'No entries match your current search and filter settings. Click "Reset filters" to view all records.'}
@@ -2505,14 +2516,14 @@ export const WalletModal: React.FC = () => {
                               setLedgerDirectionFilter('all');
                               setLedgerTypeFilter('all');
                             }}
-                            className="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-500 transition cursor-pointer"
+                            className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-blue-600 text-white font-bold text-[11px] sm:text-xs hover:bg-blue-500 transition cursor-pointer"
                           >
                             View All Transactions
                           </button>
                         )}
                       </div>
                     ) : (
-                      <div className="space-y-2.5">
+                      <div className="space-y-2 sm:space-y-2.5">
                         {filteredUserTxs.map(tx => {
                           const badge = getLedgerTypeInfo(tx.type);
                           const BadgeIcon = badge.icon;
@@ -2521,21 +2532,21 @@ export const WalletModal: React.FC = () => {
                             <div
                               key={tx.id || tx.transactionId}
                               onClick={() => setSelectedUserTxDetail(tx)}
-                              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs hover:border-blue-500/50 hover:shadow-md transition-all cursor-pointer group"
+                              className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-[10.5px] sm:text-xs shadow-xs hover:border-blue-500/50 hover:shadow-md transition-all cursor-pointer group"
                             >
                               <div className="space-y-1">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-black text-slate-900 dark:text-slate-100 text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                  <span className="font-black text-slate-900 dark:text-slate-100 text-xs sm:text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                                     {tx.title}
                                   </span>
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${badge.bg}`}
+                                    className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md text-[8.5px] sm:text-[10px] font-bold border whitespace-nowrap ${badge.bg}`}
                                   >
-                                    <BadgeIcon className="w-3 h-3 shrink-0" />
+                                    <BadgeIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
                                     <span>{badge.label}</span>
                                   </span>
                                   <span
-                                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                                    className={`px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md text-[8.5px] sm:text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${
                                       tx.status === 'completed'
                                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                                         : tx.status === 'pending'
@@ -2547,40 +2558,40 @@ export const WalletModal: React.FC = () => {
                                   </span>
                                 </div>
 
-                                <div className="text-slate-600 dark:text-slate-400 text-xs">
+                                <div className="text-slate-600 dark:text-slate-400 text-[10.5px] sm:text-xs leading-snug">
                                   {tx.description}
                                 </div>
 
                                 {tx.reason && tx.reason !== tx.description && (
-                                  <div className="text-[11px] text-blue-600 dark:text-blue-400 italic">
+                                  <div className="text-[9.5px] sm:text-[11px] text-blue-600 dark:text-blue-400 italic">
                                     Note: {tx.reason}
                                   </div>
                                 )}
 
-                                <div className="text-slate-400 text-[10px] font-mono flex items-center gap-2 pt-0.5">
+                                <div className="text-slate-400 text-[9px] sm:text-[10px] font-mono flex items-center gap-1.5 sm:gap-2 pt-0.5 flex-wrap">
                                   <span>{tx.date || 'Recent'}</span>
                                   <span>•</span>
                                   <span className="text-slate-500 dark:text-slate-400">Ref: {tx.transactionId || tx.id}</span>
                                 </div>
 
-                                <div className="pt-1 flex items-center gap-2">
+                                <div className="pt-0.5 sm:pt-1 flex items-center gap-2">
                                   <button
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       setSelectedUserTxDetail(tx);
                                     }}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-[11px] font-bold transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-[9.5px] sm:text-[11px] font-bold transition cursor-pointer"
                                   >
-                                    <Eye className="w-3.5 h-3.5" />
+                                    <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                     <span>View Details</span>
                                   </button>
                                 </div>
                               </div>
 
-                              <div className="sm:text-right shrink-0">
+                              <div className="flex sm:block items-center justify-between sm:text-right shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/80">
                                 <div
-                                  className={`font-black text-base tracking-tight ${
+                                  className={`font-black text-sm sm:text-base tracking-tight ${
                                     tx.isCredit
                                       ? 'text-emerald-600 dark:text-emerald-400'
                                       : 'text-rose-600 dark:text-rose-400'
@@ -2588,15 +2599,15 @@ export const WalletModal: React.FC = () => {
                                 >
                                   {tx.isCredit ? '+' : '-'}{Number(tx.amount).toLocaleString()} {tx.unit || 'GP'}
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center sm:justify-end gap-1">
+                                <div className="text-[9px] sm:text-[10px] text-slate-400 font-medium sm:mt-0.5 flex items-center sm:justify-end gap-1">
                                   {tx.isCredit ? (
                                     <>
-                                      <ArrowUpRight className="w-3 h-3 text-emerald-500" />
+                                      <ArrowUpRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-500" />
                                       <span>Balance Addition</span>
                                     </>
                                   ) : (
                                     <>
-                                      <ArrowDownRight className="w-3 h-3 text-rose-500" />
+                                      <ArrowDownRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-500" />
                                       <span>Balance Deduction</span>
                                     </>
                                   )}
@@ -2807,43 +2818,43 @@ export const WalletModal: React.FC = () => {
             );
 
             return (
-              <div className="space-y-6">
+              <div className="space-y-3.5 sm:space-y-6">
                 {/* Header Banner with Active Current Tier Indicator */}
-                <div className="p-6 rounded-3xl bg-transparent border border-slate-300 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-slate-900 dark:text-white">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-transparent text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80">
+                <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-transparent border border-slate-300 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-4 text-slate-900 dark:text-white">
+                  <div className="space-y-1 sm:space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-transparent text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                         Authoritative Tier System
                       </span>
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-transparent text-emerald-600 dark:text-emerald-400 border border-emerald-500/40">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-bold bg-transparent text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Active Tier: <strong className="text-slate-900 dark:text-white">{activeTierName}</strong></span>
                       </div>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                    <h3 className="text-base sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                       Scholar Membership Tiers
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+                    <p className="text-[10.5px] sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-snug sm:leading-relaxed">
                       Upgrade your Grobaax academic tier for 2x–3x GP multiplier boosts, verified profile badges, arena priority, and unlimited Minimart seller listings.
                     </p>
                   </div>
 
                   {currentUser.subscriptionExpiry && (
-                    <div className="px-4 py-2.5 rounded-2xl bg-transparent border border-slate-300 dark:border-slate-700/80 text-right shrink-0">
-                      <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subscription Expiry</div>
+                    <div className="px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-transparent border border-slate-300 dark:border-slate-700/80 text-left md:text-right w-full md:w-auto shrink-0">
+                      <div className="text-[8.5px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subscription Expiry</div>
                       {isSubscriptionExpired(currentUser) ? (
-                        <div className="text-xs font-black text-rose-500 dark:text-rose-400 mt-0.5 flex items-center justify-end gap-1">
+                        <div className="text-[10.5px] sm:text-xs font-black text-rose-500 dark:text-rose-400 mt-0.5 flex items-center md:justify-end gap-1">
                           <span>Expired (Free Scholar)</span>
                         </div>
                       ) : (
                         <div>
-                          <div className="text-sm font-black text-amber-500 dark:text-amber-400 mt-0.5">
+                          <div className="text-xs sm:text-sm font-black text-amber-500 dark:text-amber-400 mt-0.5">
                             {new Date(currentUser.subscriptionExpiry).toLocaleDateString(undefined, {
                               month: 'short',
                               day: 'numeric',
                               year: 'numeric',
                             })}{' '}
-                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            <span className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
                               {new Date(currentUser.subscriptionExpiry).toLocaleTimeString([], {
                                 hour: '2-digit',
                                 minute: '2-digit',
@@ -2862,7 +2873,7 @@ export const WalletModal: React.FC = () => {
                                 ? `${diffHours}h ${diffMins}m left`
                                 : `${Math.max(1, diffMins)} mins left`;
                               return (
-                                <div className="text-[10px] font-bold text-emerald-500 mt-0.5 flex items-center justify-end gap-1">
+                                <div className="text-[9px] sm:text-[10px] font-bold text-emerald-500 mt-0.5 flex items-center md:justify-end gap-1">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                   <span>Active • {countdownText}</span>
                                 </div>
@@ -2877,49 +2888,49 @@ export const WalletModal: React.FC = () => {
                 </div>
 
                 {/* Dynamic Plans Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                   {/* Free Scholar Base Card */}
                   <div
-                    className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-all duration-200 relative bg-transparent ${
+                    className={`rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 flex flex-col justify-between space-y-3.5 sm:space-y-6 transition-all duration-200 relative bg-transparent ${
                       isFreeBase
                         ? 'border-2 border-emerald-500/70 shadow-lg shadow-emerald-500/5 ring-1 ring-emerald-500/20'
                         : 'border border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700'
                     }`}
                   >
                     {isFreeBase && (
-                      <div className="absolute -top-3 right-5 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md flex items-center gap-1.5">
+                      <div className="absolute -top-2.5 sm:-top-3 right-3 sm:right-5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md flex items-center gap-1 sm:gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-slate-950 animate-pulse"></span>
                         Active Current Tier
                       </div>
                     )}
 
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80">
+                    <div className="space-y-2.5 sm:space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 sm:px-3 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider rounded-full bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                           {freeScholarPlan?.badgeLabel || 'Free Forever'}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-transparent px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80">
+                        <span className="text-[9.5px] sm:text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                           Lifetime
                         </span>
                       </div>
 
                       <div>
-                        <h4 className="font-black text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">
+                        <h4 className="font-black text-base sm:text-2xl text-slate-900 dark:text-white tracking-tight">
                           {freeScholarPlan?.name || 'Free Scholar'}
                         </h4>
-                        <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1.5 tracking-tight flex items-baseline gap-1.5">
-                          ₦0 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">/ Lifetime</span>
+                        <div className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 sm:mt-1.5 tracking-tight flex items-baseline gap-1 sm:gap-1.5">
+                          ₦0 <span className="text-[10.5px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">/ Lifetime</span>
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-[10.5px] sm:text-sm text-slate-600 dark:text-slate-400 mt-1 sm:mt-2 leading-snug sm:leading-relaxed">
                           {freeScholarPlan?.shortDescription || 'Standard academic access to campus discussions and basic quizzes.'}
                         </p>
                       </div>
 
-                      <div className="border-t border-slate-200 dark:border-slate-800/80 pt-4">
-                        <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+                      <div className="border-t border-slate-200 dark:border-slate-800/80 pt-2.5 sm:pt-4">
+                        <div className="text-[9.5px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 sm:mb-3">
                           Standard Privileges:
                         </div>
-                        <ul className="space-y-3 text-xs sm:text-sm">
+                        <ul className="space-y-1.5 sm:space-y-3 text-[10.5px] sm:text-sm">
                           {(freeScholarPlan?.benefits && freeScholarPlan.benefits.length > 0
                             ? freeScholarPlan.benefits
                             : [
@@ -2939,11 +2950,11 @@ export const WalletModal: React.FC = () => {
                               benefit.toLowerCase().includes('locked') ||
                               benefit.toLowerCase().includes('disabled');
                             return (
-                              <li key={bIdx} className="flex items-start gap-2.5">
+                              <li key={bIdx} className="flex items-start gap-1.5 sm:gap-2.5">
                                 {isUnavailable ? (
-                                  <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                                  <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0 mt-0.5" />
                                 ) : (
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0 mt-0.5" />
                                 )}
                                 <span className={`leading-snug font-medium ${isUnavailable ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}`}>
                                   {benefit}
@@ -2957,7 +2968,7 @@ export const WalletModal: React.FC = () => {
 
                     <button
                       disabled
-                      className={`w-full py-3.5 font-black text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 border transition ${
+                      className={`w-full py-2.5 sm:py-3.5 font-black text-[11px] sm:text-sm rounded-lg sm:rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 border transition ${
                         isFreeBase
                           ? 'bg-transparent text-emerald-600 dark:text-emerald-400 border-emerald-500/50 shadow-sm cursor-default'
                           : 'bg-transparent text-slate-400 dark:text-slate-500 border-slate-300 dark:border-slate-800 cursor-not-allowed'
@@ -2965,7 +2976,7 @@ export const WalletModal: React.FC = () => {
                     >
                       {isFreeBase ? (
                         <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
                           <span>Active Current Tier</span>
                         </>
                       ) : (
@@ -2994,7 +3005,7 @@ export const WalletModal: React.FC = () => {
                     return (
                       <div
                         key={plan.id || plan.planId}
-                        className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 relative transition-all duration-200 bg-transparent ${
+                        className={`rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 flex flex-col justify-between space-y-3.5 sm:space-y-6 relative transition-all duration-200 bg-transparent ${
                           isCurrent
                             ? 'border-2 border-emerald-500/70 shadow-lg shadow-emerald-500/5 ring-1 ring-emerald-500/20'
                             : plan.featured
@@ -3003,54 +3014,54 @@ export const WalletModal: React.FC = () => {
                         }`}
                       >
                         {isCurrent ? (
-                          <div className="absolute -top-3 right-5 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md flex items-center gap-1.5">
+                          <div className="absolute -top-2.5 sm:-top-3 right-3 sm:right-5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md flex items-center gap-1 sm:gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-950 animate-pulse"></span>
                             Active Current Tier
                           </div>
                         ) : plan.featured ? (
-                          <div className="absolute -top-3 right-5 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-md">
+                          <div className="absolute -top-2.5 sm:-top-3 right-3 sm:right-5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-md">
                             Featured Choice
                           </div>
                         ) : null}
 
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2">
+                        <div className="space-y-2.5 sm:space-y-4">
+                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                             {plan.badgeLabel && (
-                              <span className="px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80 inline-block">
+                              <span className="px-2 sm:px-3 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider rounded-full bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80 inline-block whitespace-nowrap">
                                 {plan.badgeLabel}
                               </span>
                             )}
-                            <span className="text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-transparent px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80">
+                            <span className="text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                               {plan.durationValue} {plan.durationUnit}
                             </span>
                           </div>
 
                           <div>
-                            <h4 className="font-black text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">
+                            <h4 className="font-black text-base sm:text-2xl text-slate-900 dark:text-white tracking-tight">
                               {plan.name}
                             </h4>
-                            <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1.5 tracking-tight flex items-baseline gap-1.5">
+                            <div className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 sm:mt-1.5 tracking-tight flex items-baseline gap-1 sm:gap-1.5">
                               ₦{plan.priceNaira.toLocaleString()}{' '}
-                              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                              <span className="text-[10.5px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
                                 / {plan.durationValue} {plan.durationUnit}
                               </span>
                             </div>
                             {plan.shortDescription && (
-                              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed font-normal">
+                              <p className="text-[10.5px] sm:text-sm text-slate-600 dark:text-slate-400 mt-1 sm:mt-2 leading-snug sm:leading-relaxed font-normal">
                                 {plan.shortDescription}
                               </p>
                             )}
                           </div>
 
                           {/* Benefits list */}
-                          <div className="border-t border-slate-200 dark:border-slate-800/80 pt-4">
-                            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+                          <div className="border-t border-slate-200 dark:border-slate-800/80 pt-2.5 sm:pt-4">
+                            <div className="text-[9.5px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 sm:mb-3">
                               Tier Benefits:
                             </div>
-                            <ul className="space-y-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                            <ul className="space-y-1.5 sm:space-y-3 text-[10.5px] sm:text-sm text-slate-800 dark:text-slate-200">
                               {plan.benefits.map((benefit, idx) => (
-                                <li key={idx} className="flex items-start gap-2.5">
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                <li key={idx} className="flex items-start gap-1.5 sm:gap-2.5">
+                                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0 mt-0.5" />
                                   <span className="leading-snug font-medium">{benefit}</span>
                                 </li>
                               ))}
@@ -3059,11 +3070,11 @@ export const WalletModal: React.FC = () => {
 
                           {/* Feature Pills */}
                           {plan.features && plan.features.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-2">
+                            <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-1 sm:pt-2">
                               {plan.features.map((feat, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80"
+                                  className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[11px] font-bold rounded-md sm:rounded-lg bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80"
                                 >
                                   {feat}
                                 </span>
@@ -3078,7 +3089,7 @@ export const WalletModal: React.FC = () => {
                             setSelectedPlanForUpgrade(plan);
                           }}
                           disabled={isCurrent}
-                          className={`w-full py-3.5 font-black text-xs sm:text-sm rounded-xl cursor-pointer transition-all flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] ${
+                          className={`w-full py-2.5 sm:py-3.5 font-black text-[11px] sm:text-sm rounded-lg sm:rounded-xl cursor-pointer transition-all flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm active:scale-[0.98] ${
                             isCurrent
                               ? 'bg-transparent text-emerald-600 dark:text-emerald-400 border border-emerald-500/50 cursor-default'
                               : plan.featured
@@ -3088,12 +3099,12 @@ export const WalletModal: React.FC = () => {
                         >
                           {isCurrent ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
                               <span>Active Current Tier</span>
                             </>
                           ) : (
                             <>
-                              <Sparkles className="w-4 h-4" />
+                              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               <span>Upgrade to {plan.name}</span>
                             </>
                           )}

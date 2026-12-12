@@ -1251,23 +1251,23 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   };
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-70px)] sm:h-[calc(100dvh-80px)] min-h-[500px] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[calc(100dvh-56px)] sm:h-[calc(100dvh-80px)] min-h-[420px] sm:min-h-[500px] bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       {/* 1. DISCORD-STYLE CHANNEL HEADER */}
-      <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+      <div className="flex items-center justify-between px-2 sm:px-4 py-1.5 sm:py-2.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
         {/* Left: Channel indicator & Live Status */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-100 font-extrabold text-sm sm:text-base">
-            <span className="text-blue-500 dark:text-blue-400 font-black text-base sm:text-lg">#</span>
-            <span className="text-sm">💬</span>
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 text-slate-800 dark:text-slate-100 font-extrabold text-[11px] sm:text-base">
+            <span className="text-blue-500 dark:text-blue-400 font-black text-xs sm:text-lg">#</span>
+            <span className="text-[11px] sm:text-sm">💬</span>
             <span className="truncate tracking-tight">school-dome</span>
           </div>
 
           {/* Arena vs Results View Mode Toggle */}
-          <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700/80">
             <button
               type="button"
               onClick={() => setActiveTab('arena')}
-              className={`p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+              className={`p-1 sm:p-1.5 rounded-md sm:rounded-lg transition cursor-pointer flex items-center justify-center ${
                 activeTab === 'arena'
                   ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1275,12 +1275,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
               title="Arena"
               aria-label="Arena"
             >
-              <Radio className={`w-3.5 h-3.5 ${activeTab === 'arena' ? 'animate-pulse text-emerald-500' : ''}`} />
+              <Radio className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${activeTab === 'arena' ? 'animate-pulse text-emerald-500' : ''}`} />
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('results')}
-              className={`p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+              className={`p-1 sm:p-1.5 rounded-md sm:rounded-lg transition cursor-pointer flex items-center justify-center ${
                 activeTab === 'results'
                   ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1288,7 +1288,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
               title="Champions"
               aria-label="Champions"
             >
-              <Trophy className={`w-3.5 h-3.5 ${activeTab === 'results' ? 'text-amber-500' : ''}`} />
+              <Trophy className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${activeTab === 'results' ? 'text-amber-500' : ''}`} />
             </button>
           </div>
 
@@ -1299,12 +1299,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 type="button"
                 id="btn-open-contenders-breakdown"
                 onClick={() => setIsContendersModalOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 dark:from-blue-950/40 dark:to-indigo-950/40 dark:hover:from-blue-900/60 dark:hover:to-indigo-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/90 dark:border-blue-800/80 rounded-xl shadow-xs transition cursor-pointer shrink-0"
+                className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 dark:from-blue-950/40 dark:to-indigo-950/40 dark:hover:from-blue-900/60 dark:hover:to-indigo-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/90 dark:border-blue-800/80 rounded-lg sm:rounded-xl shadow-xs transition cursor-pointer shrink-0"
                 title={`View Registered (${currentSeason.registeredUserIds?.length || 0}), Standing (${currentSeason.activeUserIds?.length ?? 0}), and Knockout (${currentSeason.eliminatedUserIds?.length || 0}) Members`}
                 aria-label="View Contenders Breakdown"
               >
-                <Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                <div className="flex items-baseline gap-0.5 font-black text-xs tabular-nums text-slate-900 dark:text-white">
+                <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <div className="flex items-baseline gap-0.5 font-black text-[10px] sm:text-xs tabular-nums text-slate-900 dark:text-white">
                   <span>
                     {currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)
                       ? (currentSeason.activeUserIds?.length ?? 0)
@@ -1352,21 +1352,21 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           <button
             type="button"
             onClick={() => setIsRulesModalOpen(true)}
-            className="p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 rounded-xl shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
+            className="p-1 sm:p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 rounded-lg sm:rounded-xl shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
             title="View School Dome Arena Rules"
             aria-label="Rules"
           >
-            <ScrollText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <ScrollText className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
           </button>
 
           {/* Admin Launch Live Question Button */}
           {isStaffOrAdmin && (
             <button
               onClick={() => setIsCreateQuestionModalOpen(true)}
-              className="px-2.5 py-1 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer border border-amber-300 shrink-0"
+              className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[10px] sm:text-xs rounded-lg sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer border border-amber-300 shrink-0"
               title="Launch Live Q&A Question Challenge"
             >
-              <span className="w-4 h-4 rounded-full bg-slate-950 text-amber-400 flex items-center justify-center font-black text-[10px]">
+              <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-950 text-amber-400 flex items-center justify-center font-black text-[9px] sm:text-[10px]">
                 Q
               </span>
               <span className="hidden sm:inline">Ask Question</span>
@@ -1377,12 +1377,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           {isStaffOrAdmin && currentSeason && (
             <button
               onClick={() => setIsEliminationSpinModalOpen(true)}
-              className="px-2.5 py-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer border border-purple-400 shrink-0"
+              className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-[10px] sm:text-xs rounded-lg sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer border border-purple-400 shrink-0"
               title="Test the Elimination Spin Bonus flow (VIP gets 2 spins, Premium gets 1 spin)"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300" />
               <span className="hidden sm:inline">Test Elimination Spin</span>
-              <span className="sm:hidden">Spin Test</span>
+              <span className="sm:hidden">Spin</span>
             </button>
           )}
 
@@ -1392,7 +1392,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
               type="button"
               disabled={isTogglingPauseSeason}
               onClick={handleTogglePauseSeason}
-              className={`px-2.5 py-1 text-xs font-black rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 border ${
+              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 border ${
                 currentSeason.status === 'paused'
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white border-emerald-400 shadow-emerald-500/20 animate-pulse'
                   : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/40'
@@ -1405,12 +1405,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
             >
               {currentSeason.status === 'paused' ? (
                 <>
-                  <Play className="w-3.5 h-3.5 fill-white" />
+                  <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
                   <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Resuming...' : 'Resume Season'}</span>
                 </>
               ) : (
                 <>
-                  <Pause className="w-3.5 h-3.5 fill-current" />
+                  <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
                   <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Pausing...' : 'Pause Season'}</span>
                 </>
               )}
@@ -1424,16 +1424,16 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search messages..."
+                placeholder="Search..."
                 autoFocus
-                className="w-36 sm:w-52 pl-3 pr-7 py-1 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-hidden focus:border-blue-500"
+                className="w-28 sm:w-52 pl-2.5 pr-6 py-0.5 sm:py-1 text-[10.5px] sm:text-xs rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-hidden focus:border-blue-500"
               />
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setIsSearchOpen(false);
                 }}
-                className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
+                className="absolute right-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[10px] cursor-pointer"
               >
                 ✕
               </button>
@@ -1441,23 +1441,23 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           ) : (
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1 sm:p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               title="Search chat"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           )}
 
           {/* Sound Toggle */}
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-1 sm:p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             title={soundEnabled ? 'Mute Sounds' : 'Unmute Sounds'}
           >
             {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
             ) : (
-              <VolumeX className="w-4 h-4" />
+              <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             )}
           </button>
         </div>
@@ -1465,33 +1465,33 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
       {/* Registration & Survival Status Banner */}
       {currentSeason && (
-        <div className="px-3 sm:px-4 pt-2 pb-1 shrink-0 bg-transparent">
+        <div className="px-2 sm:px-4 pt-1.5 sm:pt-2 pb-1 shrink-0 bg-transparent">
           <div
             onClick={() => setIsContendersModalOpen(true)}
-            className="w-full px-3.5 sm:px-4 py-2 rounded-2xl bg-[#eaf8ee] dark:bg-[#0f2d1e] text-[#1b7a37] dark:text-[#4ade80] border border-[#c3ebcb] dark:border-[#1c4b31] flex items-center justify-between gap-3 flex-wrap cursor-pointer transition shadow-2xs hover:shadow-xs"
+            className="w-full px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-[#eaf8ee] dark:bg-[#0f2d1e] text-[#1b7a37] dark:text-[#4ade80] border border-[#c3ebcb] dark:border-[#1c4b31] flex items-center justify-between gap-2 sm:gap-3 flex-wrap cursor-pointer transition shadow-2xs hover:shadow-xs"
             title="Click to view full Contenders Breakdown (Registered, Standing, and Knockout members)"
           >
-            <div className="flex items-center gap-2 text-xs min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs min-w-0 leading-snug">
               {currentSeason.status === 'ended' ? (
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold">
-                  <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+                <div className="flex items-center gap-1.5 sm:gap-2 text-amber-700 dark:text-amber-400 font-bold">
+                  <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
                   <span>Season #{currentSeason.seasonNumber} Concluded! Prizes have been awarded. Awaiting the Arbiter to start the next season.</span>
                 </div>
               ) : currentSeason.status === 'paused' ? (
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-black">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping shrink-0" />
-                  <Pause className="w-4 h-4 text-amber-500 shrink-0" />
+                <div className="flex items-center gap-1.5 sm:gap-2 text-amber-700 dark:text-amber-300 font-black">
+                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 animate-ping shrink-0" />
+                  <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
                   <span>PAUSED: Season #{currentSeason.seasonNumber} is currently on hold by Arbiter. Elimination questions, timers, and chat are frozen.</span>
                 </div>
               ) : isRegistrationOpen ? (
                 isUserRegistered ? (
-                  <div className="flex items-center gap-2 text-[#1b7a37] dark:text-[#4ade80] font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-[#1b7a37] dark:text-[#4ade80] shrink-0" />
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-[#1b7a37] dark:text-[#4ade80] font-bold">
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1b7a37] dark:text-[#4ade80] shrink-0" />
                     <span>You are Registered for Season #{currentSeason.seasonNumber}! Question #1 locks registration.</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold">
-                    <Swords className="w-4 h-4 text-amber-500 shrink-0" />
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-amber-600 dark:text-amber-400 font-bold">
+                    <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
                     <span>Season #{currentSeason.seasonNumber} Registration is OPEN! Register before Question #1 launches.</span>
                   </div>
                 )
@@ -1704,7 +1704,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
               ref={setScrollContainerRef}
               onScroll={handleScroll}
               style={{ scrollBehavior: 'auto' }}
-              className="flex-1 h-full overflow-y-auto p-2.5 sm:p-4 space-y-3.5 bg-transparent"
+              className="flex-1 h-full overflow-y-auto p-2 sm:p-4 space-y-2 sm:space-y-3.5 bg-transparent"
             >
               {filteredMessages.map((msg) => (
                 <SchoolDomeMessageItem
@@ -1765,9 +1765,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
       {showScrollBottom && (
         <button
           onClick={() => scrollToBottom()}
-          className="absolute bottom-20 right-6 p-2 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-500 transition-all cursor-pointer z-20 flex items-center gap-1.5 text-xs font-bold"
+          className="absolute bottom-14 sm:bottom-20 right-3 sm:right-6 px-2.5 py-1 sm:p-2 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-500 transition-all cursor-pointer z-20 flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold"
         >
-          <ArrowDown className="w-3.5 h-3.5" />
+          <ArrowDown className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           <span>Latest</span>
         </button>
       )}
