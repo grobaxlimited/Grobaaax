@@ -38,7 +38,7 @@ export const BrandColorPicker: React.FC<BrandColorPickerProps> = ({
 
         <span
           style={styles.pillStyle}
-          className="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold tracking-wide"
+          className="px-2 py-0.5 rounded-md border text-[10px] tabular-nums font-bold tracking-wide"
         >
           {activeHex}
         </span>

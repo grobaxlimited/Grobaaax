@@ -102,35 +102,35 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 sm:space-y-6">
       {/* Support Desk Status Banner */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white border border-blue-900/40 shadow-lg relative overflow-hidden">
+      <div className="p-3.5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white border border-blue-900/40 shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-5 relative z-10">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] sm:text-[11px] font-black uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-ping" />
               <span>{config.responseTimeNote || 'Support Active & Online'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2.5">
-              <Headphones className="w-6 h-6 text-blue-400" />
+            <h2 className="text-sm sm:text-2xl font-black tracking-tight flex items-center gap-2 sm:gap-2.5">
+              <Headphones className="w-4 h-4 sm:w-6 sm:h-6 text-blue-400 shrink-0" />
               <span>Contact Grobaax Support Desk</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl font-medium leading-relaxed">
+            <p className="text-[10.5px] sm:text-sm text-slate-300 max-w-2xl font-medium leading-snug sm:leading-relaxed">
               Have questions about your campus league, GP tokens, School Dome challenges, or student account? Our dedicated academic support team is ready to assist you.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 shrink-0 text-xs space-y-1.5 backdrop-blur-xs">
-            <div className="flex items-center gap-2 text-blue-300 font-bold">
-              <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/5 border border-white/10 shrink-0 text-[10.5px] sm:text-xs space-y-1 sm:space-y-1.5 backdrop-blur-xs">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-blue-300 font-bold">
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
               <span>Support Hours</span>
             </div>
-            <p className="text-slate-200 text-[11px] font-semibold">
+            <p className="text-slate-200 text-[10px] sm:text-[11px] font-semibold">
               {config.workingHours || 'Mon – Sat: 8:00 AM – 9:00 PM WAT'}
             </p>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[9px] sm:text-[10px] text-slate-400">
               WhatsApp inquiries receive instant prioritized response.
             </p>
           </div>
@@ -139,27 +139,27 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
 
       {/* 3 Forms of Direct Contact Channels */}
       <div>
-        <div className="flex items-center justify-between mb-3 px-1">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-center justify-between mb-2 sm:mb-3 px-1">
+          <h3 className="text-[11px] sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5 sm:gap-2">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
             <span>Select Your Preferred Contact Channel</span>
           </h3>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-            3 Direct Contact Options
+          <span className="text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+            3 Direct Options
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">
           {/* OPTION 1: WHATSAPP */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 px-3 py-1 rounded-bl-2xl bg-emerald-500 text-white font-black text-[10px] uppercase tracking-wider shadow-xs">
+          <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute top-0 right-0 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-bl-xl sm:rounded-bl-2xl bg-emerald-500 text-white font-black text-[8.5px] sm:text-[10px] uppercase tracking-wider shadow-xs">
               Fastest Response
             </div>
 
-            <div className="space-y-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <div className="space-y-2.5 sm:space-y-3.5">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 {/* Custom WhatsApp SVG icon */}
-                <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <svg className="w-4.5 h-4.5 sm:w-6 sm:h-6 fill-current" viewBox="0 0 24 24">
                   <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.696c1.001.572 1.794.887 2.806.887 3.181 0 5.767-2.586 5.767-5.766.001-3.18-2.585-5.766-5.767-5.766zm9.969 5.766c0 5.485-4.467 9.953-9.969 9.953-1.611 0-3.125-.386-4.469-1.071l-5.562 1.458 1.488-5.431c-.767-1.393-1.196-2.993-1.196-4.695 0-5.486 4.468-9.953 9.969-9.953 5.502 0 9.739 4.467 9.739 9.739z" />
                 </svg>
               </div>
@@ -219,14 +219,14 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
           </div>
 
           {/* OPTION 2: EMAIL SUPPORT */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-blue-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 px-3 py-1 rounded-bl-2xl bg-blue-600 text-white font-black text-[10px] uppercase tracking-wider shadow-xs">
+          <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border-2 border-blue-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute top-0 right-0 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-bl-xl sm:rounded-bl-2xl bg-blue-600 text-white font-black text-[8.5px] sm:text-[10px] uppercase tracking-wider shadow-xs">
               Official Desk
             </div>
 
-            <div className="space-y-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <Mail className="w-6 h-6" />
+            <div className="space-y-2.5 sm:space-y-3.5">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <Mail className="w-4.5 h-4.5 sm:w-6 sm:h-6" />
               </div>
 
               <div>
@@ -282,14 +282,14 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
           </div>
 
           {/* OPTION 3: PHONE CALL / TELEPHONE & TELEGRAM */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 px-3 py-1 rounded-bl-2xl bg-amber-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-xs">
+          <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/40 shadow-md hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute top-0 right-0 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-bl-xl sm:rounded-bl-2xl bg-amber-500 text-slate-950 font-black text-[8.5px] sm:text-[10px] uppercase tracking-wider shadow-xs">
               Urgent Line
             </div>
 
-            <div className="space-y-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                <PhoneCall className="w-6 h-6" />
+            <div className="space-y-2.5 sm:space-y-3.5">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <PhoneCall className="w-4.5 h-4.5 sm:w-6 sm:h-6" />
               </div>
 
               <div>
@@ -359,14 +359,14 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
       </div>
 
       {/* Quick In-App Message Dispatcher */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 sm:space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           <div>
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-xs sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2">
+              <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
               <span>Compose Quick Support Request</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Type your question below and dispatch directly to WhatsApp or Email in one click.
             </p>
           </div>
@@ -481,36 +481,36 @@ export const ContactSupportTab: React.FC<ContactSupportTabProps> = ({
       </div>
 
       {/* Frequently Asked Inquiries Section */}
-      <div className="p-6 rounded-3xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
-        <h4 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-amber-500" />
+      <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2.5 sm:space-y-4">
+        <h4 className="text-[11px] sm:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5 sm:gap-2">
+          <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
           <span>Quick Assistance & FAQs</span>
         </h4>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 text-[10.5px] sm:text-xs">
+          <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
             <h5 className="font-bold text-slate-900 dark:text-white">
               GP Conversion & Withdrawals
             </h5>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed">
               GP cashouts are processed via Paystack directly to your verified Nigerian bank account within 24 hours of approval.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
             <h5 className="font-bold text-slate-900 dark:text-white">
               VTU Airtime & Mobile Data
             </h5>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed">
               Recharges are dispatched automatically. If a network operator experiences delayed delivery, the transaction is reconciled within 30 minutes.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
             <h5 className="font-bold text-slate-900 dark:text-white">
               School Dome Elimination
             </h5>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed">
               Registration closes the moment Question #1 is launched by the Arbiter. Prize pools are automatically split equally among surviving scholars.
             </p>
           </div>

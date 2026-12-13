@@ -710,7 +710,7 @@ export function AdminHintsView() {
                       value={formData.bulkText}
                       onChange={(e) => setFormData({ ...formData, bulkText: e.target.value })}
                       placeholder={"In what year did Nigeria gain independence?\nWho was the first Governor-General?\nWhat is the capital of Nigeria?"}
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-mono"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                     <div className="flex justify-end">
                       <button

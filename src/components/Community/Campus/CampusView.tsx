@@ -585,28 +585,28 @@ export const CampusView: React.FC = () => {
       )}
 
       {/* 1. TOP INSTITUTION HEADER & PROFILE BANNER */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-3 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 sm:space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
-                <GraduationCap className="w-3 h-3 text-blue-600 dark:text-blue-400" /> CAMPUS DISCOVERY
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
+                <GraduationCap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-600 dark:text-blue-400" /> CAMPUS DISCOVERY
               </span>
-              <span className="text-xs font-semibold text-slate-400">•</span>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-400">•</span>
+              <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
                 {activeInstitutionCategory}
               </span>
               {isCrossCampusActive && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 flex items-center gap-1">
-                  <Globe className="w-3 h-3 text-amber-500" /> CROSS-CAMPUS ACTIVE
+                <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                  <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-500" /> CROSS-CAMPUS ACTIVE
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2 flex-wrap">
-              <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />
+            <h2 className="text-sm sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-1.5 sm:gap-2 flex-wrap leading-tight">
+              <Building2 className="w-4 h-4 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>{activeInstitutionName.toUpperCase()}</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 leading-snug">
               {isCrossCampusActive
                 ? `Exploring cross-campus scholars and academic faculties at ${activeInstitutionName}.`
                 : `Discover and connect with registered students from your institution.`}
@@ -614,15 +614,15 @@ export const CampusView: React.FC = () => {
           </div>
 
           {/* User Quick Actions */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               id="campus-my-followers-btn"
               type="button"
               onClick={() => openOwnFollowModal('followers')}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10.5px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
               title="View your Campus Followers & Following"
             >
-              <Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 {myFollowStats.followersCount} Followers · {myFollowStats.followingCount} Following
               </span>
@@ -632,9 +632,9 @@ export const CampusView: React.FC = () => {
               id="campus-edit-skills-btn"
               type="button"
               onClick={() => setIsEditSkillsOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 text-[10.5px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 My Skills{membership.skills?.length ? ` (${membership.skills.length})` : ''}
               </span>
@@ -644,9 +644,9 @@ export const CampusView: React.FC = () => {
               id="campus-edit-whatsapp-btn"
               type="button"
               onClick={() => setIsEditWhatsAppOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10.5px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
             >
-              <Phone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <Phone className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />
               <span>{membership.whatsappNumber || 'WhatsApp'}</span>
             </button>
 
@@ -655,10 +655,10 @@ export const CampusView: React.FC = () => {
               type="button"
               onClick={loadStudents}
               disabled={isLoadingStudents}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
               title="Refresh Directory"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoadingStudents ? 'animate-spin text-blue-600' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isLoadingStudents ? 'animate-spin text-blue-600' : ''}`} />
             </button>
           </div>
         </div>
@@ -738,7 +738,7 @@ export const CampusView: React.FC = () => {
             <div
               ref={tabsScrollRef}
               onScroll={updateTabsScrollState}
-              className={`flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth ${
+              className={`flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth ${
                 canScrollTabsLeft ? 'pl-8' : ''
               } ${canScrollTabsRight ? 'pr-8' : ''}`}
             >
@@ -746,13 +746,13 @@ export const CampusView: React.FC = () => {
                 id="campus-tab-directory"
                 type="button"
                 onClick={() => setActiveView('directory')}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   activeView === 'directory'
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                <FolderTree className="w-4 h-4" />
+                <FolderTree className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Academic Directory</span>
               </button>
 
@@ -760,16 +760,16 @@ export const CampusView: React.FC = () => {
                 id="campus-tab-connections"
                 type="button"
                 onClick={() => setActiveView('connections')}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   activeView === 'connections'
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                <Users className="w-4 h-4" />
+                <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>My Connections</span>
                 {connections.received.length > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white animate-pulse">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-rose-500 text-white animate-pulse">
                     {connections.received.length}
                   </span>
                 )}
@@ -793,13 +793,13 @@ export const CampusView: React.FC = () => {
                     userId: currentUser?.id,
                   })
                 }
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   activeView === 'school_blog'
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200/80 dark:border-blue-800/60'
                 }`}
               >
-                <Newspaper className="w-4 h-4" />
+                <Newspaper className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>School Blog</span>
                 {Number(sectionNotifications?.school_blog || 0) > 0 && (
                   <NotificationBadge count={sectionNotifications.school_blog} />
@@ -810,7 +810,7 @@ export const CampusView: React.FC = () => {
                 id="campus-tab-other-schools"
                 type="button"
                 onClick={handleConnectWithOtherSchoolsClick}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   activeView === 'other_schools'
                     ? 'bg-gradient-to-r from-amber-600 to-yellow-600 text-white shadow-xs'
                     : isPremiumOrVip
@@ -818,9 +818,9 @@ export const CampusView: React.FC = () => {
                     : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                <Globe className="w-4 h-4 text-amber-500" />
+                <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
                 <span>Connect with Other Schools</span>
-                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 flex items-center gap-0.5">
+                <span className="px-1.5 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 flex items-center gap-0.5">
                   <Crown className="w-2.5 h-2.5" />
                   VIP / PRO
                 </span>
@@ -966,14 +966,14 @@ export const CampusView: React.FC = () => {
             </div>
 
             {/* Instant Search & Skill Filter Controls */}
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-              <div className="relative min-w-[170px] sm:w-52">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto">
+              <div className="relative w-full min-w-0 sm:w-52">
                 <Sparkles className="w-3.5 h-3.5 text-blue-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   id="campus-skill-filter-select"
                   value={selectedSkillFilter}
                   onChange={(e) => setSelectedSkillFilter(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  className="w-full pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500 cursor-pointer"
                 >
                   <option value="">All Skills (Filter)</option>
                   {skillCategories.map((cat) => (
@@ -984,14 +984,14 @@ export const CampusView: React.FC = () => {
                 </select>
               </div>
 
-              <div className="relative min-w-[190px] sm:w-56 flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative w-full min-w-0 sm:w-56 flex-1">
+                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search scholar, dept, skill..."
-                  className="w-full pl-9 pr-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full pl-8 sm:pl-9 pr-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg sm:rounded-xl text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -999,7 +999,7 @@ export const CampusView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedSkillFilter('')}
-                  className="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[10.5px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                   title="Clear skill filter"
                 >
                   <span>{selectedSkillFilter}</span>
@@ -1011,36 +1011,36 @@ export const CampusView: React.FC = () => {
 
           {/* VIEW LEVEL 1: ALL FACULTIES (when no faculty, search query, or skill filter) */}
           {!selectedFaculty && !searchQuery && !selectedSkillFilter && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <span>Faculties in {activeInstitutionName}</span>
+            <div className="space-y-2.5 sm:space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
+                  <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span className="truncate">Faculties in {activeInstitutionName}</span>
                 </h3>
-                <span className="text-xs font-bold text-slate-500">
+                <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 shrink-0">
                   {facultiesList.length} Faculties
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                 {facultiesList.map((fac) => (
                   <button
                     key={fac.id || fac.name}
                     type="button"
                     onClick={() => setSelectedFaculty(fac.name)}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-md transition-all text-left group cursor-pointer space-y-2"
+                    className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-md transition-all text-left group cursor-pointer space-y-1.5 sm:space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl p-2 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:scale-110 transition-transform">
+                      <span className="text-lg sm:text-2xl p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:scale-110 transition-transform">
                         {fac.icon || '🏛️'}
                       </span>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                      <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      <h4 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
                         {fac.name}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-[9.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {fac.departments.length} Academic Departments
                       </p>
                     </div>
@@ -1052,45 +1052,45 @@ export const CampusView: React.FC = () => {
 
           {/* VIEW LEVEL 2: DEPARTMENTS IN SELECTED FACULTY */}
           {selectedFaculty && !selectedDepartment && !searchQuery && !selectedSkillFilter && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+            <div className="space-y-2.5 sm:space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <button
                     type="button"
                     onClick={() => setSelectedFaculty(null)}
-                    className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
+                    className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer shrink-0"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
-                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
                     {selectedFaculty}
                   </h3>
                 </div>
-                <span className="text-xs font-bold text-slate-500">
+                <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 shrink-0">
                   {departmentsList.length} Departments
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                 {departmentsList.map((deptName) => (
                   <button
                     key={deptName}
                     type="button"
                     onClick={() => setSelectedDepartment(deptName)}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-md transition-all text-left group cursor-pointer space-y-2"
+                    className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-md transition-all text-left group cursor-pointer space-y-1.5 sm:space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                        <BookOpen className="w-4 h-4" />
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                      <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      <h4 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
                         {deptName}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
-                        <Users className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                      <p className="text-[9.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                        <Users className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-600 dark:text-blue-400" />
                         <span>Browse Scholars</span>
                       </p>
                     </div>

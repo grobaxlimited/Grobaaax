@@ -127,42 +127,42 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
   return (
     <div
       id="edit-post-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto"
     >
       <div
         id="edit-post-modal-container"
-        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6 my-auto"
+        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3.5 sm:p-6 my-auto"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">Edit Post</h3>
-              <p className="text-[11px] text-slate-400">Update content, tags, or picture attachment</p>
+              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">Edit Post</h3>
+              <p className="text-[10px] sm:text-[11px] text-slate-400">Update content, tags, or picture attachment</p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Author Details Preview */}
-        <div className="flex items-center gap-3 mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2.5 sm:gap-3 mt-3 sm:mt-4 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
           <img
             src={post.author.avatar}
             alt={post.author.name}
             loading="lazy"
             decoding="async"
-            className="w-10 h-10 rounded-full object-cover border border-blue-900/30 shrink-0"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-blue-900/30 shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <div className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5 flex-wrap">
+            <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
               <UserBadgeItem
                 name={post.author.name}
                 verified={post.author.verified !== false}
@@ -191,19 +191,19 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-3 sm:mt-4 space-y-3 sm:space-y-4">
           {/* Post Content */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Post Content
             </label>
             <textarea
               id="edit-post-content-input"
-              rows={4}
+              rows={3}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="What academic insight, question, or Grobaax competition update do you want to share?"
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600 focus:outline-hidden resize-none leading-relaxed"
+              className="w-full p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:outline-hidden resize-none leading-relaxed"
             />
           </div>
 

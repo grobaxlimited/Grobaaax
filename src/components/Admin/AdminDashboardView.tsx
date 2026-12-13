@@ -82,21 +82,21 @@ export function AdminDashboardView({ onNavigateTab }: AdminDashboardProps) {
   return (
     <div className="space-y-6">
       {/* Super Admin Welcome Banner */}
-      <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-blue-950 via-slate-900 to-blue-950 text-white shadow-2xl border border-blue-500/30 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-950 via-slate-900 to-blue-950 text-white shadow-2xl border border-blue-500/30 relative overflow-hidden">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-6">
           <div>
-            <div className="flex items-center space-x-3 mb-2">
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-blue-500/30 text-blue-200 border border-blue-400/30 uppercase tracking-widest flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Primary Super Admin Control Center
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-black bg-blue-500/30 text-blue-200 border border-blue-400/30 uppercase tracking-widest flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" /> Primary Super Admin Control Center
               </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono bg-slate-800 text-blue-300 border border-blue-500/20">
+              <span className="px-2 py-0.5 rounded-md text-[10px] tabular-nums bg-slate-800 text-blue-300 border border-blue-500/20 truncate max-w-full">
                 UID: {activeAdminUid}
               </span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="text-lg sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
               {activeAdminName}'s Master Administration System
             </h1>
-            <p className="text-blue-200 text-sm mt-2 max-w-2xl">
+            <p className="text-blue-200 text-xs sm:text-sm mt-1.5 sm:mt-2 max-w-2xl">
               Connected to existing Grobaax Firebase backend. Monitor platform vitals, user wallets, institutional competitions, and role permissions.
             </p>
           </div>
@@ -125,21 +125,21 @@ export function AdminDashboardView({ onNavigateTab }: AdminDashboardProps) {
       </div>
 
       {/* Vitals Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <div
           onClick={() => onNavigateTab('users')}
-          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-500 transition cursor-pointer group"
+          className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-500 transition cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Users</span>
-            <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition">
-              <Users className="w-5 h-5" />
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Users</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition">
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          <div className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5 sm:mt-2 tabular-nums">
             {userCount.toLocaleString()}
           </div>
-          <div className="flex items-center space-x-1 text-xs text-emerald-500 font-semibold mt-2">
+          <div className="flex items-center space-x-1 text-[11px] sm:text-xs text-emerald-500 font-semibold mt-1.5 sm:mt-2">
             <TrendingUp className="w-3.5 h-3.5" />
             <span>Synced with Firebase</span>
           </div>
@@ -147,66 +147,66 @@ export function AdminDashboardView({ onNavigateTab }: AdminDashboardProps) {
 
         <div
           onClick={() => onNavigateTab('wallet')}
-          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-500 transition cursor-pointer group"
+          className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-500 transition cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total GP Balance</span>
-            <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 group-hover:scale-110 transition">
-              <Wallet className="w-5 h-5" />
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Total GP Balance</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-amber-500/10 text-amber-500 group-hover:scale-110 transition">
+              <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-amber-500 mt-2">
+          <div className="text-xl sm:text-3xl font-extrabold text-amber-500 mt-1.5 sm:mt-2 tabular-nums">
             {totalGpCirculation.toLocaleString()} GP
           </div>
-          <div className="text-xs text-slate-400 font-medium mt-2">
+          <div className="text-[11px] sm:text-xs text-slate-400 font-medium mt-1.5 sm:mt-2">
             Live Circulation across user wallets
           </div>
         </div>
 
         <div
           onClick={() => onNavigateTab('withdrawals')}
-          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-rose-500 transition cursor-pointer group"
+          className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-rose-500 transition cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Withdrawals</span>
-            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-500 group-hover:scale-110 transition">
-              <AlertCircle className="w-5 h-5" />
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Withdrawals</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/10 text-rose-500 group-hover:scale-110 transition">
+              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          <div className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5 sm:mt-2 tabular-nums">
             {pendingWithdrawalsCount}
           </div>
-          <div className="text-xs text-rose-500 font-semibold mt-2">
+          <div className="text-[11px] sm:text-xs text-rose-500 font-semibold mt-1.5 sm:mt-2">
             Requires Manager Review
           </div>
         </div>
 
         <div
           onClick={() => onNavigateTab('managers')}
-          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-500 transition cursor-pointer group"
+          className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-500 transition cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Managers</span>
-            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 group-hover:scale-110 transition">
-              <ShieldCheck className="w-5 h-5" />
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Active Managers</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 group-hover:scale-110 transition">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          <div className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5 sm:mt-2 tabular-nums">
             {managerCount}
           </div>
-          <div className="text-xs text-indigo-400 font-semibold mt-2">
+          <div className="text-[11px] sm:text-xs text-indigo-400 font-semibold mt-1.5 sm:mt-2">
             Assigned RBAC Roles
           </div>
         </div>
       </div>
 
       {/* Quick Access Shortcuts Grid */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-          <Layers className="w-5 h-5 text-blue-500" /> Quick Administrative Control Modules
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3 sm:mb-4 flex items-center gap-2">
+          <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" /> Quick Administrative Control Modules
         </h3>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
           { [
             { label: 'User Accounts', tab: 'users', icon: Users, color: 'text-blue-500 bg-blue-500/10' },
             { label: 'School Blogs', tab: 'school_blogs', icon: Newspaper, color: 'text-blue-600 bg-blue-500/10' },

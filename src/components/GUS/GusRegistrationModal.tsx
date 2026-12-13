@@ -51,34 +51,34 @@ export const GusRegistrationModal: React.FC<GusRegistrationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-slate-900 border border-cyan-500/30 rounded-3xl shadow-2xl overflow-hidden text-white my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto animate-fadeIn">
+      <div className="relative w-full max-w-lg bg-slate-900 border border-cyan-500/30 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden text-white my-auto">
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-cyan-950 via-slate-900 to-slate-950 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
-              <Trophy className="w-5 h-5 text-cyan-400" />
+        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-cyan-950 via-slate-900 to-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
+              <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <Badge variant="cyan" size="sm">
                   GUS Protocol
                 </Badge>
-                <span className="text-[10px] text-cyan-400 font-mono font-bold">LIVE REGISTRATION</span>
+                <span className="text-[9px] sm:text-[10px] text-cyan-400 font-bold">LIVE REGISTRATION</span>
               </div>
-              <h3 className="text-base font-black tracking-tight">{season.title}</h3>
+              <h3 className="text-sm sm:text-base font-black tracking-tight truncate">{season.title}</h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[75vh] overflow-y-auto">
           {/* User Qualification Preview */}
           <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
             <div className="flex items-center justify-between text-xs">
@@ -140,7 +140,7 @@ export const GusRegistrationModal: React.FC<GusRegistrationModalProps> = ({
               <p className="text-xs text-slate-300">
                 Your place is secured. Make sure to be in the GUS Arena when the server competition clock starts.
               </p>
-              <p className="text-[10px] font-mono text-emerald-300">
+              <p className="text-[10px] text-emerald-300 tabular-nums">
                 Registered ID: {currentUser.id} • Status: ACTIVE
               </p>
             </div>

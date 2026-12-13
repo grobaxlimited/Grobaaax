@@ -78,8 +78,8 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
+      <div className="max-w-xl w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
@@ -123,7 +123,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
                 type="number"
                 value={timeLimit}
                 onChange={e => setTimeLimit(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
           </div>
@@ -135,7 +135,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
                 type="number"
                 value={roundNum}
                 onChange={e => setRoundNum(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
 
@@ -145,7 +145,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
                 type="number"
                 value={qOrder}
                 onChange={e => setQOrder(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
               type="text"
               value={correctAnswer}
               onChange={e => setCorrectAnswer(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-xl text-emerald-600 dark:text-emerald-400 font-mono font-black"
+              className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-xl text-emerald-600 dark:text-emerald-400 tabular-nums font-black"
             />
           </div>
 
@@ -189,7 +189,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
                 type="number"
                 value={activeCount}
                 onChange={e => setActiveCount(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold text-emerald-500"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold text-emerald-500"
               />
             </div>
 
@@ -199,7 +199,7 @@ export const GusLiveEditModal: React.FC<GusLiveEditModalProps> = ({
                 type="number"
                 value={elimCount}
                 onChange={e => setElimCount(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold text-rose-500"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold text-rose-500"
               />
             </div>
           </div>
@@ -304,8 +304,8 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
+      <div className="max-w-lg w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-blue-600/10 text-blue-600">
@@ -347,7 +347,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
                 disabled={!!editingParticipant}
                 onChange={e => setUserId(e.target.value)}
                 placeholder="e.g. samuel_ade"
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono disabled:opacity-60"
+                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums disabled:opacity-60"
               />
             </div>
           </div>
@@ -430,7 +430,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
                 type="number"
                 value={currentRound}
                 onChange={e => setCurrentRound(Number(e.target.value))}
-                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-mono font-bold"
+                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums font-bold"
               />
             </div>
             <div className="space-y-1">
@@ -439,7 +439,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
                 type="number"
                 value={currentQuestion}
                 onChange={e => setCurrentQuestion(Number(e.target.value))}
-                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-mono font-bold"
+                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums font-bold"
               />
             </div>
             <div className="space-y-1">
@@ -448,7 +448,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
                 type="number"
                 value={correctAnswers}
                 onChange={e => setCorrectAnswers(Number(e.target.value))}
-                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-mono font-bold text-emerald-500"
+                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums font-bold text-emerald-500"
               />
             </div>
             <div className="space-y-1">
@@ -457,7 +457,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
                 type="number"
                 value={incorrectAnswers}
                 onChange={e => setIncorrectAnswers(Number(e.target.value))}
-                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-mono font-bold text-rose-500"
+                className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums font-bold text-rose-500"
               />
             </div>
           </div>
@@ -485,7 +485,7 @@ export const GusParticipantModal: React.FC<GusParticipantModalProps> = ({
               value={prizeAwardedGP}
               onChange={e => setPrizeAwardedGP(Number(e.target.value))}
               placeholder="0"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold text-amber-500"
+              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold text-amber-500"
             />
           </div>
 
@@ -576,8 +576,8 @@ export const GusPrizeTierModal: React.FC<GusPrizeTierModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
+      <div className="max-w-md w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
@@ -606,7 +606,7 @@ export const GusPrizeTierModal: React.FC<GusPrizeTierModalProps> = ({
                 type="number"
                 value={position}
                 onChange={e => setPosition(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
 
@@ -616,7 +616,7 @@ export const GusPrizeTierModal: React.FC<GusPrizeTierModalProps> = ({
                 type="number"
                 value={percentage}
                 onChange={e => handlePercentageChange(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
           </div>
@@ -638,7 +638,7 @@ export const GusPrizeTierModal: React.FC<GusPrizeTierModalProps> = ({
               type="number"
               value={gpAmount}
               onChange={e => setGpAmount(Number(e.target.value))}
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-black text-amber-500"
+              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-black text-amber-500"
             />
           </div>
 
@@ -739,8 +739,8 @@ export const GusWinnerModal: React.FC<GusWinnerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
+      <div className="max-w-md w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
@@ -781,7 +781,7 @@ export const GusWinnerModal: React.FC<GusWinnerModalProps> = ({
                 value={userId}
                 onChange={e => setUserId(e.target.value)}
                 placeholder="e.g. user_ebuka"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
               />
             </div>
           </div>
@@ -815,7 +815,7 @@ export const GusWinnerModal: React.FC<GusWinnerModalProps> = ({
                 type="number"
                 value={position}
                 onChange={e => setPosition(Number(e.target.value))}
-                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
 
@@ -825,7 +825,7 @@ export const GusWinnerModal: React.FC<GusWinnerModalProps> = ({
                 type="number"
                 value={gpAwarded}
                 onChange={e => setGpAwarded(Number(e.target.value))}
-                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-black text-amber-500"
+                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-black text-amber-500"
               />
             </div>
 
@@ -835,7 +835,7 @@ export const GusWinnerModal: React.FC<GusWinnerModalProps> = ({
                 type="number"
                 value={finalScore}
                 onChange={e => setFinalScore(Number(e.target.value))}
-                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
               />
             </div>
           </div>
@@ -904,7 +904,7 @@ export const GusResetConfirmModal: React.FC<GusResetConfirmModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
+      <div className="max-w-md w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2.5 text-rose-500">
             <ShieldAlert className="w-5 h-5" />
@@ -1012,7 +1012,7 @@ export const GusConcludeConfirmModal: React.FC<GusConcludeConfirmModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
+      <div className="max-w-md w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2.5 text-amber-500">
             <Trophy className="w-5 h-5" />
@@ -1037,15 +1037,15 @@ export const GusConcludeConfirmModal: React.FC<GusConcludeConfirmModalProps> = (
           <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span>Total Prize Pool:</span>
-              <strong className="font-mono text-sm">{prizePoolGP.toLocaleString()} GP</strong>
+              <strong className="tabular-nums text-sm">{prizePoolGP.toLocaleString()} GP</strong>
             </div>
             <div className="flex justify-between items-center text-xs">
               <span>Surviving Grandmasters:</span>
-              <strong className="font-mono text-sm">{activeSurvivorsCount} Scholars</strong>
+              <strong className="tabular-nums text-sm">{activeSurvivorsCount} Scholars</strong>
             </div>
             <div className="flex justify-between items-center text-xs pt-1.5 border-t border-amber-500/20 font-bold">
               <span>Estimated GP per Champion:</span>
-              <strong className="font-mono text-base text-amber-500">
+              <strong className="tabular-nums text-base text-amber-500">
                 {estimatedPerWinner.toLocaleString()} GP
               </strong>
             </div>
@@ -1128,7 +1128,7 @@ export const GusConfirmDialog: React.FC<GusConfirmDialogProps> = ({
       : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/20';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
       <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl text-slate-900 dark:text-white">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
@@ -1242,7 +1242,7 @@ export const GusBulkDeleteQuestionsModal: React.FC<GusBulkDeleteQuestionsModalPr
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
+      <div className="max-w-lg w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl text-slate-900 dark:text-white">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
@@ -1302,7 +1302,7 @@ export const GusBulkDeleteQuestionsModal: React.FC<GusBulkDeleteQuestionsModalPr
                     </span>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-rose-500/20 text-rose-600 dark:text-rose-400">
+                <span className="px-2.5 py-1 rounded-full text-xs tabular-nums font-black bg-rose-500/20 text-rose-600 dark:text-rose-400">
                   {selectedCount} Selected
                 </span>
               </label>
@@ -1332,7 +1332,7 @@ export const GusBulkDeleteQuestionsModal: React.FC<GusBulkDeleteQuestionsModalPr
                   </span>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-slate-200 dark:bg-slate-700">
+              <span className="px-2.5 py-1 rounded-full text-xs tabular-nums font-black bg-slate-200 dark:bg-slate-700">
                 {roundCount} Questions
               </span>
             </label>
@@ -1361,7 +1361,7 @@ export const GusBulkDeleteQuestionsModal: React.FC<GusBulkDeleteQuestionsModalPr
                   </span>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-slate-200 dark:bg-slate-700">
+              <span className="px-2.5 py-1 rounded-full text-xs tabular-nums font-black bg-slate-200 dark:bg-slate-700">
                 {seasonCount} Questions
               </span>
             </label>
@@ -1390,7 +1390,7 @@ export const GusBulkDeleteQuestionsModal: React.FC<GusBulkDeleteQuestionsModalPr
                   </span>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-rose-500/20 text-rose-600 dark:text-rose-400">
+              <span className="px-2.5 py-1 rounded-full text-xs tabular-nums font-black bg-rose-500/20 text-rose-600 dark:text-rose-400">
                 {totalBankCount} Total
               </span>
             </label>

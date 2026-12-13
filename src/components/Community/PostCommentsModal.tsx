@@ -194,21 +194,21 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
   return (
     <div
       id="post-threaded-comments-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4 md:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
     >
       <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col h-[92vh] max-h-[92vh] overflow-hidden">
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shrink-0 z-10">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-              <MessageSquare className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shrink-0 z-10">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-base tracking-tight">
                   Threaded Discussion
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
+                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
                   {totalCommentsCount} {totalCommentsCount === 1 ? 'response' : 'responses'}
                 </span>
               </div>
@@ -218,21 +218,21 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               onClick={handleCopyPostLink}
-              className="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+              className="p-1.5 sm:p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
               title="Share Discussion"
             >
-              <Share2 className="w-4 h-4" />
+              <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden md:inline">Share</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+              className="p-1.5 sm:p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
               title="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>
@@ -251,10 +251,10 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
           className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 scroll-smooth"
         >
           {/* Main Original Post Spotlight */}
-          <div className="p-4 sm:p-6 bg-slate-50/70 dark:bg-slate-950/40 space-y-3.5">
+          <div className="p-3 sm:p-6 bg-slate-50/70 dark:bg-slate-950/40 space-y-2.5 sm:space-y-3.5">
             {/* Post Author Bar */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
+            <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+              <div className="flex items-start gap-2.5 sm:gap-3">
                 <div className="relative">
                   <img
                     src={
@@ -264,17 +264,17 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                     alt={post.author.name}
                     loading="lazy"
                     decoding="async"
-                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover ring-2 ring-blue-500/20 border border-slate-200 dark:border-slate-700 shadow-sm"
+                    className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl object-cover ring-2 ring-blue-500/20 border border-slate-200 dark:border-slate-700 shadow-sm"
                   />
                   {post.author.isRepresentative && (
-                    <span className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded-md bg-amber-500 text-slate-950 text-[8px] font-black uppercase tracking-wider shadow-xs">
+                    <span className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded-md bg-amber-500 text-slate-950 text-[7px] sm:text-[8px] font-black uppercase tracking-wider shadow-xs">
                       REP
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                     <UserBadgeItem
                       name={post.author.name}
                       verified={post.author.verified !== false}
@@ -289,14 +289,14 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                       role={post.author.role}
                       isStaffOrAdmin={post.author.isStaffOrAdmin}
                       isCommunityManager={post.author.isCommunityManager}
-                      size="md"
+                      size="sm"
                     />
-                    <span className="text-xs text-slate-400 font-medium">
+                    <span className="text-[10px] sm:text-xs text-slate-400 font-medium">
                       @{post.author.username}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
                       {post.author.institution || 'Grobaax Scholar'}
                     </span>
@@ -314,7 +314,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                     )}
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
+                      <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-slate-400" />
                       {post.timestamp}
                     </span>
                   </div>
@@ -323,7 +323,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
             </div>
 
             {/* Post Content */}
-            <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-normal whitespace-pre-wrap selection:bg-blue-500/20">
+            <p className="text-xs sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-normal whitespace-pre-wrap selection:bg-blue-500/20">
               {post.content}
             </p>
 
@@ -396,15 +396,15 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
           </div>
 
           {/* Discussion Threads Filter & Controls Bar */}
-          <div className="px-4 sm:px-6 py-3 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+          <div className="px-3 sm:px-6 py-2.5 sm:py-3 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-10 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300">
                 Sort by:
               </span>
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 sm:p-1 rounded-xl">
                 <button
                   onClick={() => setSortBy('newest')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold transition cursor-pointer ${
                     sortBy === 'newest'
                       ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-xs'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -414,7 +414,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                 </button>
                 <button
                   onClick={() => setSortBy('top')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold transition cursor-pointer ${
                     sortBy === 'top'
                       ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-xs'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -424,7 +424,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                 </button>
                 <button
                   onClick={() => setSortBy('oldest')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold transition cursor-pointer ${
                     sortBy === 'oldest'
                       ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-xs'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -443,25 +443,25 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder="Search in thread..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             )}
           </div>
 
           {/* Comment Threads List */}
-          <div className="p-4 sm:p-6 space-y-6">
+          <div className="p-3 sm:p-6 space-y-3.5 sm:space-y-6">
             {filteredAndSortedTopComments.length === 0 ? (
-              <div className="text-center py-12 px-4 space-y-3">
-                <div className="w-14 h-14 rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center mx-auto shadow-inner">
-                  <MessageSquare className="w-7 h-7" />
+              <div className="text-center py-8 sm:py-12 px-3 sm:px-4 space-y-2 sm:space-y-3">
+                <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl sm:rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center mx-auto shadow-inner">
+                  <MessageSquare className="w-5 h-5 sm:w-7 sm:h-7" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
                   {searchFilter
                     ? 'No comments match your search'
                     : 'No responses in this thread yet'}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                   {searchFilter
                     ? 'Try adjusting your search keywords or clear the filter.'
                     : 'Be the first scholar to start the conversation! Share your insights below.'}
@@ -488,10 +488,10 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                   <div
                     key={topComment.id}
                     id={`comment-thread-${topComment.id}`}
-                    className="space-y-3 group"
+                    className="space-y-2.5 sm:space-y-3 group"
                   >
                     {/* Top Level Comment Item */}
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5 transition hover:border-slate-300 dark:hover:border-slate-600">
+                    <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2 sm:space-y-2.5 transition hover:border-slate-300 dark:hover:border-slate-600">
                       {/* Comment Header */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
@@ -753,13 +753,13 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
         </div>
 
         {/* Bottom Thread Composer */}
-        <div className="border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 sm:p-4 shrink-0 space-y-2.5 z-10">
+        <div className="border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-2.5 sm:p-4 shrink-0 space-y-2 z-10">
           {/* Active Reply Banner */}
           {replyTarget && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200 animate-in fade-in slide-in-from-bottom-1">
-              <div className="flex items-center gap-2">
-                <CornerDownRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>
+            <div className="flex items-center justify-between px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[11px] sm:text-xs text-blue-900 dark:text-blue-200 animate-in fade-in slide-in-from-bottom-1">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <CornerDownRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="truncate">
                   Replying directly to{' '}
                   <strong className="font-extrabold">{replyTarget.authorName}</strong>{' '}
                   <span className="text-blue-500">(@{replyTarget.authorUsername})</span>
@@ -767,7 +767,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
               </div>
               <button
                 onClick={() => setReplyTarget(null)}
-                className="p-1 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg text-blue-600 dark:text-blue-400 transition cursor-pointer"
+                className="p-1 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg text-blue-600 dark:text-blue-400 transition cursor-pointer shrink-0"
                 title="Cancel reply"
               >
                 <X className="w-3.5 h-3.5" />
@@ -777,13 +777,13 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
 
           {/* Quick Emoji Bar */}
           {showEmojiPicker && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar animate-in fade-in">
+            <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 no-scrollbar animate-in fade-in">
               {quickEmojis.map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
                   onClick={() => setCommentText((prev) => prev + emoji)}
-                  className="px-2.5 py-1 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-500/20 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                  className="px-2 sm:px-2.5 py-1 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-500/20 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
                 >
                   {emoji}
                 </button>
@@ -792,7 +792,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
           )}
 
           {/* Main Input Composer Form */}
-          <form onSubmit={handleSend} className="flex items-end gap-2 sm:gap-3">
+          <form onSubmit={handleSend} className="flex items-end gap-1.5 sm:gap-3">
             <img
               src={
                 currentUser.avatar ||
@@ -814,9 +814,9 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
                 placeholder={
                   replyTarget
                     ? `Reply to @${replyTarget.authorUsername}...`
-                    : 'Share your scholar insight or question in this thread... (Press Enter to post)'
+                    : 'Share your insight or question... (Enter)'
                 }
-                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:bg-white dark:focus:bg-slate-800 transition resize-none min-h-[44px] max-h-32"
+                className="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:bg-white dark:focus:bg-slate-800 transition resize-none min-h-[38px] sm:min-h-[44px] max-h-32"
               />
             </div>
 
@@ -824,22 +824,22 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({ post, onCl
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker((prev) => !prev)}
-                className={`p-2 rounded-xl transition cursor-pointer ${
+                className={`p-1.5 sm:p-2 rounded-xl transition cursor-pointer ${
                   showEmojiPicker
                     ? 'bg-amber-500/20 text-amber-500'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
                 title="Insert Emoji"
               >
-                <Smile className="w-5 h-5" />
+                <Smile className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
               <button
                 type="submit"
                 disabled={!commentText.trim()}
-                className="px-4 py-2.5 bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 hover:from-blue-900 hover:to-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm rounded-2xl flex items-center gap-1.5 cursor-pointer transition shadow-md shadow-blue-950/30"
+                className="px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 hover:from-blue-900 hover:to-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm rounded-xl sm:rounded-2xl flex items-center gap-1.5 cursor-pointer transition shadow-md shadow-blue-950/30"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">
                   {replyTarget ? 'Reply' : 'Respond'}
                 </span>

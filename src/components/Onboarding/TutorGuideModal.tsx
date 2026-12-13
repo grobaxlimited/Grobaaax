@@ -263,37 +263,37 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
       <div
         id="grobaax-tutor-guide-card"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-slate-900 dark:text-white"
+        className="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-slate-900 dark:text-white"
       >
         {/* Top Header */}
-        <div className="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#0d3fa8] via-[#104ec7] to-[#1c64e6] text-white flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-[#ffbe1a]" />
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-gradient-to-r from-[#0d3fa8] via-[#104ec7] to-[#1c64e6] text-white flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffbe1a]" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-amber-300">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-amber-300">
                   Interactive Tutor Guide
                 </span>
-                <span className="text-[10px] font-bold text-blue-100/80">
+                <span className="text-[9px] sm:text-[10px] font-bold text-blue-100/80 tabular-nums">
                   • Step {currentStep + 1} of {totalSteps}
                 </span>
               </div>
               <h2
                 id="tutor-guide-title"
-                className="text-sm sm:text-base font-black tracking-tight truncate"
+                className="text-xs sm:text-base font-black tracking-tight truncate"
               >
                 {activeStep.title}
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="min-h-[32px] sm:min-h-[38px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
               title={isPlaying ? 'Pause animation' : 'Play animation'}
             >
               {isPlaying ? (
@@ -313,16 +313,16 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close Tutor Guide"
-              className="min-h-[38px] min-w-[38px] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
+              className="min-h-[32px] min-w-[32px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
               title="Close Tutor Guide (reopen anytime via Tutor Guide button)"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>
 
         {/* Step Navigation Strip */}
-        <div className="px-4 sm:px-6 py-2 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {steps.map((step, idx) => {
             const StepIcon = step.icon;
             const isCurrent = idx === currentStep;
@@ -331,7 +331,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
                 key={step.id}
                 type="button"
                 onClick={() => setCurrentStep(idx)}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
+                className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-[11px] font-bold whitespace-nowrap flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 ${
                   isCurrent
                     ? 'bg-blue-600 text-white shadow-sm'
                     : idx < currentStep
@@ -339,7 +339,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <StepIcon className="w-3.5 h-3.5 shrink-0" />
+                <StepIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                 <span>
                   {idx + 1}. {step.shortLabel}
                 </span>
@@ -349,35 +349,35 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
         </div>
 
         {/* Main Body: Two-Zone Interactive Sandbox Layout */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
             {/* Left / Top Zone: Animated Interactive Visual Stage (7 cols on lg) */}
             <div className="lg:col-span-7 flex flex-col">
               {activeStep.renderScene(isPlaying)}
             </div>
 
             {/* Right / Bottom Zone: Concept Deck & Controls (5 cols on lg) */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="text-[11px] font-black tracking-wider uppercase text-blue-600 dark:text-blue-400">
+            <div className="lg:col-span-5 flex flex-col justify-between space-y-3 sm:space-y-4">
+              <div className="space-y-2 sm:space-y-3">
+                <div className="text-[10px] sm:text-[11px] font-black tracking-wider uppercase text-blue-600 dark:text-blue-400">
                   {activeStep.category}
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
+                <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
                   {activeStep.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {activeStep.summary}
                 </p>
 
-                <ul className="space-y-2 pt-1">
+                <ul className="space-y-1.5 sm:space-y-2 pt-0.5 sm:pt-1">
                   {activeStep.bullets.map((line, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200 leading-snug"
+                      className="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-700 dark:text-slate-200 leading-snug"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0 mt-0.5" />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -388,7 +388,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
                 <button
                   type="button"
                   onClick={activeStep.onAction}
-                  className="w-full py-2.5 px-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] sm:text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <span>Try It Now: {activeStep.actionLabel}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -399,19 +399,19 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
         </div>
 
         {/* Footer Controls */}
-        <div className="px-4 sm:px-6 py-3.5 bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrev}
               disabled={currentStep === 0}
-              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`min-h-[34px] sm:min-h-[42px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition cursor-pointer ${
                 currentStep === 0
                   ? 'opacity-40 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500'
                   : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
               }`}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Back</span>
             </button>
 
@@ -425,17 +425,17 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
           </div>
 
           {/* Center Progress Dots */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {steps.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setCurrentStep(idx)}
                 aria-label={`Step ${idx + 1}: ${s.shortLabel}`}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
                   idx === currentStep
-                    ? 'w-6 bg-blue-600'
-                    : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
+                    ? 'w-5 sm:w-6 bg-blue-600'
+                    : 'w-1.5 sm:w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
                 }`}
               />
             ))}
@@ -444,10 +444,10 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
           <button
             type="button"
             onClick={handleNext}
-            className="min-h-[42px] px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition cursor-pointer"
+            className="min-h-[34px] sm:min-h-[42px] px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white text-[11px] sm:text-xs font-black flex items-center gap-1 sm:gap-1.5 shadow-md shadow-blue-600/25 transition cursor-pointer"
           >
             <span>{currentStep < totalSteps - 1 ? 'Next Step' : 'Done · Start Exploring'}</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
         </div>
       </div>

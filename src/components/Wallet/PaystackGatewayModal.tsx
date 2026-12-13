@@ -659,20 +659,20 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
           </div>
 
           {/* Amount & Plan Banner */}
-          <div className="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] text-slate-400 font-medium">Subscription Upgrade:</div>
-              <div className="text-sm font-bold text-white flex items-center gap-1.5">
-                <span>{planName}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-medium">
+          <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-slate-700/60 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[9.5px] sm:text-[11px] text-slate-400 font-medium">Subscription Upgrade:</div>
+              <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 flex-wrap">
+                <span className="truncate">{planName}</span>
+                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-medium whitespace-nowrap tabular-nums">
                   {plan.durationValue} {plan.durationUnit}
                 </span>
               </div>
             </div>
 
-            <div className="text-right">
-              <div className="text-[11px] text-slate-400 font-medium">Total Payable:</div>
-              <div className="text-xl font-black text-[#00C3F7]">
+            <div className="text-right shrink-0">
+              <div className="text-[9.5px] sm:text-[11px] text-slate-400 font-medium">Total Payable:</div>
+              <div className="text-base sm:text-xl font-black text-[#00C3F7] tabular-nums">
                 ₦{planPrice.toLocaleString()}.00
               </div>
             </div>
@@ -688,15 +688,15 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                 setActiveChannel('transfer');
                 setErrorMsg('');
               }}
-              className={`flex-1 py-3 px-2 text-xs font-bold flex items-center justify-center gap-1.5 transition border-b-2 cursor-pointer ${
+              className={`flex-1 py-2 sm:py-3 px-1.5 sm:px-2 text-[10.5px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition border-b-2 cursor-pointer whitespace-nowrap ${
                 activeChannel === 'transfer'
                   ? 'border-[#00C3F7] text-[#00C3F7] bg-blue-50/60 dark:bg-blue-950/40'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <Building2 className="w-3.5 h-3.5" />
+              <Building2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               <span>Bank Transfer</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="text-[8px] sm:text-[9px] px-1 sm:px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                 Instant
               </span>
             </button>
@@ -707,13 +707,13 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                 setActiveChannel('card');
                 setErrorMsg('');
               }}
-              className={`flex-1 py-3 px-2 text-xs font-bold flex items-center justify-center gap-1.5 transition border-b-2 cursor-pointer ${
+              className={`flex-1 py-2 sm:py-3 px-1.5 sm:px-2 text-[10.5px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition border-b-2 cursor-pointer whitespace-nowrap ${
                 activeChannel === 'card'
                   ? 'border-[#00C3F7] text-[#00C3F7] bg-blue-50/60 dark:bg-blue-950/40'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <CreditCard className="w-3.5 h-3.5" />
+              <CreditCard className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               <span>Card</span>
             </button>
 
@@ -723,20 +723,20 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                 setActiveChannel('ussd');
                 setErrorMsg('');
               }}
-              className={`flex-1 py-3 px-2 text-xs font-bold flex items-center justify-center gap-1.5 transition border-b-2 cursor-pointer ${
+              className={`flex-1 py-2 sm:py-3 px-1.5 sm:px-2 text-[10.5px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition border-b-2 cursor-pointer whitespace-nowrap ${
                 activeChannel === 'ussd'
                   ? 'border-[#00C3F7] text-[#00C3F7] bg-blue-50/60 dark:bg-blue-950/40'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <PhoneCall className="w-3.5 h-3.5" />
+              <PhoneCall className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               <span>USSD</span>
             </button>
           </div>
         )}
 
         {/* Modal Body */}
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3 sm:space-y-4 flex-1">
           {/* Error Message banner */}
           {errorMsg && (
             <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2.5 animate-in fade-in">
@@ -763,7 +763,7 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                   Your academic plan is now active with all multiplier boosts, verified badge, and priority privileges applied.
                 </p>
                 {reference && (
-                  <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                  <p className="text-[10.5px] sm:text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400 font-bold">
                     Transaction Ref: {reference}
                   </p>
                 )}
@@ -840,7 +840,7 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                         <div className="text-[10px] uppercase font-bold text-slate-400">
                           Account Number
                         </div>
-                        <div className="text-xl font-black font-mono tracking-widest text-[#00C3F7] mt-0.5">
+                        <div className="text-base sm:text-xl font-black tabular-nums tracking-wider text-[#00C3F7] mt-0.5">
                           {transferAccount.accountNumber}
                         </div>
                       </div>
@@ -854,16 +854,16 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                             });
                           }
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-[#00C3F7] hover:bg-[#00a8d6] text-[#011b33] text-xs font-black shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+                        className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#00C3F7] hover:bg-[#00a8d6] text-[#011b33] text-[10.5px] sm:text-xs font-black shadow-sm flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0"
                       >
                         {copiedAccount ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             <span>Copied!</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             <span>Copy Account</span>
                           </>
                         )}
@@ -871,19 +871,19 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                     </div>
 
                     {/* Account Name */}
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-slate-400 font-medium">Beneficiary Name:</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                    <div className="flex items-center justify-between text-[10.5px] sm:text-xs gap-2">
+                      <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium">Beneficiary Name:</span>
+                      <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
                         {transferAccount.accountName || 'PAYSTACK CHECKOUT'}
                       </span>
                     </div>
 
                     {/* Expiry & Auto-detection indicator */}
-                    <div className="pt-2 border-t border-blue-200/60 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                      <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                        <Clock className="w-3.5 h-3.5 text-amber-500" />
+                    <div className="pt-2 border-t border-blue-200/60 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
+                      <div className="flex items-center gap-1 sm:gap-1.5 text-slate-500 dark:text-slate-400">
+                        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                         <span>Valid for:</span>
-                        <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                        <span className="tabular-nums font-bold text-amber-600 dark:text-amber-400">
                           {formattedTime}
                         </span>
                       </div>
@@ -1042,35 +1042,35 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                       Paystack Secure Card Checkout
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-[#00C3F7] border border-blue-500/30">
+                  <span className="text-[9px] sm:text-[10px] tabular-nums px-1.5 sm:px-2 py-0.5 rounded bg-blue-500/20 text-[#00C3F7] border border-blue-500/30">
                     PCI-DSS Level 1
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-300 leading-relaxed">
+                <div className="text-[10.5px] sm:text-xs text-slate-300 leading-relaxed">
                   Pay securely using any Nigerian or international bank card. Supports <strong>Mastercard, Visa, and Verve</strong> with 3D-Secure bank OTP verification.
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] sm:text-xs">
                   <span className="text-slate-400">Total charge:</span>
-                  <span className="font-black text-base text-[#00C3F7]">
+                  <span className="font-black text-sm sm:text-base text-[#00C3F7] tabular-nums">
                     ₦{planPrice.toLocaleString()}.00
                   </span>
                 </div>
               </div>
 
               {/* Verified Billing Email */}
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#00C3F7]" />
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                    <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00C3F7]" />
                     <span>Billing & OTP Email</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold border border-emerald-500/20">
+                  <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[8.5px] sm:text-[9px] font-bold border border-emerald-500/20">
                     Linked
                   </span>
                 </div>
-                <div className="text-xs font-mono font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-[11px] sm:text-xs font-bold text-slate-900 dark:text-white truncate">
                   {email}
                 </div>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">
@@ -1200,7 +1200,7 @@ const PaystackGatewayModalInner: React.FC<PaystackGatewayModalProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Dial this USSD code on your registered mobile number:
                 </div>
-                <div className="text-lg font-mono font-black tracking-wider text-[#00C3F7]">
+                <div className="text-base sm:text-lg tabular-nums font-black tracking-wider text-[#00C3F7]">
                   {ussdCodes[selectedUssdBank]?.code || `*737*50*${plan.priceNaira}#`}
                 </div>
                 <button
@@ -1317,7 +1317,7 @@ class PaystackModalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoun
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
               <div className="font-semibold text-slate-800 dark:text-slate-200">{name}</div>
-              <div className="font-mono text-[#00C3F7] font-bold">₦{price.toLocaleString()}.00</div>
+              <div className="tabular-nums text-[#00C3F7] font-bold">₦{price.toLocaleString()}.00</div>
             </div>
             <div className="space-y-2 pt-2">
               <button

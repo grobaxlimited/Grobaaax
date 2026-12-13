@@ -181,7 +181,7 @@ export function AdminPanelLayout({ onReturnToUserApp }: AdminPanelLayoutProps) {
             Your assigned administrative role (<span className="font-bold text-blue-600">{ROLE_LABELS[managerRole] || managerRole}</span>) does not have permission to access the <span className="font-bold">{activeTab}</span> section.
           </p>
           <p className="text-[11px] text-slate-400">
-            Contact the Primary Super Admin (<span className="font-mono">{PRIMARY_SUPER_ADMIN_UID}</span>) if you believe you require access to this module.
+            Contact the Primary Super Admin (<span className="tabular-nums">{PRIMARY_SUPER_ADMIN_UID}</span>) if you believe you require access to this module.
           </p>
           <button
             onClick={() => setActiveTab('dashboard')}
@@ -241,8 +241,8 @@ export function AdminPanelLayout({ onReturnToUserApp }: AdminPanelLayoutProps) {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased">
       {/* Top Navbar */}
       <header
-        className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm"
-        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+        className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-4 md:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-sm"
+        style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top, 0px))' }}
       >
         <div className="flex items-center space-x-3">
           <button
@@ -522,8 +522,8 @@ export function AdminPanelLayout({ onReturnToUserApp }: AdminPanelLayoutProps) {
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto p-2.5 sm:p-4 md:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             {renderActiveTabContent()}
           </div>
         </main>

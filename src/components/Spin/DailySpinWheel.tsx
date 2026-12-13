@@ -607,7 +607,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                         fill={slice.textColor}
                         fontSize={slice.amount === 50 ? '21' : '19'}
                         fontWeight="900"
-                        fontFamily="system-ui, -apple-system, sans-serif"
+                        fontFamily="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
                         textAnchor="middle"
                         dominantBaseline="central"
                         transform={`rotate(${i * sliceAngle}, ${textX}, ${textY})`}
@@ -695,7 +695,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                       : 'You Have Already Spun Today!'}
                   </h3>
                   {!canSpin && (
-                    <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[11px] font-mono font-bold border border-amber-400/30">
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[11px] tabular-nums font-bold border border-amber-400/30">
                       Next: {formattedCountdown}
                     </span>
                   )}
@@ -885,7 +885,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
               <div className="flex items-center justify-between pb-2 border-b border-slate-700">
                 <span className="text-slate-400">Reference ID:</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-amber-300 text-[11px]">
+                  <span className="tabular-nums text-amber-300 text-[11px]">
                     {wonTransaction?.transactionId || wonTransaction?.id || 'TX_SPIN_REF'}
                   </span>
                   <button
@@ -1004,7 +1004,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                         {tx.date || (tx.createdAt?.toDate ? tx.createdAt.toDate().toLocaleString() : 'Recent')}
                       </div>
 
-                      <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
+                      <div className="flex items-center gap-1 text-[10px] tabular-nums text-slate-400">
                         <span>Ref: {tx.transactionId || tx.id}</span>
                         <button
                           onClick={() => handleCopyTx(tx.transactionId || tx.id)}

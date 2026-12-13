@@ -107,7 +107,7 @@ export function AdminContactSupportView() {
   return (
     <div className="space-y-6 pb-24">
       {/* Top Header Banner */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 text-white flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl border border-blue-900/40">
+      <div className="p-3.5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 shadow-xl border border-blue-900/40">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
@@ -120,8 +120,8 @@ export function AdminContactSupportView() {
               </span>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2.5">
-            <Headphones className="w-6 h-6 text-blue-400 shrink-0" />
+          <h1 className="text-base sm:text-2xl font-black tracking-tight flex items-center gap-2">
+            <Headphones className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 shrink-0" />
             <span>Contact Channels & Student Support Configuration</span>
           </h1>
           <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
@@ -235,7 +235,7 @@ export function AdminContactSupportView() {
                   placeholder="+2348012345678 or 08012345678"
                   value={formData.whatsappNumber}
                   onChange={(e) => handleChange('whatsappNumber', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white tabular-nums"
                 />
                 <p className="text-[10px] text-slate-500">
                   International format (+234...) or local Nigerian format (080...).
@@ -342,7 +342,7 @@ export function AdminContactSupportView() {
                   placeholder="grobaxycompany@gmail.com or support@grobaax.com"
                   value={formData.supportEmail}
                   onChange={(e) => handleChange('supportEmail', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export function AdminContactSupportView() {
                   placeholder="+2348012345678 or 08012345678"
                   value={formData.phoneNumber}
                   onChange={(e) => handleChange('phoneNumber', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white tabular-nums"
                 />
               </div>
 

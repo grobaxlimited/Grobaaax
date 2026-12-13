@@ -60,7 +60,7 @@ export const PremiumPackageBadge: React.FC<{
   if (isArbiter) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8.5px] sm:text-[10px] font-black uppercase tracking-wide shadow-sm bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 text-amber-300 border border-amber-400/80 ring-1 ring-amber-400/40 whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8px] sm:text-[10px] font-black uppercase tracking-wide shadow-sm bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 text-amber-300 border border-amber-400/80 ring-1 ring-amber-400/40 whitespace-nowrap ${className}`}
         title="Official School Dome Arbiter 🛡️"
       >
         <Shield className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-amber-400 fill-amber-400 shrink-0" />
@@ -72,7 +72,7 @@ export const PremiumPackageBadge: React.FC<{
   if (isVip) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wide bg-[#ffd028] text-slate-950 border border-amber-300 shadow-2xs whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-wide bg-[#ffd028] text-slate-950 border border-amber-300 shadow-2xs whitespace-nowrap ${className}`}
         title={`Active VIP Scholar Package: ${tier}`}
       >
         <Crown className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-slate-950 fill-slate-950 shrink-0" />
@@ -84,7 +84,7 @@ export const PremiumPackageBadge: React.FC<{
   if (isFree) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wide bg-[#eaf3fc] dark:bg-[#1a2d4b] text-[#1877f2] dark:text-blue-300 border border-[#cfe2f8] dark:border-blue-800 shadow-2xs whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-wide bg-[#eaf3fc] dark:bg-[#1a2d4b] text-[#1877f2] dark:text-blue-300 border border-[#cfe2f8] dark:border-blue-800 shadow-2xs whitespace-nowrap ${className}`}
         title="Free Scholar Account"
       >
         <User className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-[#1877f2] dark:text-blue-300 shrink-0" />
@@ -101,7 +101,7 @@ export const PremiumPackageBadge: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wide shadow-2xs bg-[#1877f2] text-white whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-md sm:rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-wide shadow-2xs bg-[#1877f2] text-white whitespace-nowrap ${className}`}
       title={`Active Premium Package: ${tier}`}
     >
       <Sparkles className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-white shrink-0" />
@@ -177,14 +177,14 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
   const textSizeClass =
     size === 'xs'
-      ? 'text-[10.5px] sm:text-xs'
+      ? 'text-[9.5px] sm:text-xs'
       : size === 'sm'
-      ? 'text-[11px] sm:text-sm'
+      ? 'text-[10px] sm:text-sm'
       : size === 'lg'
-      ? 'text-sm sm:text-lg'
-      : 'text-xs sm:text-sm font-bold';
+      ? 'text-xs sm:text-lg'
+      : 'text-[10.5px] sm:text-sm font-bold';
 
-  const badgeIconSize = size === 'xs' ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : size === 'lg' ? 'w-4 h-4 sm:w-5 sm:h-5' : 'w-3.5 h-3.5 sm:w-4 sm:h-4';
+  const badgeIconSize = size === 'xs' ? 'w-2.5 h-2.5 sm:w-3.5 sm:h-3.5' : size === 'lg' ? 'w-3.5 h-3.5 sm:w-5 sm:h-5' : 'w-3 h-3 sm:w-4 sm:h-4';
 
   // Parse equipped badge robustly whether it is an object or string
   const parsedBadge = React.useMemo(() => {
@@ -215,7 +215,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
   if (!hasPremium) {
     return (
       <div className={`inline-flex flex-col ${className}`}>
-        <div className="inline-flex items-center gap-1.5 flex-wrap">
+        <div className="inline-flex items-center gap-1 flex-wrap">
           <span className={`font-bold text-slate-900 dark:text-slate-100 ${textSizeClass}`}>
             {name}
           </span>
@@ -225,7 +225,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
           {parsedBadge && (
             <span
-              className={`inline-flex items-center justify-center px-1 sm:px-1.5 py-[1px] sm:py-0.5 text-[10px] sm:text-xs rounded border shadow-2xs shrink-0 ${
+              className={`inline-flex items-center justify-center px-1 sm:px-1.5 py-[1px] sm:py-0.5 text-[9px] sm:text-xs rounded border shadow-2xs shrink-0 ${
                 parsedBadge.color
               } ${badgeClassName}`}
               title={`Equipped Honour: ${parsedBadge.title}`}
@@ -237,7 +237,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
         {/* Institution Line if requested */}
         {showInstitution && (institution || department) && (
-          <span className="text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+          <span className="text-[9px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
             {institution || 'Grobaax Scholar'}
             {department ? ` • ${department}` : ''}
           </span>
@@ -282,7 +282,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
         {/* Custom Equipped Badge if equipped (e.g. Apex Scholar, Dome Warlord) */}
         {parsedBadge && (
           <span
-            className={`inline-flex items-center justify-center px-1 sm:px-1.5 py-[1px] sm:py-0.5 text-[10px] sm:text-xs rounded border shadow-2xs shrink-0 ${
+            className={`inline-flex items-center justify-center px-1 sm:px-1.5 py-[1px] sm:py-0.5 text-[9px] sm:text-xs rounded border shadow-2xs shrink-0 ${
               parsedBadge.color
             } ${badgeClassName}`}
             title={`Equipped Honour: ${parsedBadge.title}`}
@@ -293,12 +293,12 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
         {/* Community Manager / Staff badges */}
         {isCm ? (
-          <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8.5px] sm:text-[10px] font-black bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40 flex items-center gap-0.5 sm:gap-1 shadow-xs whitespace-nowrap">
+          <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8px] sm:text-[10px] font-black bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40 flex items-center gap-0.5 sm:gap-1 shadow-xs whitespace-nowrap">
             <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-500" />
             <span>Community Manager</span>
           </span>
         ) : isStaff ? (
-          <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8.5px] sm:text-[10px] font-bold bg-[#0b1b36] text-white flex items-center gap-1 shadow-2xs whitespace-nowrap">
+          <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded text-[8px] sm:text-[10px] font-bold bg-[#0b1b36] text-white flex items-center gap-1 shadow-2xs whitespace-nowrap">
             <span>Staff / Admin</span>
           </span>
         ) : null}
@@ -306,7 +306,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
       {/* Institution Line if requested */}
       {showInstitution && (institution || department) && (
-        <span className="text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+        <span className="text-[9px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
           {institution || 'Grobaax Scholar'}
           {department ? ` • ${department}` : ''}
         </span>

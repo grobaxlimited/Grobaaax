@@ -119,21 +119,21 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Sub-Navigation Tabs */}
-      <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/60 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700/60 overflow-x-auto scrollbar-none">
         <button
           id="campus-conn-tab-received"
           type="button"
           onClick={() => setActiveTab('received')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'received'
               ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          <Inbox className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <Inbox className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
           <span>Received Requests</span>
           {received.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white animate-pulse">
+            <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-rose-500 text-white animate-pulse">
               {received.length}
             </span>
           )}
@@ -143,15 +143,15 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
           id="campus-conn-tab-sent"
           type="button"
           onClick={() => setActiveTab('sent')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'sent'
               ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          <Send className="w-4 h-4 text-blue-500" />
+          <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" />
           <span>Sent Requests</span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
             {sent.length}
           </span>
         </button>
@@ -160,15 +160,15 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
           id="campus-conn-tab-accepted"
           type="button"
           onClick={() => setActiveTab('accepted')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'accepted'
               ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
           <span>Connected Scholars</span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
             {accepted.length}
           </span>
         </button>
@@ -197,42 +197,42 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
               return (
                 <div
                   key={req.id}
-                  className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-3 shadow-xs hover:border-blue-500/30 transition-all"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-2.5 sm:gap-3 shadow-xs hover:border-blue-500/30 transition-all"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <img
                       src={req.senderAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${req.senderId}`}
                       alt={req.senderName}
                       loading="lazy"
                       decoding="async"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
+                        <span className="font-bold text-xs sm:text-base text-slate-900 dark:text-slate-100">
                           {req.senderName}
                         </span>
                         {showBlueBadge && (
                           <span title="Verified Scholar">
-                            <BadgeCheck className="w-4 h-4 text-blue-500 fill-blue-500/20 shrink-0" />
+                            <BadgeCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 fill-blue-500/20 shrink-0" />
                           </span>
                         )}
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 shrink-0" />
                         {displayTier === 'vip' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                             <Crown className="w-2.5 h-2.5 text-amber-500" /> VIP
                           </span>
                         )}
                         {displayTier === 'premium' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             <Gem className="w-2.5 h-2.5 text-blue-500" /> Premium
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+                      <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
                         {req.senderInstitution && (
-                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[11px]">
+                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[10px] sm:text-[11px]">
                             <Building2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{req.senderInstitution}</span>
                           </p>
@@ -251,25 +251,25 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-end">
                     <button
                       onClick={() => handleAccept(req)}
                       disabled={loadingId === req.id}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {loadingId === req.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
                       ) : (
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       )}
                       <span>Accept</span>
                     </button>
                     <button
                       onClick={() => handleReject(req)}
                       disabled={loadingId === req.id}
-                      className="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all active:scale-95 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] sm:text-xs font-bold transition-all active:scale-95 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       <span>Decline</span>
                     </button>
                   </div>
@@ -303,42 +303,42 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
               return (
                 <div
                   key={req.id}
-                  className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-3 shadow-xs hover:border-blue-500/30 transition-all"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-2.5 sm:gap-3 shadow-xs hover:border-blue-500/30 transition-all"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <img
                       src={req.recipientAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${req.recipientId}`}
                       alt={req.recipientName}
                       loading="lazy"
                       decoding="async"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
+                        <span className="font-bold text-xs sm:text-base text-slate-900 dark:text-slate-100">
                           {req.recipientName}
                         </span>
                         {showBlueBadge && (
                           <span title="Verified Scholar">
-                            <BadgeCheck className="w-4 h-4 text-blue-500 fill-blue-500/20 shrink-0" />
+                            <BadgeCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 fill-blue-500/20 shrink-0" />
                           </span>
                         )}
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 shrink-0" />
                         {displayTier === 'vip' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                             <Crown className="w-2.5 h-2.5 text-amber-500" /> VIP
                           </span>
                         )}
                         {displayTier === 'premium' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             <Gem className="w-2.5 h-2.5 text-blue-500" /> Premium
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+                      <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
                         {req.recipientInstitution && (
-                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[11px]">
+                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[10px] sm:text-[11px]">
                             <Building2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{req.recipientInstitution}</span>
                           </p>
@@ -357,28 +357,28 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="shrink-0 self-end sm:self-auto">
                     {req.status === 'PENDING' && (
-                      <span className="px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/30 text-xs font-bold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5" /> Pending
+                      <span className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/30 text-[11px] sm:text-xs font-bold flex items-center gap-1.5">
+                        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Pending
                       </span>
                     )}
                     {req.status === 'ACCEPTED' && (
                       <button
                         onClick={() => handleChat(req)}
                         disabled={loadingId === req.id}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                        className="px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
                       >
                         {loadingId === req.id ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
                         ) : (
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         )}
                         <span>Chat</span>
                       </button>
                     )}
                     {req.status === 'REJECTED' && (
-                      <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-bold">
+                      <span className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] sm:text-xs font-bold">
                         Declined
                       </span>
                     )}
@@ -422,42 +422,42 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
               return (
                 <div
                   key={req.id}
-                  className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-3 shadow-xs hover:border-blue-500/40 transition-all"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-2.5 sm:gap-3 shadow-xs hover:border-blue-500/40 transition-all"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <img
                       src={otherAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(otherName)}`}
                       alt={otherName}
                       loading="lazy"
                       decoding="async"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-blue-500/30 shrink-0 bg-slate-100"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-blue-500/30 shrink-0 bg-slate-100"
                       referrerPolicy="no-referrer"
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
+                        <span className="font-bold text-xs sm:text-base text-slate-900 dark:text-slate-100">
                           {otherName}
                         </span>
                         {showBlueBadge && (
                           <span title="Verified Scholar">
-                            <BadgeCheck className="w-4 h-4 text-blue-500 fill-blue-500/20 shrink-0" />
+                            <BadgeCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 fill-blue-500/20 shrink-0" />
                           </span>
                         )}
-                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 shrink-0" />
                         {displayTier === 'vip' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                             <Crown className="w-2.5 h-2.5 text-amber-500" /> VIP
                           </span>
                         )}
                         {displayTier === 'premium' && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             <Gem className="w-2.5 h-2.5 text-blue-500" /> Premium
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+                      <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
                         {otherInstitution && (
-                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[11px]">
+                          <p className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 truncate text-[10px] sm:text-[11px]">
                             <Building2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{otherInstitution}</span>
                           </p>
@@ -476,16 +476,16 @@ export const CampusConnectionsView: React.FC<CampusConnectionsViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="shrink-0 self-end sm:self-auto">
                     <button
                       onClick={() => handleChat(req)}
                       disabled={loadingId === req.id}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs active:scale-96 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-sm font-bold shadow-xs active:scale-96 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {loadingId === req.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
                       ) : (
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       )}
                       <span>Chat on WhatsApp</span>
                     </button>

@@ -266,10 +266,10 @@ export function AdminAirtimeDataView() {
   return (
     <div id={`${baseId}-admin-vtu-view`} className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-3xl bg-linear-to-r from-blue-900 via-indigo-900 to-slate-900 text-white border border-blue-800/40 shadow-sm relative overflow-hidden">
+      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-linear-to-r from-blue-900 via-indigo-900 to-slate-900 text-white border border-blue-800/40 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30">
                 Telecom VTU Integration
               </span>
@@ -283,8 +283,8 @@ export function AdminAirtimeDataView() {
                 {settings.providerEnvironment === 'live' ? '● Live Environment' : '● Sandbox Mode'}
               </span>
             </div>
-            <h2 className="text-xl font-black tracking-tight">Airtime & Mobile Data Gateway Console</h2>
-            <p className="text-xs text-blue-200/80 max-w-xl">
+            <h2 className="text-base sm:text-xl font-black tracking-tight">Airtime & Mobile Data Gateway Console</h2>
+            <p className="text-[11px] sm:text-xs text-blue-200/80 max-w-xl">
               Server-authoritative Nigerian telecom VTU provider gateway (Pairgate API). Authoritative GP deductions, rates & real-time transaction reconciliation.
             </p>
           </div>
@@ -299,7 +299,7 @@ export function AdminAirtimeDataView() {
             <button
               onClick={handleSyncProvider}
               disabled={isSyncing}
-              className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 backdrop-blur-md disabled:opacity-60 cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 backdrop-blur-md disabled:opacity-60 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
               {isSyncing ? 'Syncing Live Space...' : 'Sync Provider'}
@@ -309,7 +309,7 @@ export function AdminAirtimeDataView() {
       </div>
 
       {/* Internal Navigation Tabs */}
-      <div className="flex items-center border-b border-slate-200 dark:border-slate-800 space-x-1">
+      <div className="flex items-center overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 space-x-1">
         <button
           id={`${baseId}-nav-overview`}
           onClick={() => setActiveTab('overview')}
@@ -375,7 +375,7 @@ export function AdminAirtimeDataView() {
                   Pairgate Main Wallet
                 </span>
                 <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold border ${
+                  className={`text-[9px] px-1.5 py-0.5 rounded tabular-nums font-bold border ${
                     stats?.environment === 'live'
                       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                       : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800'
@@ -578,7 +578,7 @@ export function AdminAirtimeDataView() {
                           <td className="p-3.5">
                             <button
                               onClick={() => handleCopy(tx.transactionId)}
-                              className="font-mono text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1 hover:underline"
+                              className="tabular-nums text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1 hover:underline"
                             >
                               {tx.transactionId.substring(0, 14)}...
                               {copiedId === tx.transactionId ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3 text-slate-400" />}
@@ -592,7 +592,7 @@ export function AdminAirtimeDataView() {
                             <div className="font-bold text-slate-900 dark:text-white">
                               {tx.userName || 'Scholar'}
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-slate-400 tabular-nums">
                               {tx.userId.substring(0, 8)}...
                             </span>
                           </td>
@@ -607,7 +607,7 @@ export function AdminAirtimeDataView() {
                             </span>
                           </td>
 
-                          <td className="p-3.5 font-mono font-bold text-slate-900 dark:text-white">
+                          <td className="p-3.5 tabular-nums font-bold text-slate-900 dark:text-white">
                             {tx.phoneNumber}
                           </td>
 
@@ -847,7 +847,7 @@ export function AdminAirtimeDataView() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Deployed serverless function <code className="font-mono text-blue-600 dark:text-blue-400 font-semibold">/api</code> automatically synchronizes Pairgate (also aliased for Payingrate) API variables. Supported Vercel project environment variables: <code className="font-mono text-slate-700 dark:text-slate-300">PAIRGATE_API_KEY</code>, <code className="font-mono text-slate-700 dark:text-slate-300">PAIRGATE_ENVIRONMENT=live</code>.
+                Deployed serverless function <code className="tabular-nums text-blue-600 dark:text-blue-400 font-semibold">/api</code> automatically synchronizes Pairgate (also aliased for Payingrate) API variables. Supported Vercel project environment variables: <code className="tabular-nums text-slate-700 dark:text-slate-300">PAIRGATE_API_KEY</code>, <code className="tabular-nums text-slate-700 dark:text-slate-300">PAIRGATE_ENVIRONMENT=live</code>.
               </p>
             </div>
 
@@ -901,7 +901,7 @@ export function AdminAirtimeDataView() {
             </div>
 
             {lookupResult && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1 font-mono">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1 tabular-nums">
                 <div className="font-bold text-slate-900 dark:text-white">
                   Status: {lookupResult.status || (lookupResult.success ? 'SUCCESS' : 'FAILED')}
                 </div>
@@ -932,7 +932,7 @@ export function AdminAirtimeDataView() {
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-900 dark:text-white">{log.action}</span>
-                        <span className="px-2 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        <span className="px-2 py-0.2 rounded text-[9px] tabular-nums bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                           {log.transactionId || 'SYSTEM'}
                         </span>
                       </div>
@@ -940,7 +940,7 @@ export function AdminAirtimeDataView() {
                         {JSON.stringify(log.details)}
                       </p>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                    <span className="text-[10px] text-slate-400 tabular-nums shrink-0">
                       {typeof log.timestamp === 'string' ? log.timestamp.replace('T', ' ').substring(0, 19) : 'Just now'}
                     </span>
                   </div>
@@ -953,8 +953,8 @@ export function AdminAirtimeDataView() {
 
       {/* Transaction Details Modal */}
       {selectedTx && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Transaction Details</h3>
               <button
@@ -968,11 +968,11 @@ export function AdminAirtimeDataView() {
             <div className="space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Transaction ID:</span>
-                <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{selectedTx.transactionId}</span>
+                <span className="tabular-nums font-bold text-blue-600 dark:text-blue-400">{selectedTx.transactionId}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Provider Ref:</span>
-                <span className="font-mono">{selectedTx.providerTransactionId || 'N/A'}</span>
+                <span className="tabular-nums">{selectedTx.providerTransactionId || 'N/A'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">User:</span>
@@ -984,7 +984,7 @@ export function AdminAirtimeDataView() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Phone:</span>
-                <span className="font-mono font-bold">{selectedTx.phoneNumber}</span>
+                <span className="tabular-nums font-bold">{selectedTx.phoneNumber}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Amount:</span>

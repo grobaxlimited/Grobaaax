@@ -1250,7 +1250,7 @@ export const AdminCorporateAdsView: React.FC = () => {
                         {p.companyName || p.brandName || p.companyId}
                       </td>
                       <td className="py-2.5 pr-3">{p.planNameSnapshot}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-500">
+                      <td className="py-2.5 pr-3 tabular-nums text-[11px] text-slate-500">
                         {p.reference}
                       </td>
                       <td className="py-2.5 pr-3 font-bold">
@@ -1328,7 +1328,7 @@ export const AdminCorporateAdsView: React.FC = () => {
                       {l.actor_name}{' '}
                       <span className="text-slate-400">({l.actor_role})</span>
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-[11px] font-bold text-blue-600">
+                    <td className="py-2.5 pr-3 text-[11px] font-bold text-blue-600">
                       {l.action}
                     </td>
                     <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
@@ -1347,8 +1347,8 @@ export const AdminCorporateAdsView: React.FC = () => {
 
       {/* COMPANY INSPECTION & APPROVAL MODAL */}
       {selectedCompany && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 {selectedCompany.logoUrl ? (

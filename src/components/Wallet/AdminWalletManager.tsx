@@ -694,7 +694,7 @@ export const AdminWalletManager: React.FC = () => {
                       <div className="text-[11px] text-slate-400">
                         @{target.username} {target.email ? `• ${target.email}` : ''}
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-[10px] text-slate-500">
                         {target.institution || 'Grobaax Scholar'} • {target.department || 'Undergraduate'}
                       </div>
                     </div>

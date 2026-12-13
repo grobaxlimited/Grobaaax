@@ -255,43 +255,43 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
 
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-3 sm:my-6">
         {/* Top Header Banner */}
-        <div className="px-6 py-4 bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30">
-              <ShoppingBag className="w-5 h-5" />
+        <div className="px-3.5 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">
+              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className="text-base font-black tracking-tight">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-black tracking-tight truncate">
                 {initialProduct ? 'Edit Product Listing' : 'List Item on Minimart'}
               </h3>
-              <p className="text-xs text-blue-200">
+              <p className="text-[10.5px] sm:text-xs text-blue-200 truncate">
                 School-focused student discovery & direct WhatsApp connection
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-blue-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-1.5 rounded-lg sm:rounded-xl text-blue-200 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Free Plan Full Paywall State */}
         {!initialProduct && eligibility.userTier === 'free' ? (
-          <div className="p-6 sm:p-8 space-y-6 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-amber-500/20 via-amber-400/20 to-amber-500/10 text-amber-500 border border-amber-500/30 flex items-center justify-center mx-auto shadow-inner">
-              <Crown className="w-8 h-8" />
+          <div className="p-4 sm:p-8 space-y-3.5 sm:space-y-6 text-center">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-amber-500/20 via-amber-400/20 to-amber-500/10 text-amber-500 border border-amber-500/30 flex items-center justify-center mx-auto shadow-inner">
+              <Crown className="w-6 h-6 sm:w-8 sm:h-8" />
             </div>
 
-            <div className="space-y-2 max-w-md mx-auto">
-              <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <div className="space-y-1.5 sm:space-y-2 max-w-md mx-auto">
+              <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[11px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                 🔒 Free Scholar Account
               </span>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">
                 Seller Subscription Required
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

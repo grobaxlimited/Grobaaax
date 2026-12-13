@@ -128,7 +128,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                 <p className="text-slate-300 text-[11px] leading-relaxed">
                   Complete Android Studio / Gradle project with configured AndroidManifest.xml, icons, and build targets.
                 </p>
-                <div className="space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 font-mono text-[10px]">
+                <div className="space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 text-[10px]">
                   <div className="text-slate-400">Testing APK:</div>
                   <div className="text-emerald-300">./gradlew assembleDebug</div>
                   <div className="text-slate-400 pt-1">Google Play Store Bundle:</div>
@@ -184,7 +184,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                 <p className="text-slate-300 text-[11px] leading-relaxed">
                   Complete Xcode project configured with bundle ID <code className="text-blue-300">com.grobaax.app</code>, camera/photo usage descriptions, and launch screen.
                 </p>
-                <div className="space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 font-mono text-[10px]">
+                <div className="space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 text-[10px]">
                   <div className="text-slate-400">Open in Xcode:</div>
                   <div className="text-blue-300">npx cap open ios</div>
                   <div className="text-slate-400 pt-1">Distribute:</div>
@@ -289,7 +289,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                     <span>{copiedCmd === 'apk_cmd' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <pre className="text-[10px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap">
+                <pre className="text-[10px] text-slate-200 overflow-x-auto whitespace-pre-wrap">
                   unzip grobaax-android-project.zip{'\n'}
                   cd grobaax-android/android{'\n'}
                   ./gradlew assembleDebug       # Produces: app/build/outputs/apk/debug/app-debug.apk{'\n'}
@@ -308,7 +308,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                     <span>{copiedCmd === 'ios_cmd' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <pre className="text-[10px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap">
+                <pre className="text-[10px] text-slate-200 overflow-x-auto whitespace-pre-wrap">
                   unzip grobaax-ios-project.zip{'\n'}
                   cd grobaax-ios{'\n'}
                   npx cap open ios               # Opens in Xcode, then Product &gt; Archive &gt; Distribute

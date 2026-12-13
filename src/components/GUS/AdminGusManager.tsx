@@ -849,21 +849,21 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
   const filteredQuestions = seasonQuestions.filter(q => q.roundNumber === selectedRoundTab);
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-6 animate-fadeIn">
+    <div className="max-w-6xl mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6 animate-fadeIn">
       {/* Top Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 sm:pb-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase tracking-wider bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] tabular-nums font-black uppercase tracking-wider bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30">
               Admin Master Control
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               Full CRUD Enabled
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Trophy className="w-6 h-6 text-amber-500" />
-            GUS Competition Operations Panel
+          <h1 className="text-base sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 shrink-0" />
+            <span>GUS Competition Operations Panel</span>
           </h1>
         </div>
 
@@ -1120,7 +1120,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                 <span className="text-xs font-bold text-slate-400 uppercase">
                   Active Question Broadcast Preview
                 </span>
-                <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+                <span className="px-3 py-1 rounded-full text-[10px] tabular-nums font-bold uppercase bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
                   {liveState.question.topic || 'Academic Logic'}
                 </span>
               </div>
@@ -1134,7 +1134,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   <span className="font-bold uppercase tracking-wider text-[10px] block">
                     Authoritative Typed Solution:
                   </span>
-                  <div className="font-mono font-black text-sm">
+                  <div className="tabular-nums font-black text-sm">
                     {liveState.question.correctAnswer || (liveState.question.options && liveState.question.options[0]) || 'Typed Answer'}
                   </div>
                 </div>
@@ -1178,7 +1178,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="px-3 py-1 rounded-full text-[10px] tabular-nums font-black uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                       Season #{s.seasonNumber}
                     </span>
 
@@ -1217,7 +1217,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     </div>
                     <div className="col-span-2 pt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
                       <span className="text-[10px] text-slate-400">Prize Pool:</span>
-                      <span className="font-mono font-black text-amber-500">
+                      <span className="tabular-nums font-black text-amber-500">
                         {(s.prizePoolGP || 500000).toLocaleString()} GP
                       </span>
                     </div>
@@ -1270,7 +1270,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/10 text-blue-500">
+                <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-blue-500/10 text-blue-500">
                   {currentSeason?.title || 'Active Season'}
                 </span>
               </div>
@@ -1309,7 +1309,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:border-blue-500/40 transition-all"
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="w-10 h-10 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 font-mono font-black text-sm flex items-center justify-center border border-blue-500/20">
+                      <span className="w-10 h-10 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 tabular-nums font-black text-sm flex items-center justify-center border border-blue-500/20">
                         R{r.roundNumber}
                       </span>
                       <div>
@@ -1335,7 +1335,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
-                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs tabular-nums font-bold text-slate-500 dark:text-slate-400">
                         {roundQs.length} Questions
                       </span>
 
@@ -1381,7 +1381,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
           <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums font-black uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   Subjected Season
                 </span>
                 <select
@@ -1444,7 +1444,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                 >
                   <span>Round {r.roundNumber}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${
                       isSelected ? 'bg-white/20 dark:bg-slate-900/20' : 'bg-slate-200 dark:bg-slate-700'
                     }`}
                   >
@@ -1476,7 +1476,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-blue-600/10 text-blue-600 font-mono font-black text-xs flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-lg bg-blue-600/10 text-blue-600 tabular-nums font-black text-xs flex items-center justify-center">
                         Q{q.questionOrder || idx + 1}
                       </span>
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -1485,7 +1485,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                         {q.difficulty} • {q.timeLimitSeconds || 20}s
                       </span>
                       <button
@@ -1522,7 +1522,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                       <span className="font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider text-[10px]">
                         Typed Correct Answer:
                       </span>
-                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">
+                      <span className="tabular-nums font-black text-emerald-600 dark:text-emerald-400">
                         {q.correctAnswer}
                       </span>
                     </div>
@@ -1628,13 +1628,13 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                             PRO
                           </span>
                         )}
-                        <span className="text-[10px] text-slate-400 font-mono">({p.userId})</span>
+                        <span className="text-[10px] text-slate-400 tabular-nums">({p.userId})</span>
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         {p.institution} • {p.department} ({p.level})
                       </div>
                       {p.lastSubmittedAnswerText && (
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div className="text-[10px] text-slate-400 tabular-nums mt-0.5">
                           Last Typed Answer: "{p.lastSubmittedAnswerText}"
                         </div>
                       )}
@@ -1643,7 +1643,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
 
                   <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 text-right">
                     <div className="text-xs text-left md:text-right">
-                      <div className="font-mono font-bold text-slate-900 dark:text-white">
+                      <div className="tabular-nums font-bold text-slate-900 dark:text-white">
                         {p.questionsCompleted || 0} Solved • R{p.currentRound || 1}
                       </div>
                       <div className="text-[10px] text-slate-400">
@@ -1743,10 +1743,10 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                 className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 font-mono font-black text-sm flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 tabular-nums font-black text-sm flex items-center justify-center">
                     #{pz.position}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] tabular-nums font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">
                     {pz.percentage || 0}% of Pool
                   </span>
                 </div>
@@ -1755,7 +1755,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">
                     {pz.positionTitle || pz.title || `Position #${pz.position}`}
                   </h3>
-                  <div className="text-lg font-mono font-black text-amber-500 mt-1">
+                  <div className="text-lg tabular-nums font-black text-amber-500 mt-1">
                     {(pz.gpAmount || 0).toLocaleString()} GP
                   </div>
                   {pz.description && (
@@ -1834,13 +1834,13 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 font-mono font-black text-sm flex items-center justify-center border border-amber-500/20">
+                    <span className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 tabular-nums font-black text-sm flex items-center justify-center border border-amber-500/20">
                       #{w.position}
                     </span>
                     <div>
                       <h4 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
                         {w.userName}
-                        <span className="text-xs font-normal text-amber-500 font-mono">
+                        <span className="text-xs font-normal text-amber-500 tabular-nums">
                           • {w.positionTitle}
                         </span>
                       </h4>
@@ -1851,7 +1851,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3">
-                    <span className="font-mono font-black text-amber-500 text-sm">
+                    <span className="tabular-nums font-black text-amber-500 text-sm">
                       {w.gpAwarded.toLocaleString()} GP
                     </span>
 
@@ -1902,7 +1902,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   type="number"
                   value={settingsPrizePool}
                   onChange={e => setSettingsPrizePool(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white font-mono font-bold"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white tabular-nums font-bold"
                 />
               </div>
 
@@ -1928,7 +1928,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   type="number"
                   value={settingsTimeLimit}
                   onChange={e => setSettingsTimeLimit(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white font-mono font-bold"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white tabular-nums font-bold"
                 />
               </div>
             </div>
@@ -1948,7 +1948,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
               <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Competition Rules & Protocol
               </h2>
-              <span className="text-xs text-slate-400 font-mono">{rulesList.length} Rules</span>
+              <span className="text-xs text-slate-400 tabular-nums">{rulesList.length} Rules</span>
             </div>
 
             {/* Add Rule Input */}
@@ -1982,7 +1982,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                   key={idx}
                   className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-2.5 group"
                 >
-                  <span className="w-5 h-5 rounded-md bg-blue-500/10 text-blue-600 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-md bg-blue-500/10 text-blue-600 tabular-nums font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
                   <input
@@ -2009,7 +2009,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
       {/* MODAL: CREATE / EDIT SEASON */}
       {/* ========================================================================= */}
       {showSeasonModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
           <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-black text-base">
@@ -2039,7 +2039,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={sNumber}
                     onChange={e => setSNumber(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
 
@@ -2075,7 +2075,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="date"
                     value={sRegStart}
                     onChange={e => setSRegStart(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
                   />
                 </div>
 
@@ -2085,7 +2085,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="date"
                     value={sRegEnd}
                     onChange={e => setSRegEnd(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
                   />
                 </div>
               </div>
@@ -2097,7 +2097,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="date"
                     value={sCompStart}
                     onChange={e => setSCompStart(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
                   />
                 </div>
 
@@ -2107,7 +2107,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="date"
                     value={sCompEnd}
                     onChange={e => setSCompEnd(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
                   />
                 </div>
               </div>
@@ -2119,7 +2119,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={sPrizePool}
                     onChange={e => setSPrizePool(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
 
@@ -2160,7 +2160,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
       {/* MODAL: CREATE / EDIT ROUND */}
       {/* ========================================================================= */}
       {showRoundModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
           <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-black text-base">
@@ -2190,7 +2190,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={rNumber}
                     onChange={e => setRNumber(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
 
@@ -2200,7 +2200,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="date"
                     value={rDate}
                     onChange={e => setRDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums"
                   />
                 </div>
               </div>
@@ -2212,7 +2212,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={rTimeLimit}
                     onChange={e => setRTimeLimit(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
 
@@ -2253,7 +2253,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
       {/* MODAL: CREATE / EDIT QUESTION (TYPED-ANSWER BASED) */}
       {/* ========================================================================= */}
       {showQModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
           <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl text-slate-900 dark:text-white">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-black text-base">
@@ -2272,7 +2272,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={qRoundNum}
                     onChange={e => setQRoundNum(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
 
@@ -2282,7 +2282,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={qOrder}
                     onChange={e => setQOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
               </div>
@@ -2308,7 +2308,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     value={qCorrectAnswer}
                     onChange={e => setQCorrectAnswer(e.target.value)}
                     placeholder="e.g. 8"
-                    className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-xl text-emerald-600 dark:text-emerald-400 font-mono font-black"
+                    className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-xl text-emerald-600 dark:text-emerald-400 tabular-nums font-black"
                   />
                 </div>
 
@@ -2321,7 +2321,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     value={qAcceptedAnswersText}
                     onChange={e => setQAcceptedAnswersText(e.target.value)}
                     placeholder="e.g. 8.0, eight, eight units"
-                    className="w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-emerald-500/30 rounded-xl text-slate-700 dark:text-slate-300 font-mono text-xs"
+                    className="w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-emerald-500/30 rounded-xl text-slate-700 dark:text-slate-300 tabular-nums text-xs"
                   />
                 </div>
               </div>
@@ -2358,7 +2358,7 @@ export const AdminGusManager: React.FC<AdminGusManagerProps> = ({ onClose }) => 
                     type="number"
                     value={qTimeLimit}
                     onChange={e => setQTimeLimit(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl tabular-nums font-bold"
                   />
                 </div>
               </div>

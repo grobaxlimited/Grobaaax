@@ -429,19 +429,19 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
   return (
     <div id={`${baseId}-airtime-container`} className="space-y-3.5 sm:space-y-6">
       {/* Header Tabs: Purchase vs Transaction History */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3">
-        <div className="flex items-start sm:items-center gap-2 sm:gap-2.5 min-w-0">
-          <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5 sm:mt-0">
-            <Smartphone className="w-4 h-4 sm:w-5 sm:h-5" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-slate-200 dark:border-slate-800 pb-2 sm:pb-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+            <Smartphone className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <span>Airtime & Mobile Data</span>
-              <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
+              <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-full text-[8px] sm:text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
                 GP Redeem
               </span>
             </h3>
-            <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug">
+            <p className="text-[9.5px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug">
               Convert your Grobaax GP balance to instant Nigerian airtime & data
             </p>
           </div>
@@ -455,7 +455,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
               setActiveSubTab('purchase');
               setStep('form');
             }}
-            className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10.5px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer ${
               activeSubTab === 'purchase'
                 ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -467,7 +467,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
           <button
             id={`${baseId}-tab-history`}
             onClick={() => setActiveSubTab('history')}
-            className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10.5px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer tabular-nums ${
               activeSubTab === 'history'
                 ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -887,7 +887,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
 
                 <div className="flex items-center justify-between text-[11px] sm:text-xs">
                   <span className="text-slate-500">Recipient Phone:</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="tabular-nums font-bold text-slate-900 dark:text-white">
                     {phoneValidation.formattedNumber}
                   </span>
                 </div>
@@ -902,7 +902,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
                     </div>
                     <div className="flex items-center justify-between text-[11px] sm:text-xs">
                       <span className="text-slate-500">Plan Type & ID:</span>
-                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="tabular-nums text-[10px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                         {(selectedPlan.category || selectedPlan.planType || 'DATA').toUpperCase()} (ID #{selectedPlan.productCode})
                       </span>
                     </div>
@@ -959,7 +959,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
                   Authorizing GP deduction and dispatching order to {NETWORK_METADATA[selectedNetwork].name}...
                 </p>
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-400 font-mono">
+              <div className="text-[10px] sm:text-[11px] text-slate-400">
                 Secure Grobaax VTU Gateway Engine
               </div>
             </div>
@@ -1007,7 +1007,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
                     <span className="text-slate-500">Transaction Ref:</span>
                     <button
                       onClick={() => handleCopy(resultState.transaction!.transactionId)}
-                      className="font-mono text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1 hover:underline"
+                      className="tabular-nums text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1 hover:underline"
                     >
                       {resultState.transaction.transactionId}
                       {copiedTxId === resultState.transaction.transactionId ? (
@@ -1187,7 +1187,7 @@ export function AirtimeDataPurchaseModal({ onClose, onNavigateToTab }: AirtimeDa
                           <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                           {isRefunded ? `+${tx.gpAmount.toLocaleString()} GP (Refunded)` : `-${tx.gpAmount.toLocaleString()} GP`}
                         </div>
-                        <span className="text-[9px] sm:text-[10px] text-slate-400 font-mono">
+                        <span className="text-[9px] sm:text-[10px] text-slate-400 tabular-nums">
                           {tx.transactionId ? `${tx.transactionId.substring(0, 14)}...` : ''}
                         </span>
                       </div>

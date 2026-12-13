@@ -49,22 +49,22 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-scaleUp"
+        className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-scaleUp"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 shrink-0">
-              <Youtube className="w-5 h-5" />
+        <div className="flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-4 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 shrink-0">
+              <Youtube className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 text-[10px] font-black tracking-wider uppercase flex items-center gap-1">
-                  <Play className="w-2.5 h-2.5 fill-current" />
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 text-[8.5px] sm:text-[10px] font-black tracking-wider uppercase flex items-center gap-1">
+                  <Play className="w-2 h-2 sm:w-2.5 sm:h-2.5 fill-current" />
                   Official Video Guide
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-black text-white truncate mt-0.5">
+              <h2 className="text-xs sm:text-lg font-black text-white truncate mt-0.5">
                 {title}
               </h2>
             </div>
@@ -74,9 +74,9 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close video dialog"
-            className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0 ml-2"
+            className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0 ml-2"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
@@ -91,11 +91,11 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({
               className="w-full h-full border-0"
             />
           ) : (
-            <div className="p-8 text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto">
-                <Youtube className="w-7 h-7" />
+            <div className="p-6 sm:p-8 text-center space-y-2 sm:space-y-3">
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto">
+                <Youtube className="w-5 h-5 sm:w-7 sm:h-7" />
               </div>
-              <p className="text-sm text-slate-300 font-medium">
+              <p className="text-xs sm:text-sm text-slate-300 font-medium">
                 Video link configured by admin will appear here.
               </p>
               {videoUrl && (
@@ -103,10 +103,10 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({
                   href={videoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] sm:text-xs font-bold transition"
                 >
                   <span>Open Video in New Tab</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </a>
               )}
             </div>
@@ -114,37 +114,37 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({
         </div>
 
         {/* Footer with Description & Actions */}
-        <div className="p-5 space-y-3 bg-slate-900 border-t border-slate-800 text-xs">
+        <div className="p-3 sm:p-5 space-y-2 sm:space-y-3 bg-slate-900 border-t border-slate-800 text-[11px] sm:text-xs">
           {description && (
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <div className="space-y-0.5 sm:space-y-1">
+              <span className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 sm:gap-1.5">
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
                 About This Guide
               </span>
-              <p className="text-slate-300 leading-relaxed font-normal text-xs sm:text-sm">
+              <p className="text-slate-300 leading-snug sm:leading-relaxed font-normal text-[10.5px] sm:text-sm">
                 {description}
               </p>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-1 sm:pt-2">
             {directWatchUrl && (
               <a
                 href={directWatchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-red-400 hover:text-red-300 font-bold hover:underline transition"
+                className="inline-flex items-center gap-1 sm:gap-1.5 text-red-400 hover:text-red-300 font-bold hover:underline transition"
               >
-                <Youtube className="w-4 h-4" />
+                <Youtube className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Watch on YouTube</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
               </a>
             )}
 
             <button
               type="button"
               onClick={onClose}
-              className="ml-auto px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition cursor-pointer"
+              className="ml-auto px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition cursor-pointer"
             >
               Done Watching
             </button>

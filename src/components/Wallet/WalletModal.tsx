@@ -996,16 +996,16 @@ export const WalletModal: React.FC = () => {
               {isEditingProfile && (
                 <form
                   onSubmit={handleSaveProfile}
-                  className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border-2 border-blue-500 space-y-5 shadow-lg animate-in fade-in"
+                  className="p-3 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border-2 border-blue-500 space-y-3 sm:space-y-5 shadow-lg animate-in fade-in"
                 >
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-5 h-5 text-blue-500" />
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
+                      <h3 className="text-xs sm:text-base font-black text-slate-900 dark:text-slate-100 leading-tight">
                         Edit Official Scholar Profile & Academic Credentials
                       </h3>
                     </div>
-                    <span className="text-xs text-blue-700 dark:text-blue-300 font-bold bg-blue-100 dark:bg-blue-950 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <span className="text-[10px] sm:text-xs text-blue-700 dark:text-blue-300 font-bold bg-blue-100 dark:bg-blue-950 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg border border-blue-200 dark:border-blue-800 whitespace-nowrap">
                       Campus Ledger Synced
                     </span>
                   </div>
@@ -1030,9 +1030,9 @@ export const WalletModal: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Full Name
                       </label>
                       <input
@@ -1040,13 +1040,13 @@ export const WalletModal: React.FC = () => {
                         value={editName}
                         onChange={e => setEditName(e.target.value)}
                         placeholder="e.g. Abdulazeez Ibrahim"
-                        className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Scholar Username (@)
                       </label>
                       <input
@@ -1054,7 +1054,7 @@ export const WalletModal: React.FC = () => {
                         value={editUsername}
                         onChange={e => setEditUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
                         placeholder="e.g. abdul"
-                        className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
                         required
                       />
                     </div>
@@ -1144,7 +1144,7 @@ export const WalletModal: React.FC = () => {
                       />
                     </div>
 
-                    <div className="md:col-span-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                    <div className="md:col-span-2 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                       <CampusSkillsSelector
                         selectedSkillNames={editSkills}
                         selectedSkillIds={editSkillIds}
@@ -1157,18 +1157,18 @@ export const WalletModal: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center justify-end gap-2 sm:gap-3 pt-2.5 sm:pt-3 border-t border-slate-200 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() => setIsEditingProfile(false)}
-                      className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                      className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSavingProfile}
-                      className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-black text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2"
+                      className="px-3.5 py-2 sm:px-5 sm:py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2"
                     >
                       {isSavingProfile ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                       <span>{isSavingProfile ? 'Saving Changes...' : 'Save Profile Changes'}</span>
@@ -1399,26 +1399,26 @@ export const WalletModal: React.FC = () => {
               </div>
 
               {/* Company / Brand Promotion Portal Entry under Profile */}
-              <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Megaphone className="w-5 h-5" />
+              <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <Megaphone className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                       Brand Promotion
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Promote your company or brand to students on the Grobaax Corporate Advertising Portal.
                     </p>
                   </div>
                 </div>
                 <a
                   href={getBrandPromotionPortalHref()}
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                  className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-xs transition-all inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <span>Company Promotion</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </a>
               </div>
             </div>
@@ -1426,16 +1426,16 @@ export const WalletModal: React.FC = () => {
 
           {/* TAB: AIRTIME & MOBILE DATA PURCHASE */}
           {activeTab === 'airtime_data' && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <AirtimeDataPurchaseModal />
             </div>
           )}
 
           {/* TAB 2: SETTINGS & SECURITY */}
           {activeTab === 'privacy' && (
-            <div className="space-y-6">
+            <div className="space-y-3.5 sm:space-y-6">
               {/* Settings Sub-Navigation Filters */}
-              <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-slate-100 dark:bg-slate-950/80 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar">
                 {[
                   { id: 'all', label: 'All Settings', icon: Sliders },
                   { id: 'password', label: 'Password & Auth', icon: KeyRound },
@@ -1451,13 +1451,13 @@ export const WalletModal: React.FC = () => {
                       key={filter.id}
                       type="button"
                       onClick={() => setSettingsSection(filter.id as any)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer ${
                         isCurrent
                           ? 'bg-white dark:bg-slate-900 text-blue-900 dark:text-blue-400 shadow-sm border border-slate-200 dark:border-slate-800'
                           : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
-                      <FilterIcon className="w-3.5 h-3.5" />
+                      <FilterIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       <span>{filter.label}</span>
                     </button>
                   );
@@ -1466,11 +1466,11 @@ export const WalletModal: React.FC = () => {
 
               {/* 1. PASSWORD & ACCOUNT AUTHENTICATION SECURITY */}
               {(settingsSection === 'all' || settingsSection === 'password') && (
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                     <div>
-                      <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                        <KeyRound className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+                        <KeyRound className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
                         <span>Password & Account Security</span>
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1700,24 +1700,24 @@ export const WalletModal: React.FC = () => {
 
               {/* 2. ACADEMIC PRIVACY & IDENTITY VISIBILITY */}
               {(settingsSection === 'all' || settingsSection === 'privacy') && (
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
                   <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                      <Lock className="w-4 h-4 text-blue-500" />
+                    <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+                      <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" />
                       <span>Academic Privacy & Identity Visibility</span>
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Control how other scholars see your academic credentials across public community threads and leaderboards.
                     </p>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div className="flex items-center justify-between gap-2.5 p-2.5 sm:p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
                       <div>
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <div className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200">
                           Display academic badge on community posts
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                           When enabled, your verified institution, department, and level badge will accompany your forum replies.
                         </div>
                       </div>
@@ -1819,52 +1819,52 @@ export const WalletModal: React.FC = () => {
 
               {/* 4. THEME & APPEARANCE */}
               {(settingsSection === 'all' || settingsSection === 'appearance') && (
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <Sun className="w-4 h-4 text-amber-500" />
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5 sm:space-y-3">
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+                    <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
                     <span>Appearance & Application Theme</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">
                     Select your preferred interface display mode. Saved automatically to your profile preferences.
                   </p>
 
-                  <div className="grid grid-cols-3 gap-3 pt-1">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-0.5 sm:pt-1">
                     <button
                       type="button"
                       onClick={() => setTheme('light')}
-                      className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center gap-2 cursor-pointer ${
+                      className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-[10.5px] sm:text-xs font-bold transition-all flex flex-col items-center gap-1 sm:gap-2 cursor-pointer ${
                         theme === 'light'
                           ? 'bg-amber-500/10 border-amber-500 text-amber-600 dark:text-amber-400 ring-2 ring-amber-500/20'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                       }`}
                     >
-                      <Sun className="w-5 h-5 text-amber-500" />
+                      <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />
                       <span>Light Mode</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTheme('dark')}
-                      className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center gap-2 cursor-pointer ${
+                      className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-[10.5px] sm:text-xs font-bold transition-all flex flex-col items-center gap-1 sm:gap-2 cursor-pointer ${
                         theme === 'dark'
                           ? 'bg-blue-500/10 border-blue-700 text-blue-900 dark:text-blue-400 ring-2 ring-blue-500/20'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                       }`}
                     >
-                      <Moon className="w-5 h-5 text-cyan-400" />
+                      <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
                       <span>Dark Mode</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTheme('system')}
-                      className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center gap-2 cursor-pointer ${
+                      className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-[10.5px] sm:text-xs font-bold transition-all flex flex-col items-center gap-1 sm:gap-2 cursor-pointer ${
                         theme === 'system'
                           ? 'bg-blue-500/10 border-blue-700 text-blue-900 dark:text-blue-400 ring-2 ring-blue-500/20'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                       }`}
                     >
-                      <Laptop className="w-5 h-5 text-indigo-400" />
+                      <Laptop className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400" />
                       <span>System Mode</span>
                     </button>
                   </div>
@@ -1874,17 +1874,17 @@ export const WalletModal: React.FC = () => {
               {/* 5. ACCOUNT SESSION & AUTH SECURITY */}
               {(settingsSection === 'all' || settingsSection === 'account') && (
 
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-blue-500" />
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5 sm:space-y-3">
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+                    <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" />
                     <span>Account Session & Auth Security</span>
                   </h3>
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
                     <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200">
                         {firebaseUser ? `Signed in as ${firebaseUser.email}` : 'Demo Session Mode'}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                         {firebaseUser
                           ? 'Firebase Authentication active with real-time profile persistence.'
                           : 'Sign in with your verified credentials to synchronize competition records.'}
@@ -1896,7 +1896,7 @@ export const WalletModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={logout}
-                          className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                          className="px-3 py-1.5 sm:px-4 sm:py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all cursor-pointer"
                         >
                           Sign Out
                         </button>
@@ -1907,7 +1907,7 @@ export const WalletModal: React.FC = () => {
                             setIsWalletModalOpen(false);
                             openAuthModal('LOGIN');
                           }}
-                          className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-black text-xs rounded-xl shadow-md transition-all cursor-pointer"
+                          className="px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-900 hover:bg-blue-800 text-white font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition-all cursor-pointer"
                         >
                           Sign In / Register
                         </button>
@@ -1919,23 +1919,23 @@ export const WalletModal: React.FC = () => {
 
               {/* 5B. BRAND & COMPANY PROMOTION */}
               {(settingsSection === 'all' || settingsSection === 'account') && (
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5 sm:space-y-3">
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+                    <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
                     <span>Brand Promotion</span>
                   </h3>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
                     <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <p className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200">
                         Grobaax Corporate Advertising Portal
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                         Manage corporate ad campaigns or promote your company on Grobaax.
                       </p>
                     </div>
                     <a
                       href={getBrandPromotionPortalHref()}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                     >
                       <span>Company Promotion</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1946,19 +1946,19 @@ export const WalletModal: React.FC = () => {
 
               {/* 6. DANGER ZONE: ACCOUNT DELETION */}
               {(settingsSection === 'all' || settingsSection === 'account') && (
-                <div className="p-5 rounded-2xl bg-rose-500/5 border border-rose-500/20 space-y-3">
-                  <h3 className="text-sm font-black text-rose-600 dark:text-rose-400 flex items-center gap-2">
-                    <Trash2 className="w-4 h-4 text-rose-500" />
+                <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-rose-500/5 border border-rose-500/20 space-y-2.5 sm:space-y-3">
+                  <h3 className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400 flex items-center gap-1.5 sm:gap-2">
+                    <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
                     <span>Danger Zone: Account Deletion</span>
                   </h3>
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Permanently delete your scholar account, academic identity, GP wallet balance, and forum activity from the database.
                     </p>
                     <button
                       type="button"
                       onClick={() => setShowDeleteAccountModal(true)}
-                      className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all cursor-pointer shrink-0"
+                      className="px-3 py-1.5 sm:px-4 sm:py-2 bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl shadow-sm transition-all cursor-pointer shrink-0 self-start sm:self-auto"
                     >
                       Delete Account
                     </button>
@@ -1980,36 +1980,36 @@ export const WalletModal: React.FC = () => {
               role !== 'admin');
 
             return (
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 {/* Free Tier Lock & Upgrade Banner */}
                 {isFreeScholar && (
-                  <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-600/10 to-orange-500/10 border-2 border-amber-500/40 space-y-3 shadow-md">
-                    <div className="flex items-start gap-3.5">
-                      <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-500 border border-amber-500/30 shrink-0">
-                        <Lock className="w-6 h-6" />
+                  <div className="p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-600/10 to-orange-500/10 border-2 border-amber-500/40 space-y-2.5 sm:space-y-3 shadow-md">
+                    <div className="flex items-start gap-2.5 sm:gap-3.5">
+                      <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-amber-500/20 text-amber-500 border border-amber-500/30 shrink-0">
+                        <Lock className="w-4 h-4 sm:w-6 sm:h-6" />
                       </div>
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                          <h4 className="text-xs sm:text-base font-black text-slate-900 dark:text-white leading-snug">
                             Direct Bank Cash Out is Locked for Free Scholars
                           </h4>
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
                             Upgrade Required
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        <p className="text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed max-w-2xl">
                           Free Scholar tier members can earn GP in competitions and redeem their GP balance for <strong>Instant Airtime & Data VTU Recharges</strong>. Direct bank account withdrawals are exclusively reserved for upgraded scholar tiers (Scholar Starter, Champions Pro, or Grobaax Titan VIP).
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                       <button
                         type="button"
                         onClick={() => setActiveTab('upgrade')}
-                        className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                        className="px-3.5 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                       >
-                        <Crown className="w-4 h-4 text-slate-950" />
+                        <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950" />
                         <span>Upgrade Tier to Unlock Bank Cash Out</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -2017,9 +2017,9 @@ export const WalletModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('airtime_data')}
-                        className="px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+                        className="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-700 dark:text-slate-200 font-bold text-[11px] sm:text-xs rounded-lg sm:rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                       >
-                        <Smartphone className="w-4 h-4 text-emerald-500" />
+                        <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
                         <span>Redeem GP for Airtime & Data (Available Now)</span>
                       </button>
                     </div>
@@ -2568,7 +2568,7 @@ export const WalletModal: React.FC = () => {
                                   </div>
                                 )}
 
-                                <div className="text-slate-400 text-[9px] sm:text-[10px] font-mono flex items-center gap-1.5 sm:gap-2 pt-0.5 flex-wrap">
+                                <div className="text-slate-400 text-[9px] sm:text-[10px] tabular-nums flex items-center gap-1.5 sm:gap-2 pt-0.5 flex-wrap">
                                   <span>{tx.date || 'Recent'}</span>
                                   <span>•</span>
                                   <span className="text-slate-500 dark:text-slate-400">Ref: {tx.transactionId || tx.id}</span>
@@ -2624,29 +2624,29 @@ export const WalletModal: React.FC = () => {
 
               {/* User Transaction Details Modal */}
               {selectedUserTxDetail && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
-                  <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 space-y-4 text-slate-900 dark:text-white">
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="p-2.5 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                          <Receipt className="w-5 h-5" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
+                  <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3.5 sm:p-7 space-y-3 sm:space-y-4 text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
+                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 sm:pb-3">
+                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                        <div className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                          <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
-                        <div>
-                          <h3 className="font-black text-slate-900 dark:text-slate-100 text-base">
+                        <div className="min-w-0">
+                          <h3 className="font-black text-slate-900 dark:text-slate-100 text-xs sm:text-base">
                             Transaction Details
                           </h3>
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-                            <span>{selectedUserTxDetail.transactionId || selectedUserTxDetail.id}</span>
+                          <div className="flex items-center gap-1.5 tabular-nums text-[9.5px] sm:text-[11px] text-slate-400 truncate">
+                            <span className="truncate">{selectedUserTxDetail.transactionId || selectedUserTxDetail.id}</span>
                             <button
                               type="button"
                               onClick={() => handleCopyTxId(selectedUserTxDetail.transactionId || selectedUserTxDetail.id)}
-                              className="text-slate-400 hover:text-blue-500 transition cursor-pointer"
+                              className="text-slate-400 hover:text-blue-500 transition cursor-pointer shrink-0"
                               title="Copy Reference ID"
                             >
                               {copiedUserTxId === (selectedUserTxDetail.transactionId || selectedUserTxDetail.id) ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500" />
                               ) : (
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                               )}
                             </button>
                           </div>
@@ -2655,19 +2655,19 @@ export const WalletModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedUserTxDetail(null)}
-                        className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 transition cursor-pointer"
+                        className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 transition cursor-pointer shrink-0"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                     </div>
 
-                    <div className="space-y-3.5 text-xs">
+                    <div className="space-y-2.5 sm:space-y-3.5 text-[11px] sm:text-xs">
                       {/* Amount & Status Card */}
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+                      <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
                         <div>
-                          <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Amount & Flow</div>
+                          <div className="text-[9.5px] sm:text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Amount & Flow</div>
                           <div
-                            className={`text-2xl font-black mt-0.5 ${
+                            className={`text-lg sm:text-2xl font-black mt-0.5 tabular-nums ${
                               selectedUserTxDetail.isCredit
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-rose-600 dark:text-rose-400'
@@ -2909,7 +2909,7 @@ export const WalletModal: React.FC = () => {
                         <span className="px-2 sm:px-3 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider rounded-full bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                           {freeScholarPlan?.badgeLabel || 'Free Forever'}
                         </span>
-                        <span className="text-[9.5px] sm:text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
+                        <span className="text-[9.5px] sm:text-[11px] tabular-nums text-slate-600 dark:text-slate-300 bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                           Lifetime
                         </span>
                       </div>
@@ -3031,7 +3031,7 @@ export const WalletModal: React.FC = () => {
                                 {plan.badgeLabel}
                               </span>
                             )}
-                            <span className="text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
+                            <span className="text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-300 tabular-nums bg-transparent px-2 sm:px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80 whitespace-nowrap">
                               {plan.durationValue} {plan.durationUnit}
                             </span>
                           </div>
@@ -3129,25 +3129,25 @@ export const WalletModal: React.FC = () => {
 
       {/* PLAN CHECKOUT & UPGRADE MODAL */}
       {selectedPlanForUpgrade && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full border border-blue-500/30 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-lg w-full border border-blue-500/30 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
             {/* Header */}
-            <div className="p-6 bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white flex items-start justify-between border-b border-blue-500/20">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/30 text-blue-200 border border-blue-400/30">
+            <div className="p-3.5 sm:p-6 bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white flex items-start justify-between gap-2 border-b border-blue-500/20">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-blue-500/30 text-blue-200 border border-blue-400/30">
                     Instant Upgrade
                   </span>
                   {selectedPlanForUpgrade.badgeLabel && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
                       {selectedPlanForUpgrade.badgeLabel}
                     </span>
                   )}
                 </div>
-                <h3 className="text-xl font-extrabold text-white">
+                <h3 className="text-base sm:text-xl font-extrabold text-white leading-tight">
                   Upgrade to {selectedPlanForUpgrade.name}
                 </h3>
-                <p className="text-xs text-blue-200">
+                <p className="text-[10.5px] sm:text-xs text-blue-200">
                   Duration: {selectedPlanForUpgrade.durationValue} {selectedPlanForUpgrade.durationUnit}
                 </p>
               </div>
@@ -3157,29 +3157,29 @@ export const WalletModal: React.FC = () => {
                   setSelectedPlanForUpgrade(null);
                   setUpgradeResult(null);
                 }}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
 
             {/* Content */}
-            <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+            <div className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 max-h-[78vh] overflow-y-auto">
               {/* Feedback Alert */}
               {upgradeResult && (
                 <div
-                  className={`p-4 rounded-2xl border text-xs flex items-start gap-3 ${
+                  className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-[11px] sm:text-xs flex items-start gap-2.5 sm:gap-3 ${
                     upgradeResult.success
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {upgradeResult.success ? (
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 mt-0.5" />
                   )}
-                  <div className="space-y-1">
+                  <div className="space-y-0.5 sm:space-y-1">
                     <p className="font-bold">{upgradeResult.success ? 'Upgrade Successful!' : 'Upgrade Failed'}</p>
                     <p>{upgradeResult.message}</p>
                   </div>
@@ -3187,21 +3187,21 @@ export const WalletModal: React.FC = () => {
               )}
 
               {/* Price Breakdown */}
-              <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between">
+              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">Total Subscription Fee</div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white">
+                  <div className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">Total Subscription Fee</div>
+                  <div className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
                     ₦{selectedPlanForUpgrade.priceNaira.toLocaleString()}{' '}
-                    <span className="text-xs font-normal text-slate-400">
+                    <span className="text-[10.5px] sm:text-xs font-normal text-slate-400">
                       / {selectedPlanForUpgrade.durationValue} {selectedPlanForUpgrade.durationUnit}
                     </span>
                   </div>
                 </div>
 
-                <div className="text-right text-xs">
+                <div className="text-right text-[10.5px] sm:text-xs shrink-0">
                   <div className="text-slate-400">GP Equivalent</div>
-                  <div className="font-bold text-amber-400 flex items-center justify-end gap-1">
-                    <Coins className="w-3.5 h-3.5" />
+                  <div className="font-bold text-amber-400 flex items-center justify-end gap-1 tabular-nums">
+                    <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span>{selectedPlanForUpgrade.priceNaira.toLocaleString()} GP</span>
                   </div>
                 </div>
@@ -3375,35 +3375,35 @@ export const WalletModal: React.FC = () => {
 
       {/* Account Deletion Confirmation Modal */}
       {showDeleteAccountModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-rose-500/30 shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/20">
-                <Trash2 className="w-6 h-6" />
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-rose-500/30 shadow-2xl p-3.5 sm:p-6 space-y-3 sm:space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-2.5 sm:gap-3 text-rose-600">
+              <div className="p-2 sm:p-3 bg-rose-500/10 rounded-xl border border-rose-500/20 shrink-0">
+                <Trash2 className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Permanently Delete Account?</h3>
-                <p className="text-xs text-slate-400">This action is irreversible.</p>
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Permanently Delete Account?</h3>
+                <p className="text-[10.5px] sm:text-xs text-slate-400">This action is irreversible.</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed">
               Are you sure you want to permanently erase your Grobaax account? Your academic records, GP wallet balance ({currentUser.gpBalance || 0} GP), unlocked badges, and forum messages will be permanently deleted.
             </p>
 
             {deleteError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-[11px] sm:text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{deleteError}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-1.5 sm:pt-2">
               <button
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={() => setShowDeleteAccountModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
+                className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
               >
                 Cancel
               </button>
@@ -3411,7 +3411,7 @@ export const WalletModal: React.FC = () => {
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={handleDeleteAccount}
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 sm:px-5 sm:py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5"
               >
                 {isDeletingAccount ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 <span>{isDeletingAccount ? 'Deleting Account...' : 'Yes, Delete My Account'}</span>

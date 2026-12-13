@@ -347,7 +347,7 @@ function MainLayout() {
               (currentUser.academicProfile?.institutionCategory as InstitutionCategory) ||
               'University';
             return (
-              <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-10">
+              <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8 pt-1.5 sm:pt-4 pb-8 sm:pb-10">
                 <SchoolBlogPortal
                   institutionKey={homeInstitution}
                   institutionName={homeInstitution}

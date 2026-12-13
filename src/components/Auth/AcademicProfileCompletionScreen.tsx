@@ -294,26 +294,26 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-blue-500/15 dark:bg-blue-600/20 blur-3xl pointer-events-none" />
 
       {/* Top Header */}
-      <header className="max-w-7xl w-full mx-auto px-4 sm:px-8 py-5 flex items-center justify-between relative z-10 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
-            <GraduationCap className="w-5 h-5" />
+      <header className="max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 flex items-center justify-between relative z-10 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30 shrink-0">
+            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 truncate">
               GROBAAX
-              <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-300 dark:border-blue-800 uppercase tracking-widest">
+              <span className="text-[8px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-300 dark:border-blue-800 uppercase tracking-widest shrink-0">
                 ACADEMIC PROFILE
               </span>
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeToggle />
           <button
             onClick={() => logout()}
-            className="px-3.5 py-1.5 bg-slate-100 dark:bg-slate-900 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 sm:px-3.5 py-1.5 bg-slate-100 dark:bg-slate-900 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             title="Sign out"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -323,42 +323,42 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 relative z-10 flex-1">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6 sm:p-10 space-y-8">
+      <main className="max-w-3xl w-full mx-auto px-2.5 sm:px-6 py-4 sm:py-12 relative z-10 flex-1">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-xl p-4 sm:p-10 space-y-5 sm:space-y-8">
           {/* Header Title Section */}
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 text-xs font-bold shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-300" />
+          <div className="text-center space-y-2 sm:space-y-3">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 text-[10px] sm:text-xs font-bold shadow-xs">
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-300" />
               <span>Academic Profile Setup</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-lg sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Complete Your Student Profile
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto font-medium">
+            <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto font-medium">
               Select or type your institution, faculty, and department to join inter-institutional challenges and live student arenas.
             </p>
 
             {/* Authenticated Account Info Box */}
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-left">
+            <div className="inline-flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-left max-w-full">
               <img
                 src={
                   firebaseUser?.photoURL ||
                   `https://api.dicebear.com/7.x/bottts/svg?seed=${firebaseUser?.uid || 'user'}`
                 }
                 alt="Avatar"
-                className="w-9 h-9 rounded-full ring-2 ring-blue-500/30 object-cover"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full ring-2 ring-blue-500/30 object-cover shrink-0"
                 referrerPolicy="no-referrer"
               />
-              <div className="text-xs">
-                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <span>{firebaseUser?.displayName || fullName || 'Scholar'}</span>
-                  <span className="text-[10px] px-1.5 py-0.2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded font-black">
+              <div className="text-[11px] sm:text-xs min-w-0">
+                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                  <span className="truncate">{firebaseUser?.displayName || fullName || 'Scholar'}</span>
+                  <span className="text-[9px] sm:text-[10px] px-1.5 py-0.2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded font-black shrink-0">
                     AUTHENTICATED
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {firebaseUser?.email || ''}
                 </div>
               </div>
@@ -446,7 +446,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
                 <span className="text-rose-500">*</span>
               </label>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 {(['University', 'Polytechnic', 'College of Education'] as InstitutionCategory[]).map((cat) => {
                   const isSelected = instCategory === cat;
                   return (
@@ -454,16 +454,16 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
                       type="button"
                       key={cat}
                       onClick={() => setInstCategory(cat)}
-                      className={`p-3 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 cursor-pointer border ${
+                      className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl text-[10px] sm:text-xs font-black transition-all flex flex-col items-center gap-1 cursor-pointer border ${
                         isSelected
                           ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border-blue-700 ring-2 ring-blue-500/50'
                           : 'bg-slate-50 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <span className="text-base">
+                      <span className="text-sm sm:text-base">
                         {cat === 'University' ? '🎓' : cat === 'Polytechnic' ? '⚙️' : '📚'}
                       </span>
-                      <span className="truncate">{cat}</span>
+                      <span className="truncate max-w-full">{cat}</span>
                     </button>
                   );
                 })}
@@ -792,7 +792,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4">
+            <div className="pt-2 sm:pt-4">
               <button
                 type="submit"
                 disabled={
@@ -801,7 +801,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
                   (isCustomInst && !customInstName.trim()) ||
                   isUsernameValid === false
                 }
-                className="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-black text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 sm:py-3.5 px-4 sm:px-6 rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-black text-xs sm:text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

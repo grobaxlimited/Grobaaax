@@ -273,42 +273,42 @@ export function HintsView() {
   };
 
   return (
-    <div className="w-full space-y-6 pb-16">
+    <div className="w-full space-y-3.5 sm:space-y-6 pb-10 sm:pb-16">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-6 sm:p-8 md:p-10 border border-blue-800/40 shadow-xl">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-3.5 sm:p-8 md:p-10 border border-blue-800/40 shadow-xl">
         <div className="absolute -right-12 -top-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute right-1/4 -bottom-10 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
 
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold uppercase tracking-wider flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <Lightbulb className="w-4 h-4 text-amber-400" />
+        <div className="relative z-10 max-w-3xl space-y-2.5 sm:space-y-4">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider flex-wrap">
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
               <span>Official GROBAAX Competition Hints</span>
             </div>
             {activeHintsSignal > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black shadow-xs animate-pulse flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-500 text-white text-[9px] sm:text-[10px] font-black shadow-xs animate-pulse flex items-center gap-1">
+                <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 {activeHintsSignal} NEW
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
+          <h1 className="text-base sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
             Prepare Ahead for Upcoming Competitions
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
+          <p className="text-[11px] sm:text-base text-slate-300 leading-snug sm:leading-relaxed font-normal">
             Gain strategic preparation insights for <span className="font-bold text-amber-400">School Dome Arena</span>. Review likely topics, key subjects, and critical areas before the competition questions drop.
           </p>
 
           {/* User Tier Identification & Quick Action */}
-          <div className="pt-2 flex flex-wrap items-center gap-3">
+          <div className="pt-1 sm:pt-2 flex flex-wrap items-center gap-2 sm:gap-3">
             {identifiedTier === 'free' && (
               <button
                 onClick={handleOpenUpgrade}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+                className="px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-[11px] sm:text-sm flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
               >
-                <Key className="w-4 h-4 text-slate-950 fill-current" />
+                <Key className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 fill-current" />
                 <span>Unlock All Hints (Subscribe)</span>
               </button>
             )}
@@ -347,12 +347,12 @@ export function HintsView() {
       </div>
 
       {/* Prominent User Tier Identification Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl border shadow-sm transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
+      <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl border shadow-sm transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5">
             {/* Tier Avatar Badge */}
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+              className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border ${
                 identifiedTier === 'vip'
                   ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30'
                   : identifiedTier === 'premium'
@@ -363,23 +363,23 @@ export function HintsView() {
               }`}
             >
               {identifiedTier === 'vip' ? (
-                <Crown className="w-6 h-6 text-amber-500" />
+                <Crown className="w-4 h-4 sm:w-6 sm:h-6 text-amber-500" />
               ) : identifiedTier === 'premium' ? (
-                <Shield className="w-6 h-6 text-blue-500" />
+                <Shield className="w-4 h-4 sm:w-6 sm:h-6 text-blue-500" />
               ) : identifiedTier === 'admin' ? (
-                <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 sm:w-6 sm:h-6 text-emerald-500" />
               ) : (
-                <Lock className="w-6 h-6 text-amber-500" />
+                <Lock className="w-4 h-4 sm:w-6 sm:h-6 text-amber-500" />
               )}
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Your Account Tier:
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
+                  className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1 sm:gap-1.5 ${
                     identifiedTier === 'vip'
                       ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800'
                       : identifiedTier === 'premium'
@@ -402,12 +402,12 @@ export function HintsView() {
                     : 'Free Scholar'}
                 </span>
 
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   ({unlockedCount} of {publishedHints.length} Hints Unlocked)
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+              <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-snug">
                 {identifiedTier === 'vip' &&
                   'You have VIP status! All competition rounds, hints, and preparation strategies are fully unlocked.'}
                 {identifiedTier === 'premium' &&
@@ -425,20 +425,20 @@ export function HintsView() {
             {identifiedTier === 'free' && (
               <button
                 onClick={handleOpenUpgrade}
-                className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full md:w-auto px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer"
               >
-                <Key className="w-4 h-4 text-amber-300" />
+                <Key className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
                 <span>Unlock All Hints (Subscribe)</span>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             )}
 
             {identifiedTier === 'premium' && lockedCount > 0 && (
               <button
                 onClick={handleOpenUpgrade}
-                className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full md:w-auto px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer"
               >
-                <Crown className="w-4 h-4 text-amber-300" />
+                <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
                 <span>Upgrade to VIP ({lockedCount} Locked)</span>
               </button>
             )}
@@ -472,24 +472,24 @@ export function HintsView() {
       </div>
 
       {/* Navigation Tabs & Search Controls */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-2">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 pt-1">
         {/* Sub-tabs by Competition */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800">
           <button
             onClick={() => setSelectedCompetition('all')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
               selectedCompetition === 'all'
                 ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
+            <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span>All Hints</span>
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span className="px-1.5 py-0.5 rounded-md text-[9.5px] sm:text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 tabular-nums">
               {publishedHints.length}
             </span>
             {recentHintsCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-xs animate-pulse">
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-rose-500 text-white shadow-xs animate-pulse">
                 +{recentHintsCount} new
               </span>
             )}
@@ -497,19 +497,19 @@ export function HintsView() {
 
           <button
             onClick={() => setSelectedCompetition('school_dome')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
               selectedCompetition === 'school_dome'
                 ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Swords className="w-3.5 h-3.5 text-blue-500" />
+            <Swords className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500" />
             <span>School Dome</span>
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400">
+            <span className="px-1.5 py-0.5 rounded-md text-[9.5px] sm:text-[10px] bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 tabular-nums">
               {schoolDomeCount}
             </span>
             {schoolDomeNewCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-xs animate-pulse">
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-rose-500 text-white shadow-xs animate-pulse">
                 +{schoolDomeNewCount} new
               </span>
             )}
@@ -519,10 +519,10 @@ export function HintsView() {
         {/* Access Status Filter & Search */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Access Filter Pills */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold">
+          <div className="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[10.5px] sm:text-xs font-bold">
             <button
               onClick={() => setAccessFilter('all')}
-              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition cursor-pointer ${
                 accessFilter === 'all'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -532,7 +532,7 @@ export function HintsView() {
             </button>
             <button
               onClick={() => setAccessFilter('unlocked')}
-              className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
                 accessFilter === 'unlocked'
                   ? 'bg-emerald-500 text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -543,7 +543,7 @@ export function HintsView() {
             </button>
             <button
               onClick={() => setAccessFilter('locked')}
-              className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
                 accessFilter === 'locked'
                   ? 'bg-amber-500 text-slate-950 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -555,14 +555,14 @@ export function HintsView() {
           </div>
 
           {/* Search Field */}
-          <div className="relative min-w-[200px] sm:w-64">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full min-w-0 sm:w-64">
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search topic or subject..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="w-full pl-8 sm:pl-9 pr-3.5 sm:pr-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
         </div>
@@ -570,17 +570,17 @@ export function HintsView() {
 
       {/* Hints Cards List */}
       {filteredHints.length === 0 ? (
-        <div className="p-10 sm:p-14 text-center rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
-            <Lightbulb className="w-7 h-7 text-amber-500" />
+        <div className="p-6 sm:p-14 text-center rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
+          <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
+            <Lightbulb className="w-5 h-5 sm:w-7 sm:h-7 text-amber-500" />
           </div>
-          <div className="space-y-1.5">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          <div className="space-y-1 sm:space-y-1.5">
+            <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white">
               {searchQuery || accessFilter !== 'all'
                 ? 'No matching hints found'
                 : 'No competition hints published yet'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            <p className="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
               {searchQuery || accessFilter !== 'all'
                 ? 'Try adjusting your search query or switching access filter tabs.'
                 : 'Hints will be published here ahead of upcoming School Dome rounds. Check back soon!'}
@@ -588,8 +588,8 @@ export function HintsView() {
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-3.5 sm:space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
             {filteredHints.slice(0, visibleCount).map((hint) => {
             const hasAccess = canAccessHint(hint);
             const questions = getHintQuestions(hint);
@@ -598,20 +598,20 @@ export function HintsView() {
             return (
               <div
                 key={hint.id}
-                className="relative rounded-3xl border transition-all overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white via-blue-50/20 to-white dark:from-slate-900 dark:via-blue-950/10 dark:to-slate-900 border-blue-200/60 dark:border-blue-900/30 shadow-sm hover:shadow-md"
+                className="relative rounded-2xl sm:rounded-3xl border transition-all overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white via-blue-50/20 to-white dark:from-slate-900 dark:via-blue-950/10 dark:to-slate-900 border-blue-200/60 dark:border-blue-900/30 shadow-sm hover:shadow-md"
               >
                 {/* Card Header */}
-                <div className="p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+                  <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
                     {/* Competition Badge & Round Badge */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">
-                        <Swords className="w-3.5 h-3.5 text-blue-500" />
+                    <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+                      <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-xs font-black uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">
+                        <Swords className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500" />
                         <span>School Dome</span>
                       </div>
 
                       {hint.roundLabel && (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                        <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-xs font-extrabold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                           {hint.roundLabel}
                         </span>
                       )}
@@ -835,26 +835,26 @@ export function HintsView() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl p-6 space-y-5">
+          <div className="relative w-full max-w-md overflow-hidden rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
             {/* Close Button */}
             <button
               onClick={() => setSelectedHintToUnlock(null)}
-              className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 dark:bg-slate-800 transition cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 dark:bg-slate-800 transition cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
             {/* Modal Header */}
-            <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center">
-                <Key className="w-6 h-6 text-amber-500 fill-current" />
+            <div className="space-y-1.5 sm:space-y-2">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center">
+                <Key className="w-4 h-4 sm:w-6 sm:h-6 text-amber-500 fill-current" />
               </div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                 Unlock Competition Hint
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug sm:leading-relaxed">
                 Subscribe to unlock all hints and strategic round insights.
               </p>
             </div>

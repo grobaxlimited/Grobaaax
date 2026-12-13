@@ -80,15 +80,15 @@ export const AdminCommunityManager: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 bg-slate-900/90 text-slate-100 p-6 rounded-2xl border border-slate-800 shadow-2xl">
+    <div className="space-y-4 sm:space-y-6 bg-slate-900/90 text-slate-100 p-3.5 sm:p-6 rounded-2xl border border-slate-800 shadow-2xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-slate-800">
         <div>
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-6 h-6 text-amber-400" />
-            <h2 className="text-xl font-bold text-white tracking-wide">Community Admin Operations</h2>
+            <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400 shrink-0" />
+            <h2 className="text-base sm:text-xl font-bold text-white tracking-wide">Community Admin Operations</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
             Manage minimart student marketplace listings and publish official platform broadcasts.
           </p>
         </div>
@@ -97,7 +97,7 @@ export const AdminCommunityManager: React.FC = () => {
         <div className="flex p-1 bg-slate-950 rounded-xl border border-slate-800 shrink-0 overflow-x-auto">
           <button
             onClick={() => setActiveAdminSubTab('minimart')}
-            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
               activeAdminSubTab === 'minimart'
                 ? 'bg-amber-500 text-slate-950 shadow-md'
                 : 'text-slate-400 hover:text-slate-200'

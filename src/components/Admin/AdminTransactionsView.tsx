@@ -632,7 +632,7 @@ export function AdminTransactionsView() {
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono mt-0.5">
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-400 tabular-nums mt-0.5">
                               <span>{tx.transactionId || tx.id}</span>
                               <button
                                 type="button"
@@ -760,18 +760,18 @@ export function AdminTransactionsView() {
 
       {/* Transaction Details Modal */}
       {selectedTxDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                   <Receipt className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
+                  <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
                     Transaction Audit Inspector
                   </h3>
-                  <div className="text-[11px] text-slate-400 font-mono">
+                  <div className="text-[11px] text-slate-400 tabular-nums">
                     {selectedTxDetail.transactionId || selectedTxDetail.id}
                   </div>
                 </div>
@@ -825,7 +825,7 @@ export function AdminTransactionsView() {
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60">
                   <div className="text-[10px] text-slate-400 font-semibold uppercase">User ID</div>
-                  <div className="font-mono text-slate-600 dark:text-slate-300 mt-0.5 truncate">
+                  <div className="tabular-nums text-slate-600 dark:text-slate-300 mt-0.5 truncate">
                     {selectedTxDetail.userId || 'N/A'}
                   </div>
                 </div>
@@ -906,8 +906,8 @@ export function AdminTransactionsView() {
 
       {/* Manual GP Adjustment Modal */}
       {isAdjustModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
@@ -993,7 +993,7 @@ export function AdminTransactionsView() {
                   value={targetUserId}
                   onChange={(e) => setTargetUserId(e.target.value)}
                   required
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
 

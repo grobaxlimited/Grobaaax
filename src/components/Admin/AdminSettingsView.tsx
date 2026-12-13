@@ -709,7 +709,7 @@ export function AdminSettingsView() {
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 space-y-2">
                 <div className="text-slate-400 text-[10px] uppercase font-black">Authorized Super Admin UID</div>
-                <div className="font-mono text-xs font-extrabold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-300 dark:border-slate-800">
+                <div className="tabular-nums text-xs font-extrabold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-300 dark:border-slate-800">
                   {PRIMARY_SUPER_ADMIN_UID}
                 </div>
                 <div className="text-[11px] text-emerald-500 font-bold flex items-center gap-1.5 pt-1">
@@ -725,7 +725,7 @@ export function AdminSettingsView() {
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 space-y-2">
                 <div className="text-slate-400 text-[10px] uppercase font-black">Firebase Project ID</div>
-                <div className="font-mono text-xs font-extrabold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-300 dark:border-slate-800">
+                <div className="tabular-nums text-xs font-extrabold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-300 dark:border-slate-800">
                   ai-studio-grbxbox-f5f6e3af-7b8c-4cb3-b0be-448c38423a10
                 </div>
                 <div className="text-[11px] text-indigo-400 font-bold flex items-center gap-1.5 pt-1">
@@ -745,9 +745,9 @@ export function AdminSettingsView() {
 
         {/* TAB 7: ANDROID & iOS APP PACKAGING */}
         {activeSettingsTab === 'mobile' && (
-          <div className="space-y-6 text-xs">
+          <div className="space-y-4 sm:space-y-6 text-xs">
             {/* Header Banner */}
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 text-white space-y-3">
+            <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 text-white space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center">
@@ -785,9 +785,9 @@ export function AdminSettingsView() {
             </div>
 
             {/* Download Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Android Card */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 font-black text-sm text-slate-900 dark:text-white">
@@ -803,7 +803,7 @@ export function AdminSettingsView() {
                   <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
                     Complete Android Studio / Gradle project containing all web assets, AndroidManifest.xml, and build targets.
                   </p>
-                  <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 font-mono text-[11px] space-y-1.5">
+                  <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 tabular-nums text-[11px] space-y-1.5">
                     <div className="text-slate-500 dark:text-slate-400">1. Build testing APK:</div>
                     <div className="text-emerald-600 dark:text-emerald-400 font-bold">cd android &amp;&amp; ./gradlew assembleDebug</div>
                     <div className="text-slate-500 dark:text-slate-400 pt-1">2. Build Google Play Store AAB:</div>
@@ -846,7 +846,7 @@ export function AdminSettingsView() {
               </div>
 
               {/* iOS Card */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 font-black text-sm text-slate-900 dark:text-white">
@@ -862,7 +862,7 @@ export function AdminSettingsView() {
                   <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
                     Complete Xcode project with configured bundle identifier, App Store privacy descriptions, and launch screen.
                   </p>
-                  <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 font-mono text-[11px] space-y-1.5">
+                  <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 tabular-nums text-[11px] space-y-1.5">
                     <div className="text-slate-500 dark:text-slate-400">1. Open in Xcode:</div>
                     <div className="text-blue-600 dark:text-blue-400 font-bold">npx cap open ios</div>
                     <div className="text-slate-500 dark:text-slate-400 pt-1">2. Distribute to App Store:</div>

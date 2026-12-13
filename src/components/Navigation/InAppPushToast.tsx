@@ -275,11 +275,11 @@ export const InAppPushToast: React.FC = () => {
     <aside
       aria-label="New push alert"
       aria-live="polite"
-      className="fixed top-20 right-4 z-50 max-w-sm w-full animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-auto"
+      className="fixed top-16 sm:top-20 left-2 right-2 sm:left-auto sm:right-4 z-50 sm:max-w-sm sm:w-full animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-auto"
     >
       <div
         id="grobax-push-toast-card"
-        className="p-4 rounded-2xl bg-slate-900/95 dark:bg-slate-950/95 text-white border border-blue-500/40 shadow-2xl shadow-blue-950/60 backdrop-blur-md space-y-3"
+        className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-900/95 dark:bg-slate-950/95 text-white border border-blue-500/40 shadow-2xl shadow-blue-950/60 backdrop-blur-md space-y-2 sm:space-y-3"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">

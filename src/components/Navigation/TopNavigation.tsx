@@ -118,18 +118,18 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
       >
         <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8">
           {/* Top Header Row */}
-          <div className="min-h-[44px] py-1 sm:h-14 sm:py-0 flex items-center justify-between gap-1 sm:gap-3">
+          <div className="min-h-[38px] py-0.5 sm:h-14 sm:py-0 flex items-center justify-between gap-1 sm:gap-3">
             {/* Left Section: On iPhone/iOS, shows Brand Mark. On Android/Desktop, keeps Top Navigation */}
             {isIOS ? (
-              <div className="flex items-center gap-2 select-none">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-950 via-blue-900 to-blue-800 border border-blue-700/50 flex items-center justify-center text-white font-black text-sm shadow-md">
+              <div className="flex items-center gap-1.5 select-none">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-blue-950 via-blue-900 to-blue-800 border border-blue-700/50 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md">
                   G
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
+                <div className="flex items-center gap-1">
+                  <span className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white">
                     GROBAAX
                   </span>
-                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                  <span className="text-[8.5px] sm:text-[10px] font-extrabold px-1 sm:px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                     ARENA
                   </span>
                 </div>
@@ -183,13 +183,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                         }
                       }}
                       title={item.label}
-                      className={`relative p-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl transition-all flex items-center gap-1 sm:gap-2 justify-center cursor-pointer ${
+                      className={`relative p-1 min-[360px]:p-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl transition-all flex items-center gap-1 sm:gap-2 justify-center cursor-pointer ${
                         isActive
                           ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
                       }`}
                     >
-                      <Icon className="w-[15px] h-[15px] sm:w-4 sm:h-4 shrink-0" />
+                      <Icon className="w-[13px] h-[13px] min-[360px]:w-[14px] min-[360px]:h-[14px] sm:w-4 sm:h-4 shrink-0" />
                       <span className="hidden md:inline text-xs font-bold whitespace-nowrap">
                         {item.label}
                       </span>
@@ -197,12 +197,12 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                       {badgeCount > 0 && (
                         <NotificationBadge
                           count={badgeCount}
-                          className="absolute -top-1 -right-1 shadow-sm"
+                          className="absolute -top-1 -right-1 shadow-sm scale-90 sm:scale-100"
                         />
                       )}
 
                       {isActive && (
-                        <span className="absolute bottom-0 left-1.5 right-1.5 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
+                        <span className="absolute bottom-0 left-1 right-1 sm:left-1.5 sm:right-1.5 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
                       )}
                     </button>
                   );
@@ -218,13 +218,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                 onClick={onOpenAdminPanel}
                 title="Open Admin Dashboard"
                 aria-label="Open Admin Dashboard"
-                className="relative p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white font-bold text-xs flex items-center gap-0.5 sm:gap-1 shadow-md hover:from-blue-900 hover:to-blue-700 border border-blue-700/40 transition cursor-pointer shrink-0"
+                className="relative p-1 min-[360px]:p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 shadow-md hover:from-blue-900 hover:to-blue-700 border border-blue-700/40 transition cursor-pointer shrink-0"
               >
-                <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+                <ShieldCheck className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 sm:w-4 sm:h-4 text-amber-400" />
                 {adminTotalUnread > 0 && (
                   <NotificationBadge
                     count={adminTotalUnread}
-                    className="ml-0.5"
+                    className="ml-0.5 scale-90 sm:scale-100"
                   />
                 )}
               </button>
@@ -238,13 +238,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                 onClick={() => setIsNotificationsOpen(true)}
                 title="View Notifications"
                 aria-label="View Notifications"
-                className={`relative p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center ${
+                className={`relative p-1 min-[360px]:p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center ${
                   isNotificationsOpen ? 'bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : ''
                 }`}
               >
-                <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Bell className="w-3.5 h-3.5 min-[360px]:w-4 min-[360px]:h-4 sm:w-5 sm:h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] sm:text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-950 animate-pulse">
+                  <span className="absolute top-0 right-0 sm:top-0.5 sm:right-0.5 flex h-3 w-3 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] sm:text-[10px] font-bold text-white ring-1 sm:ring-2 ring-white dark:ring-slate-950 animate-pulse">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -293,11 +293,11 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
         aria-label="iOS Bottom Navigation"
         className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-950/95 border-t border-slate-200/90 dark:border-slate-800/90 shadow-2xl backdrop-blur-xl transition-colors select-none"
         style={{
-          paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom, 0px))',
-          paddingTop: '0.45rem',
+          paddingBottom: 'max(0.4rem, env(safe-area-inset-bottom, 0px))',
+          paddingTop: '0.3rem',
         }}
       >
-        <div className="max-w-md mx-auto px-2 flex items-center justify-around">
+        <div className="max-w-md mx-auto px-1.5 flex items-center justify-around">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -309,26 +309,26 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                 id={`nav-tab-${item.id}-ios`}
                 onClick={() => handleTabClick(item.id)}
                 title={item.label}
-                className={`relative min-w-[50px] py-1 px-1.5 rounded-xl transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer select-none ${
+                className={`relative min-w-[44px] py-1 px-1 rounded-lg transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer select-none ${
                   isActive
                     ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
                 }`}
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span className="text-[10px] font-bold tracking-tight text-center leading-tight truncate max-w-[62px]">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="text-[8.5px] font-bold tracking-tight text-center leading-tight truncate max-w-[58px]">
                   {item.label}
                 </span>
 
                 {badgeCount > 0 && (
                   <NotificationBadge
                     count={badgeCount}
-                    className="absolute -top-1 right-0.5 shadow-sm scale-90"
+                    className="absolute -top-1 right-0.5 shadow-sm scale-85"
                   />
                 )}
 
                 {isActive && (
-                  <span className="absolute bottom-0.5 left-2 right-2 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
+                  <span className="absolute bottom-0.5 left-1.5 right-1.5 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
                 )}
               </button>
             );

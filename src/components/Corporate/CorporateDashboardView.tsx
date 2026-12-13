@@ -2008,7 +2008,7 @@ export const CorporateDashboardView: React.FC<CorporateDashboardViewProps> = ({
                               <td className="py-3 pr-4 font-semibold text-slate-900">
                                 {p.planNameSnapshot}
                               </td>
-                              <td className="py-3 pr-4 font-mono text-xs text-slate-500">
+                              <td className="py-3 pr-4 tabular-nums text-xs text-slate-500">
                                 {p.reference}
                               </td>
                               <td className="py-3 pr-4 font-bold text-slate-900">
@@ -3213,7 +3213,7 @@ export const CorporateDashboardView: React.FC<CorporateDashboardViewProps> = ({
                 </div>
                 <div>
                   <span className="text-slate-400 block">Paystack Reference</span>
-                  <strong className="font-mono text-slate-900">
+                  <strong className="tabular-nums text-slate-900">
                     {receiptModal.reference}
                   </strong>
                 </div>

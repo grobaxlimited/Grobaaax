@@ -116,18 +116,18 @@ export const AuthLandingScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-100/70 via-blue-50/30 to-white dark:from-slate-950 dark:via-slate-950 dark:to-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-blue-600 selection:text-white relative overflow-x-hidden font-sans transition-colors duration-200">
       {/* Top Header Bar */}
-      <header className="max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between relative z-20">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-blue-700 flex items-center justify-center text-white shadow-xs shrink-0">
-            <GraduationCap className="w-6 h-6" />
+      <header className="max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 flex items-center justify-between gap-2 relative z-20">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-700 flex items-center justify-center text-white shadow-xs shrink-0">
+            <GraduationCap className="w-4 h-4 sm:w-6 sm:h-6" />
           </div>
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+          <span className="text-base sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white truncate">
             GROBAAX
           </span>
         </div>
 
         {/* Action Header Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             onClick={() => setShowOnboarding(true)}
             className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors cursor-pointer"
@@ -139,63 +139,63 @@ export const AuthLandingScreen: React.FC = () => {
 
           <button
             onClick={() => openAuthModal('LOGIN')}
-            className="px-4 py-2 sm:px-5 sm:py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 font-bold text-xs sm:text-sm rounded-2xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 font-bold text-[11px] sm:text-sm rounded-xl sm:rounded-2xl shadow-xs transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
           >
-            <LogIn className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
             <span>Login</span>
           </button>
 
           <button
             onClick={() => openAuthModal('REGISTER')}
-            className="px-4 py-2 sm:px-5 sm:py-2.5 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-black text-xs sm:text-sm rounded-2xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-black text-[11px] sm:text-sm rounded-xl sm:rounded-2xl shadow-xs transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Create Account</span>
           </button>
         </div>
       </header>
 
       {/* Main Content: Focused, Clean Scholar Sign-in & Authentication */}
-      <main className="w-full flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-8 sm:py-16 relative z-10">
+      <main className="w-full flex-1 flex flex-col items-center justify-center px-3 sm:px-8 py-5 sm:py-16 relative z-10">
         {/* Hero Copy, Badge, and Action Elements */}
-        <div className="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center text-center space-y-5 sm:space-y-6">
+        <div className="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center text-center space-y-4 sm:space-y-6">
           {/* Badge Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-xs font-bold shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-[10px] sm:text-xs font-bold shadow-xs">
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />
             <span>Grobaax • Academic Network</span>
           </div>
 
           {/* Branding Title & Descriptions */}
-          <div className="space-y-3">
-            <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+          <div className="space-y-2 sm:space-y-3">
+            <h2 className="text-2xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
               Grow Big & Excel
             </h2>
 
-            <p className="text-blue-600 dark:text-blue-400 text-base sm:text-lg font-bold tracking-tight max-w-xl mx-auto">
+            <p className="text-blue-600 dark:text-blue-400 text-xs sm:text-lg font-bold tracking-tight max-w-xl mx-auto">
               REPRESENT YOUR SCHOOL
             </p>
 
-            <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium leading-relaxed max-w-xl mx-auto">
+            <p className="text-slate-600 dark:text-slate-300 text-[11px] sm:text-sm font-medium leading-relaxed max-w-xl mx-auto">
               Discover verified academic knowledge, participate in live scholastic challenges, access student mini mart exchanges, and connect with fellow scholars across institutions.
             </p>
           </div>
 
           {/* Error message if Google Sign In fails */}
           {googleError && (
-            <div className="p-3.5 max-w-md w-full rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2 text-left">
+            <div className="p-3 max-w-md w-full rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[11px] sm:text-xs flex items-center gap-2 text-left">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{googleError}</span>
             </div>
           )}
 
           {/* Google Quick Sign-In & Main CTA Buttons */}
-          <div className="flex flex-col items-center justify-center gap-3 pt-1 w-full max-w-md">
+          <div className="flex flex-col items-center justify-center gap-2.5 sm:gap-3 pt-1 w-full max-w-md">
             {/* Quick Google Sign In */}
             <button
               type="button"
               onClick={handleDirectGoogleSignIn}
               disabled={isGoogleSigningIn}
-              className="w-full py-3.5 px-6 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-all flex items-center justify-center gap-3 cursor-pointer group"
+              className="w-full py-2.5 sm:py-3.5 px-4 sm:px-6 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-[11px] sm:text-sm rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-all flex items-center justify-center gap-2.5 sm:gap-3 cursor-pointer group"
             >
               {isGoogleSigningIn ? (
                 <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
@@ -276,20 +276,20 @@ export const AuthLandingScreen: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 w-full">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
               <button
                 onClick={() => openAuthModal('REGISTER')}
-                className="py-3.5 px-4 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="py-2.5 sm:py-3.5 px-3 sm:px-4 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-[11px] sm:text-sm rounded-xl sm:rounded-2xl shadow-xs transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Create Account</span>
               </button>
 
               <button
                 onClick={() => openAuthModal('LOGIN')}
-                className="py-3.5 px-4 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="py-2.5 sm:py-3.5 px-3 sm:px-4 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-[11px] sm:text-sm rounded-xl sm:rounded-2xl transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs"
               >
-                <LogIn className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
                 <span>Login</span>
               </button>
             </div>
@@ -298,21 +298,21 @@ export const AuthLandingScreen: React.FC = () => {
       </main>
 
       {/* Company Promotion CTA positioned cleanly above footer copyright & links */}
-      <div className="w-full max-w-7xl mx-auto px-6 pb-4 flex items-center justify-center relative z-10">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-3 sm:pb-4 flex items-center justify-center relative z-10">
         <a
           id="landing-company-promotion-link"
           href={getBrandPromotionPortalHref()}
-          className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold transition-colors cursor-pointer"
         >
-          <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Megaphone className="w-3.5 h-3.5" />
+          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Megaphone className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </span>
           <span>Company Promotion</span>
         </a>
       </div>
 
       {/* Footer info matching screenshot */}
-      <footer className="w-full max-w-7xl mx-auto px-6 py-6 border-t border-slate-200/60 dark:border-slate-800 flex flex-col items-center justify-center gap-2.5 text-xs text-slate-400 relative z-10">
+      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 border-t border-slate-200/60 dark:border-slate-800 flex flex-col items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-400 relative z-10">
         <div>©2023 Grobaaxylimited • Inter-Institutional Arena</div>
         <div className="flex items-center justify-center flex-wrap gap-3 text-slate-400">
           <button onClick={() => openAuthModal('LOGIN')} className="hover:text-blue-600 transition-colors cursor-pointer">
