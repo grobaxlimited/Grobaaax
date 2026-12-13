@@ -122,55 +122,55 @@ export const HomeTab: React.FC = () => {
   return (
     <div
       id="grobax-home-tab"
-      className="gbx-page-container pb-16 pt-3 sm:pt-5 space-y-4 sm:space-y-6 font-sans antialiased"
+      className="gbx-page-container pb-14 pt-2.5 sm:pt-5 space-y-3 sm:space-y-5 font-sans antialiased"
     >
       {/* ======================================================== */}
       {/* 1. EDITORIAL COLLEGIATE HERO BANNER (TRANSPARENT) */}
       {/* ======================================================== */}
       <section
         id="home-welcome-hero-banner"
-        className="relative overflow-hidden rounded-2xl bg-transparent text-slate-900 dark:text-white px-3.5 py-4 sm:px-8 sm:py-8 md:px-10 md:py-9 border border-slate-200/90 dark:border-slate-800/90"
+        className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-transparent text-slate-900 dark:text-white px-3 py-3 sm:px-8 sm:py-7 md:px-10 md:py-8 border border-slate-200/90 dark:border-slate-800/90"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 w-36 h-36 sm:w-64 sm:h-64 border-b border-l border-amber-500/15 dark:border-[#F5B71A]/15 rounded-bl-full"
+          className="pointer-events-none absolute top-0 right-0 w-28 h-28 sm:w-64 sm:h-64 border-b border-l border-amber-500/15 dark:border-[#F5B71A]/15 rounded-bl-full"
         />
 
-        <div className="relative z-10 flex flex-row items-center justify-between gap-3 sm:gap-8">
+        <div className="relative z-10 flex flex-row items-center justify-between gap-2.5 sm:gap-8">
           {/* Left Copy & Single Decisive CTA */}
-          <div className="flex-1 min-w-0 text-left space-y-1.5 sm:space-y-2.5">
-            <div className="space-y-0.5">
-              <p className="text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.12em] text-blue-700 dark:text-blue-400">
+          <div className="flex-1 min-w-0 text-left space-y-1 sm:space-y-2">
+            <div className="space-y-0">
+              <p className="text-[9.5px] sm:text-xs font-bold uppercase tracking-[0.12em] text-blue-700 dark:text-blue-400">
                 Welcome to
               </p>
-              <h1 className="text-[26px] min-[380px]:text-[30px] sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.06]">
+              <h1 className="text-xl min-[380px]:text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-[1.08]">
                 Groba<span className="text-amber-500 dark:text-[#F5B71A]">ax</span>
               </h1>
             </div>
 
-            <p className="italic font-semibold text-xs sm:text-base text-amber-600 dark:text-[#F5B71A] tracking-wide">
+            <p className="italic font-semibold text-[11px] sm:text-base text-amber-600 dark:text-[#F5B71A] tracking-wide whitespace-nowrap">
               Learn &bull; Compete &bull; Win
             </p>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg leading-snug sm:leading-relaxed font-normal">
+            <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg leading-snug sm:leading-relaxed font-normal">
               Represent your school, showcase your knowledge and earn GP rewards!
             </p>
 
-            <div className="pt-1 sm:pt-1.5">
+            <div className="pt-0.5 sm:pt-1.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('school_dome')}
-                className="gbx-btn-gold text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5 whitespace-nowrap shrink-0 shadow-xs active:scale-[0.98]"
+                className="gbx-btn-gold text-[11px] sm:text-sm px-3 py-1.5 sm:px-5 sm:py-2.5 min-h-[32px] sm:min-h-[38px] whitespace-nowrap shrink-0 shadow-xs active:scale-[0.98]"
               >
                 <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current shrink-0" />
                 <span>Explore Competitions</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.25] shrink-0" />
+                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 stroke-[2.25] shrink-0" />
               </button>
             </div>
           </div>
 
           {/* Right Framed Trophy Visual */}
-          <div className="relative w-[84px] min-[380px]:w-[104px] sm:w-44 md:w-52 lg:w-56 aspect-square shrink-0">
+          <div className="relative w-[70px] min-[380px]:w-[82px] sm:w-44 md:w-52 lg:w-56 aspect-square shrink-0">
             <div className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-transparent border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-center justify-center">
               {!heroImageError ? (
                 <img
@@ -181,11 +181,11 @@ export const HomeTab: React.FC = () => {
                   onError={() => setHeroImageError(true)}
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center gap-1 p-2 text-center">
-                  <div className="w-9 h-9 sm:w-14 sm:h-14 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-[#F5B71A]">
+                <div className="flex flex-col items-center justify-center gap-1 p-1.5 text-center">
+                  <div className="w-8 h-8 sm:w-14 sm:h-14 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-[#F5B71A]">
                     <Trophy className="w-4 h-4 sm:w-7 sm:h-7" />
                   </div>
-                  <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Grobaax
                   </span>
                 </div>
@@ -198,18 +198,18 @@ export const HomeTab: React.FC = () => {
       {/* ======================================================== */}
       {/* 2. THREE QUICK ACTION CARDS */}
       {/* ======================================================== */}
-      <section id="home-quick-action-cards" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+      <section id="home-quick-action-cards" className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
         {/* Card 1: School Dome Season 1 */}
-        <div className="gbx-card p-3 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 group text-left">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+        <div className="gbx-card p-2.5 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2.5 group text-left">
+          <div className="flex items-center sm:items-start gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
               <Trophy className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate sm:whitespace-normal">
                 School Dome Season 1
               </h3>
-              <p className="text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1 sm:line-clamp-none">
                 Watch this quick platform video guide
               </p>
             </div>
@@ -218,24 +218,25 @@ export const HomeTab: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsVideoModalOpen(true)}
-            className="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800/70 text-blue-800 dark:text-blue-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+            className="sm:w-full py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-lg sm:rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800/70 text-blue-800 dark:text-blue-300 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
           >
-            <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-            <span>Watch Video</span>
+            <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current shrink-0" />
+            <span className="min-[360px]:hidden">Watch</span>
+            <span className="hidden min-[360px]:inline">Watch Video</span>
           </button>
         </div>
 
         {/* Card 2: Championship */}
-        <div className="gbx-card p-3 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 group text-left">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-[#F5B71A] flex items-center justify-center shrink-0">
+        <div className="gbx-card p-2.5 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2.5 group text-left">
+          <div className="flex items-center sm:items-start gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-[#F5B71A] flex items-center justify-center shrink-0">
               <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate sm:whitespace-normal">
                 Championship
               </h3>
-              <p className="text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug tabular-nums">
+              <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug tabular-nums line-clamp-1 sm:line-clamp-none">
                 Saturday &amp; Sunday &bull; 5:00 PM
               </p>
             </div>
@@ -244,24 +245,25 @@ export const HomeTab: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('school_dome')}
-            className="w-full py-2 px-3 rounded-xl bg-[#0F2761] hover:bg-[#163A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+            className="sm:w-full py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-lg sm:rounded-xl bg-[#0F2761] hover:bg-[#163A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
           >
-            <span>Enter School Dome</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Enter Dome</span>
+            <span className="hidden sm:inline">Enter School Dome</span>
+            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
           </button>
         </div>
 
         {/* Card 3: 24/7 Redemption */}
-        <div className="gbx-card p-3 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 group text-left">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+        <div className="gbx-card p-2.5 sm:p-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2.5 group text-left">
+          <div className="flex items-center sm:items-start gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate sm:whitespace-normal">
                 24/7 Redemption
               </h3>
-              <p className="text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1 sm:line-clamp-none">
                 Instant airtime, mobile data &amp; cash out
               </p>
             </div>
@@ -270,10 +272,11 @@ export const HomeTab: React.FC = () => {
           <button
             type="button"
             onClick={() => openWalletModal('airtime_data')}
-            className="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+            className="sm:w-full py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-lg sm:rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
           >
-            <span>Redeem Now</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span className="min-[360px]:hidden">Redeem</span>
+            <span className="hidden min-[360px]:inline">Redeem Now</span>
+            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
           </button>
         </div>
       </section>
@@ -281,42 +284,42 @@ export const HomeTab: React.FC = () => {
       {/* ======================================================== */}
       {/* 3. CAMPUS ECOSYSTEM FEATURE GRID */}
       {/* ======================================================== */}
-      <section id="home-feature-cards" className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 sm:gap-4">
+      <section id="home-feature-cards" className="grid grid-cols-2 gap-2 sm:gap-4">
         {/* Card A: Mini Mart & Skills */}
         <div
           onClick={() => navigateToCommunitySubTab('minimart')}
-          className="gbx-card p-3 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 sm:gap-3.5 group cursor-pointer"
+          className="gbx-card p-2.5 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2 sm:gap-3.5 group cursor-pointer"
         >
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-[#F5B71A] flex items-center justify-center shrink-0">
-                <ShoppingBag className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-[#F5B71A] flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-amber-700 dark:text-[#F5B71A]">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-amber-700 dark:text-[#F5B71A] leading-none">
                   Market
                 </p>
-                <h3 className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate mt-0.5">
                   Mini Mart &amp; Skills
                 </h3>
               </div>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
               Buy and sell campus textbooks, gadgets, and student freelance services.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+          <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 navigateToCommunitySubTab('minimart');
               }}
-              className="inline-flex items-center gap-1 sm:gap-1.5 text-[11.5px] sm:text-xs font-semibold text-amber-700 dark:text-[#F5B71A] hover:text-amber-800 dark:hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[10.5px] sm:text-xs font-semibold text-amber-700 dark:text-[#F5B71A] hover:text-amber-800 dark:hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Explore Mini Mart</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -324,38 +327,38 @@ export const HomeTab: React.FC = () => {
         {/* Card B: Campus */}
         <div
           onClick={() => navigateToCommunitySubTab('campus')}
-          className="gbx-card p-3 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 sm:gap-3.5 group cursor-pointer"
+          className="gbx-card p-2.5 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2 sm:gap-3.5 group cursor-pointer"
         >
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <GraduationCap className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-blue-700 dark:text-blue-400">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-blue-700 dark:text-blue-400 leading-none">
                   Scholars
                 </p>
-                <h3 className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate mt-0.5">
                   Campus
                 </h3>
               </div>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
               Connect with verified students across schools, skills, and School Blogs.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+          <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 navigateToCommunitySubTab('campus');
               }}
-              className="inline-flex items-center gap-1 sm:gap-1.5 text-[11.5px] sm:text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[10.5px] sm:text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Explore Campus</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -363,38 +366,38 @@ export const HomeTab: React.FC = () => {
         {/* Card C: Hints */}
         <div
           onClick={() => setActiveTab('hints')}
-          className="gbx-card p-3 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 sm:gap-3.5 group cursor-pointer"
+          className="gbx-card p-2.5 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2 sm:gap-3.5 group cursor-pointer"
         >
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Lightbulb className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Lightbulb className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-emerald-700 dark:text-emerald-400">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-emerald-700 dark:text-emerald-400 leading-none">
                   Strategy
                 </p>
-                <h3 className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate mt-0.5">
                   Hints
                 </h3>
               </div>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
               Unlock official competition hints, syllabus guides, and Dome clues.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+          <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveTab('hints');
               }}
-              className="inline-flex items-center gap-1 sm:gap-1.5 text-[11.5px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[10.5px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Explore Hints</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -405,38 +408,38 @@ export const HomeTab: React.FC = () => {
           onClick={() => setActiveTab('school_blog')}
           onMouseEnter={triggerSchoolBlogPrefetch}
           onTouchStart={triggerSchoolBlogPrefetch}
-          className="gbx-card p-3 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2.5 sm:gap-3.5 group cursor-pointer"
+          className="gbx-card p-2.5 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between gap-2 sm:gap-3.5 group cursor-pointer"
         >
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200/80 dark:border-sky-800/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
-                <Newspaper className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200/80 dark:border-sky-800/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <Newspaper className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-sky-700 dark:text-sky-400">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-sky-700 dark:text-sky-400 leading-none">
                   Newsroom
                 </p>
-                <h3 className="text-[13px] sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate mt-0.5">
                   School Blog
                 </h3>
               </div>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
               Read verified campus updates or publish student articles for GP rewards.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+          <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveTab('school_blog');
               }}
-              className="inline-flex items-center gap-1 sm:gap-1.5 text-[11.5px] sm:text-xs font-semibold text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[10.5px] sm:text-xs font-semibold text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Read School Blog</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+              <span>Read Blog</span>
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -447,7 +450,7 @@ export const HomeTab: React.FC = () => {
       {/* ======================================================== */}
       <section
         id="admin-created-events-section"
-        className="pt-2 sm:pt-3 space-y-3 sm:space-y-4"
+        className="pt-1 sm:pt-3 space-y-2.5 sm:space-y-4"
       >
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
@@ -539,7 +542,7 @@ export const HomeTab: React.FC = () => {
                   className="gbx-card overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 cursor-pointer flex flex-col md:flex-row group"
                 >
                   {/* Left: Stadium Image Banner */}
-                  <div className="relative md:w-5/12 lg:w-[36%] h-32 sm:h-40 md:h-auto md:min-h-[180px] bg-[#0F2761] overflow-hidden shrink-0">
+                  <div className="relative md:w-5/12 lg:w-[36%] h-28 sm:h-36 md:h-auto md:min-h-[175px] bg-[#0F2761] overflow-hidden shrink-0">
                     {!imgFailed ? (
                       <img
                         src={resolvedImageSrc}
@@ -565,18 +568,18 @@ export const HomeTab: React.FC = () => {
                   </div>
 
                   {/* Right: Event Details */}
-                  <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
-                    <div className="space-y-2">
+                  <div className="p-2.5 sm:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+                    <div className="space-y-1.5 sm:space-y-2">
                       <div className="space-y-0.5">
                         <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-blue-700 dark:text-blue-400">
                           {catLabel} &middot; Official Event
                         </p>
-                        <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
+                        <h3 className="text-[13px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                           {ev.title}
                         </h3>
                       </div>
 
-                      <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">
+                      <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-3 gap-y-1 text-[10.5px] sm:text-xs text-slate-600 dark:text-slate-300">
                         {/* Hosted by */}
                         <div className="flex items-start gap-1.5">
                           <ShieldCheck className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />

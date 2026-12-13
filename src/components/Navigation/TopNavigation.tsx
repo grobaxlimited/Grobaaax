@@ -118,15 +118,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
       >
         <div className="gbx-page-container">
           {/* Top Header Row */}
-          <div className="h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-3">
+          <div className="h-11 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-3">
             {/* Left Section: On iPhone/iOS, shows Brand Mark. On Android/Desktop, keeps Top Navigation */}
             {isIOS ? (
               <div className="flex items-center gap-2 select-none">
-                <div className="w-8 h-8 rounded-xl bg-[#0F2761] border border-blue-700/40 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#0F2761] border border-blue-700/40 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs">
                   G
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                     Grobaax
                   </span>
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-600/10 text-blue-700 dark:text-blue-400 border border-blue-600/20 uppercase tracking-wider">

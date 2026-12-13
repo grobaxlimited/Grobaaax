@@ -62,10 +62,10 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Base Viewport & Typography Stabilization - Standard 16px root for true Tailwind rem precision across 300dp-1440px */
+/* Base Viewport & Typography Stabilization - Compact native mobile scale on 300dp-480dp, 16px on tablet/desktop */
 html {
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 13.5px;
   touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -79,10 +79,22 @@ html {
   color: var(--gbx-text);
 }
 
+@media (min-width: 480px) {
+  html {
+    font-size: 14.5px;
+  }
+}
+
+@media (min-width: 640px) {
+  html {
+    font-size: 16px;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.45;
   touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
