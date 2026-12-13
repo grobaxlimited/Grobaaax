@@ -255,49 +255,49 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="gbx-modal-backdrop z-50 animate-in fade-in duration-200">
+      <div className="gbx-modal-panel max-w-xl text-slate-900 dark:text-white animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-3 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-sm sm:text-lg shadow-md shrink-0">
+        <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-white/10 bg-[#0F2761] text-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F5B71A] text-[#0F172A] flex items-center justify-center font-bold text-base shrink-0">
               Q
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-lg font-black tracking-tight flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <span>Post Live Q&A Challenge</span>
-                <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border border-amber-400/30">
+              <h2 className="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2 flex-wrap">
+                <span>Post Live Q&amp;A Challenge</span>
+                <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[10px] font-bold border border-amber-400/30">
                   Instant Rewards
                 </span>
               </h2>
-              <p className="text-[10px] sm:text-xs text-blue-200/90 mt-0.5 truncate">
-                First scholars to type the exact answer in live chat win instant GP
+              <p className="text-[11px] sm:text-xs text-blue-200 mt-0.5 truncate">
+                Answer accurately before the countdown ends to survive
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-3 sm:p-6 space-y-3 sm:space-y-4 max-h-[82vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
           {errorMsg && (
-            <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2 font-medium">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 rounded-xl text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Question Text */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <HelpCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>Question Text / Challenge</span>
+          <div className="space-y-1">
+            <label className="gbx-label flex items-center gap-1.5">
+              <HelpCircle className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" />
+              <span>Question Text / Challenge *</span>
             </label>
             <textarea
               required
@@ -305,19 +305,19 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
               value={questionText}
               onChange={e => setQuestionText(e.target.value)}
               placeholder="e.g. What is 13 × 7?"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              className="gbx-input text-xs sm:text-sm"
             />
           </div>
 
           {/* Correct Answer */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+          <div className="space-y-1">
+            <label className="gbx-label flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Official Correct Answer</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Official Correct Answer *</span>
               </span>
-              <span className="text-[11px] text-amber-600 dark:text-amber-400 font-normal italic">
-                (Hidden from scholars until round ends)
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                Hidden until round ends
               </span>
             </label>
             <input
@@ -326,136 +326,106 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
               value={correctAnswer}
               onChange={e => setCorrectAnswer(e.target.value)}
               placeholder="e.g. 91"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-semibold"
+              className="gbx-input text-xs sm:text-sm font-semibold"
             />
           </div>
 
           {/* Alternative Answers */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Alternative Accepted Spellings / Answers (Optional, comma-separated)
+          <div className="space-y-1">
+            <label className="gbx-label">
+              Alternative Accepted Spellings (Optional, comma-separated)
             </label>
             <input
               type="text"
               value={alternativeAnswers}
               onChange={e => setAlternativeAnswers(e.target.value)}
               placeholder="e.g. Ninety one, ninety-one, 91"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              className="gbx-input text-xs sm:text-sm"
             />
           </div>
 
-          {/* Target Contender Tier & Subscription Plan Selection */}
+          {/* Target Contender Tier */}
           <div className="space-y-2 pt-1">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+            <label className="gbx-label flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-amber-500" />
-                <span>Eligibility / Allowed Subscription Plan</span>
+                <Users className="w-3.5 h-3.5 text-[#F5B71A]" />
+                <span>Allowed Subscription Plan</span>
               </span>
-              <span className={`text-[11px] font-bold ${selectedPlanFilter === 'tier_all' ? 'text-emerald-500' : 'text-amber-500'}`}>
+              <span className={`text-[11px] font-bold ${selectedPlanFilter === 'tier_all' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                 {selectedPlanFilter === 'tier_all'
-                  ? '🌐 All Users (Free + Premium + VIP)'
+                  ? 'All Users'
                   : selectedPlanFilter === 'tier_vip' || selectedPlanFilter === 'plan_titan_naira'
-                  ? '👑 VIP Only Contenders'
-                  : '⭐ Premium & VIP Contenders'}
+                  ? 'VIP Only'
+                  : 'Premium & VIP'}
               </span>
             </label>
 
-            {/* Quick Tier Buttons: 3 Options */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => handlePlanFilterChange('tier_all')}
-                className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                className={`px-2 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-0.5 transition cursor-pointer ${
                   selectedPlanFilter === 'tier_all'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-700 dark:text-emerald-400 ring-2 ring-emerald-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 text-emerald-700 dark:text-emerald-400'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <span className="flex items-center gap-1">🌐 ALL USERS</span>
-                <span className="text-[10px] font-normal opacity-90">Free + Premium + VIP</span>
+                <span>All Users</span>
+                <span className="text-[10px] font-normal opacity-80">Free + Paid</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePlanFilterChange('tier_premium')}
-                className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                className={`px-2 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-0.5 transition cursor-pointer ${
                   selectedPlanFilter === 'tier_premium'
-                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-700 dark:text-amber-400 ring-2 ring-amber-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                    ? 'bg-blue-50 dark:bg-blue-950/30 border-[#1D4ED8] text-[#0F2761] dark:text-blue-400'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <span className="flex items-center gap-1">⭐ PREMIUM & VIP</span>
-                <span className="text-[10px] font-normal opacity-80">Paid Subscribers Only</span>
+                <span>Premium</span>
+                <span className="text-[10px] font-normal opacity-80">Paid Plans</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePlanFilterChange('tier_vip')}
-                className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                className={`px-2 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-0.5 transition cursor-pointer ${
                   selectedPlanFilter === 'tier_vip' || selectedPlanFilter === 'plan_titan_naira'
-                    ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-500 text-purple-700 dark:text-purple-400 ring-2 ring-purple-500/20'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                    ? 'bg-amber-50 dark:bg-amber-950/30 border-[#F5B71A] text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <span className="flex items-center gap-1">👑 VIP / TITAN ONLY</span>
-                <span className="text-[10px] font-normal opacity-80">VIP Subscribers Only</span>
+                <span>VIP / Titan</span>
+                <span className="text-[10px] font-normal opacity-80">VIP Only</span>
               </button>
             </div>
 
-            {/* Granular Subscription Plan Selector */}
-            <div className="pt-1">
-              <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1 block">
-                Filter by Exact Subscription Plan:
-              </label>
+            <div>
               <select
                 value={selectedPlanFilter}
                 onChange={e => handlePlanFilterChange(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20"
+                className="gbx-input text-xs"
               >
-                <option value="tier_all">🌐 All Users (Free Users + Premium + VIP — Everyone Can Answer)</option>
-                <option value="tier_premium">⭐ Premium & VIP (All Paid Subscribers — Free Users Restricted)</option>
-                <option value="tier_vip">👑 VIP Only (Titan Annual VIP Subscribers)</option>
-                <option value="plan_basic_naira">🥉 Scholar Starter Plan (₦1,000 / mo) & Above</option>
-                <option value="plan_pro_naira">🥈 Champions Pro Scholar (₦2,500 / mo) & Above</option>
-                <option value="plan_titan_naira">👑 Grobaax Titan Annual VIP (₦25,000 / yr) Exclusively</option>
+                <option value="tier_all">All Users (Free + Premium + VIP)</option>
+                <option value="tier_premium">Premium & VIP (All Paid Subscribers)</option>
+                <option value="tier_vip">VIP Only (Titan Annual VIP)</option>
+                <option value="plan_basic_naira">Scholar Starter Plan (₦1,000 / mo) & Above</option>
+                <option value="plan_pro_naira">Champions Pro Scholar (₦2,500 / mo) & Above</option>
+                <option value="plan_titan_naira">Grobaax Titan Annual VIP (₦25,000 / yr)</option>
               </select>
-            </div>
-
-            {/* Real-time Eligibility Rule Preview */}
-            <div className={`p-2.5 rounded-xl text-[11px] flex items-start gap-2 border ${
-              selectedPlanFilter === 'tier_all'
-                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-300'
-                : 'bg-blue-50 dark:bg-blue-950/30 border-blue-200/80 dark:border-blue-900/60 text-blue-900 dark:text-blue-300'
-            }`}>
-              <Sparkles className={`w-4 h-4 shrink-0 mt-0.5 ${selectedPlanFilter === 'tier_all' ? 'text-emerald-500' : 'text-blue-500'}`} />
-              <div>
-                <strong>Dome Filter Rule:</strong>{' '}
-                {selectedPlanFilter === 'tier_all' && (
-                  <span>
-                    <strong>Open to All Users:</strong> Free users + Premium + VIP are all able to reply and submit answers for this question card!
-                  </span>
-                )}
-                {selectedPlanFilter === 'plan_basic_naira' && 'Only scholars on Scholar Starter (₦1k) or higher can answer.'}
-                {selectedPlanFilter === 'plan_pro_naira' && 'Only scholars on Champions Pro (₦2.5k) or Titan VIP can answer.'}
-                {selectedPlanFilter === 'plan_titan_naira' && 'Exclusively reserved for Grobaax Titan Annual VIP members.'}
-                {selectedPlanFilter === 'tier_premium' && 'Scholars with active Premium or VIP subscription plans can answer.'}
-                {selectedPlanFilter === 'tier_vip' && 'Only VIP & Titan scholars can answer.'}
-                {selectedPlanFilter !== 'tier_all' && (
-                  <span>{' '}🔒 <em>Free users cannot reply to this question card unless set to All Users.</em></span>
-                )}
-              </div>
             </div>
           </div>
 
           {/* Time Limit Setting */}
           <div className="space-y-1.5 pt-1">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+            <label className="gbx-label flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-blue-500" />
-                <span>Time Limit for Answers</span>
+                <Clock className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" />
+                <span>Answer Time Limit</span>
               </span>
-              <span className="text-xs font-black text-blue-600 dark:text-blue-400">
-                {timeLimitSeconds} seconds ({Math.floor(timeLimitSeconds / 60)}m {timeLimitSeconds % 60}s)
+              <span className="text-xs font-bold text-[#0F2761] dark:text-blue-400 tabular-nums">
+                {timeLimitSeconds}s ({Math.floor(timeLimitSeconds / 60)}m {timeLimitSeconds % 60}s)
               </span>
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -464,10 +434,10 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
                   key={secs}
                   type="button"
                   onClick={() => setTimeLimitSeconds(secs)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                     timeLimitSeconds === secs
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      ? 'bg-[#0F2761] dark:bg-blue-600 text-white border-[#0F2761] dark:border-blue-600'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
                   }`}
                 >
                   {secs >= 60 ? `${secs / 60}m` : `${secs}s`}
@@ -482,26 +452,26 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
                 step={5}
                 value={timeLimitSeconds}
                 onChange={e => setTimeLimitSeconds(Math.max(15, Number(e.target.value)))}
-                className="w-28 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden"
+                className="gbx-input w-28 text-xs font-bold tabular-nums"
               />
               <span className="text-xs text-slate-500 dark:text-slate-400">custom seconds</span>
             </div>
           </div>
 
           {/* Rule Note */}
-          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#F5B71A] shrink-0 mt-0.5" />
             <span>
-              <strong>Elimination Rules:</strong> Contenders must answer correctly before the {timeLimitSeconds}s timer expires to survive. Wrong answer or no answer = eliminated. Last standing split the {season?.prizePool ? season.prizePool.toLocaleString() : '50,000'} GP prize pool!
+              Contenders must answer correctly within <strong className="tabular-nums">{timeLimitSeconds}s</strong> to survive and split the <strong className="tabular-nums">{season?.prizePool ? season.prizePool.toLocaleString() : '50,000'} GP</strong> pool.
             </span>
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 sm:gap-3">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg sm:rounded-xl transition cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
             >
               Cancel
             </button>
@@ -509,13 +479,13 @@ export const CreateSchoolDomeQuestionModal: React.FC<CreateSchoolDomeQuestionMod
             <button
               type="submit"
               disabled={isSubmitting || !questionText.trim() || !correctAnswer.trim()}
-              className="px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-900 hover:from-blue-800 hover:to-indigo-700 text-white text-[11px] sm:text-sm font-black rounded-lg sm:rounded-xl shadow-lg shadow-blue-900/20 flex items-center gap-1.5 sm:gap-2 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-[#0F2761] hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs sm:text-sm font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <span>Posting Question...</span>
               ) : (
                 <>
-                  <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 animate-pulse" />
+                  <Flame className="w-4 h-4 text-[#F5B71A]" />
                   <span>Launch Live Challenge</span>
                 </>
               )}

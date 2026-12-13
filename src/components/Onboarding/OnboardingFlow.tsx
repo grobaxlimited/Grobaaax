@@ -162,7 +162,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           text: 'Monetize verified lecture notes, summaries & past papers.',
         },
         {
-          icon: <Palette className="w-4 h-4 text-purple-400" />,
+          icon: <Palette className="w-4 h-4 text-amber-400" />,
           title: 'Freelance Skills',
           text: 'Hire student graphic designers, coders, writers & tutors.',
         },
@@ -273,40 +273,38 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#040817] text-white overflow-y-auto no-scrollbar select-none font-sans"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#050B18] text-white overflow-y-auto no-scrollbar select-none font-sans"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Background Ambient Atmosphere: Glowing Radials */}
+      {/* Background Ambient Atmosphere */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-blue-600/15 rounded-full blur-[140px] animate-pulse-glow" />
-        <div className="absolute top-1/3 -right-32 w-[550px] h-[550px] bg-cyan-600/10 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-32 -left-32 w-[600px] h-[600px] bg-blue-700/15 rounded-full blur-[140px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(4,8,23,0.75)_100%)]" />
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-blue-600/15 rounded-full blur-[140px]" />
+        <div className="absolute -bottom-32 -left-32 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[140px]" />
       </div>
 
       {/* Top Header Bar */}
       <header className="relative z-20 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-safe pt-2.5 sm:pt-5 pb-1.5 sm:pb-2 flex items-center justify-between gap-2 shrink-0">
         {/* Brand Logo */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0F2761] border border-blue-500/30 flex items-center justify-center text-[#F5B71A] shrink-0">
             <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm sm:text-xl font-black tracking-tight text-white truncate">
+              <span className="text-sm sm:text-xl font-extrabold tracking-tight text-white truncate">
                 GROBAAX
               </span>
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
                 Academic Arena
               </span>
             </div>
           </div>
         </div>
 
-        {/* Center Desktop Step Navigation Pills (Visible on md/lg screens) */}
-        <nav className="hidden md:flex items-center gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md">
+        {/* Center Desktop Step Navigation (Visible on md/lg screens) */}
+        <nav className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10 backdrop-blur-md">
           {stepsMeta.map((step, idx) => {
             const isActive = idx === currentStep;
             return (
@@ -314,15 +312,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 key={step.id}
                 type="button"
                 onClick={() => goToStep(idx)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                    ? 'bg-blue-600 text-white'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                 }`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isActive ? 'bg-cyan-300' : 'bg-slate-500'
+                    isActive ? 'bg-[#F5B71A]' : 'bg-slate-500'
                   }`}
                 />
                 <span>{step.shortTitle}</span>
@@ -332,25 +330,25 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         </nav>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onComplete}
-            className="text-[11px] sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+            className="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
           >
             Skip Tour
           </button>
           <button
             type="button"
             onClick={onGoToLogin}
-            className="text-[11px] sm:text-sm font-bold text-blue-400 hover:text-blue-300 transition-colors px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer"
+            className="text-xs sm:text-sm font-semibold text-blue-300 hover:text-white transition-colors px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer"
           >
             Login
           </button>
           <button
             type="button"
             onClick={onGoToRegister}
-            className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-white transition-colors px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/25 cursor-pointer"
+            className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-[#0F172A] transition-colors px-3.5 py-1.5 rounded-xl bg-[#F5B71A] hover:bg-[#eab308] cursor-pointer"
           >
             Register
           </button>
@@ -358,27 +356,26 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
       </header>
 
       {/* Main Interactive Stage */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4 flex flex-col justify-center my-auto">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-4 flex flex-col justify-center my-auto">
         {/* DESKTOP & LAPTOP VIEW (lg: screens and above) */}
         <div className="hidden lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-14 items-center w-full">
           {/* Left Column: Rich Copy & Domain Features */}
           <div className="lg:col-span-6 xl:col-span-6 space-y-4 xl:space-y-6 text-left">
             {/* Step Category Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wide">
               <span>
                 STEP {currentMeta.stepNumber} OF {totalSteps}
               </span>
-              <span className="text-blue-400/60">·</span>
+              <span className="text-blue-400/60">&middot;</span>
               <span>{currentMeta.badge}</span>
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl xl:text-4xl 2xl:text-5xl font-black tracking-tight leading-[1.15] text-white">
+            <h1 className="text-3xl xl:text-4xl 2xl:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
               {currentMeta.title.includes(currentMeta.highlightText) ? (
                 <>
                   {currentMeta.title.split(currentMeta.highlightText)[0]}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-300 to-indigo-300 drop-shadow-[0_0_24px_rgba(34,211,238,0.35)]">
+                  <span className="text-[#F5B71A]">
                     {currentMeta.highlightText}
                   </span>
                   {currentMeta.title.split(currentMeta.highlightText)[1]}
@@ -390,7 +387,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
             {/* Tagline / Pitch */}
             {currentMeta.tagline && (
-              <p className="text-sm font-bold text-amber-400 tracking-wide">
+              <p className="text-sm font-semibold text-[#F5B71A] tracking-wide">
                 {currentMeta.tagline}
               </p>
             )}
@@ -405,7 +402,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {currentMeta.featureCards.map((feat, idx) => (
                 <div
                   key={idx}
-                  className="p-2.5 xl:p-3 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-blue-500/40 transition-all hover:bg-white/[0.05]"
+                  className="p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/40 transition-all hover:bg-white/[0.06]"
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <div className="p-1 rounded-lg bg-white/[0.06]">
@@ -425,10 +422,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             {/* Desktop Navigation Helper Hint */}
             <div className="pt-2 flex items-center gap-2 text-xs text-slate-400">
               <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold">
-                ←
+                &larr;
               </span>
               <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold">
-                →
+                &rarr;
               </span>
               <span>Use keyboard arrow keys or click Next to navigate</span>
             </div>
@@ -437,8 +434,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           {/* Right Column: Visual Stage Showcase */}
           <div className="lg:col-span-6 xl:col-span-6 flex items-center justify-center">
             <div className="relative w-full max-w-[480px] xl:max-w-[520px]">
-              {/* Glowing Aura Behind Visual */}
-              <div className="absolute -inset-4 bg-gradient-to-tr from-blue-600/20 via-cyan-500/15 to-purple-600/20 rounded-3xl blur-2xl opacity-75" />
+              <div className="absolute -inset-4 bg-gradient-to-tr from-blue-600/20 via-sky-500/10 to-amber-500/15 rounded-3xl blur-2xl opacity-75" />
               <div className="relative z-10 transition-all duration-300">
                 {currentMeta.visual}
               </div>
@@ -447,14 +443,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         </div>
 
         {/* MOBILE & TABLET VIEW (< lg: screens) */}
-        <div className="lg:hidden flex flex-col items-center text-center w-full max-w-md mx-auto space-y-2.5 sm:space-y-4 animate-in fade-in zoom-in-95 duration-200">
+        <div className="lg:hidden flex flex-col items-center text-center w-full max-w-md mx-auto space-y-3 sm:space-y-4 animate-in fade-in zoom-in-95 duration-200">
           {/* Headline & Subtitle */}
-          <div className="space-y-1 max-w-sm px-1.5">
-            <h1 className="text-lg sm:text-3xl font-black tracking-tight leading-tight text-white">
+          <div className="space-y-1.5 max-w-sm px-1">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
               {currentMeta.title.includes(currentMeta.highlightText) ? (
                 <>
                   {currentMeta.title.split(currentMeta.highlightText)[0]}
-                  <span className="text-cyan-400 drop-shadow-[0_0_16px_rgba(34,211,238,0.4)]">
+                  <span className="text-[#F5B71A]">
                     {currentMeta.highlightText}
                   </span>
                   {currentMeta.title.split(currentMeta.highlightText)[1]}
@@ -464,11 +460,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               )}
             </h1>
             {currentMeta.tagline && (
-              <p className="text-[11px] sm:text-sm font-bold text-amber-400">
+              <p className="text-xs sm:text-sm font-semibold text-[#F5B71A]">
                 {currentMeta.tagline}
               </p>
             )}
-            <p className="text-[11px] sm:text-sm text-slate-300 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
               {currentMeta.description}
             </p>
           </div>
@@ -479,14 +475,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           </div>
 
           {/* Bottom 4 Feature Value Grid for Mobile */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 w-full pt-0.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full pt-0.5">
             {currentMeta.featureCards.slice(0, 4).map((feat, idx) => (
               <div
                 key={idx}
-                className="flex flex-col items-center justify-center p-1.5 sm:p-2 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/10"
+                className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/10"
               >
-                <div className="mb-0.5 sm:mb-1">{feat.icon}</div>
-                <span className="text-[9.5px] sm:text-[11px] font-bold text-slate-200">
+                <div className="mb-1">{feat.icon}</div>
+                <span className="text-[11px] font-semibold text-slate-200">
                   {feat.title}
                 </span>
               </div>
@@ -496,16 +492,16 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
       </main>
 
       {/* Bottom Navigation Footer */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-safe pb-3 sm:pb-6 pt-2 flex items-center justify-between gap-2 sm:gap-3 shrink-0 border-t border-white/[0.06]">
+      <footer className="relative z-20 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-safe pb-3 sm:pb-6 pt-2 flex items-center justify-between gap-2 shrink-0 border-t border-white/[0.08]">
         {/* Back Button */}
         <div className="w-20 sm:w-32 flex justify-start">
           {currentStep > 0 ? (
             <button
               type="button"
               onClick={handlePrev}
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-slate-200 text-[11px] sm:text-sm font-semibold transition-all cursor-pointer border border-white/10 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-slate-200 text-xs font-semibold transition-all cursor-pointer border border-white/10 active:scale-95"
             >
-              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
           ) : (
@@ -523,7 +519,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 onClick={() => goToStep(i)}
                 className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
                   i === currentStep
-                    ? 'w-5 sm:w-8 bg-blue-500 shadow-sm shadow-blue-500/50'
+                    ? 'w-5 sm:w-8 bg-[#F5B71A]'
                     : 'w-1.5 sm:w-2 bg-white/20 hover:bg-white/40'
                 }`}
                 aria-label={`Go to slide ${i + 1}`}
@@ -536,12 +532,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         </div>
 
         {/* Next / Get Started Button */}
-        <div className="w-24 sm:w-36 flex justify-end">
+        <div className="w-28 sm:w-36 flex justify-end">
           {currentStep < totalSteps - 1 ? (
             <button
               type="button"
               onClick={handleNext}
-              className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-[11px] sm:text-sm font-bold shadow-lg shadow-blue-600/30 transition-all cursor-pointer active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95"
             >
               <span>Next</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -550,7 +546,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             <button
               type="button"
               onClick={onComplete}
-              className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-[11px] sm:text-sm font-black shadow-lg shadow-blue-600/40 transition-all cursor-pointer active:scale-95 animate-pulse"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5B71A] hover:bg-[#eab308] text-[#0F172A] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95"
             >
               <span>Get Started</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

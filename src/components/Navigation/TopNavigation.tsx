@@ -113,29 +113,29 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
   return (
     <>
       <header
-        className="sticky top-0 z-50 w-full bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/90 dark:border-slate-800/90 shadow-xs backdrop-blur-xl transition-colors"
+        className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#050B18]/95 border-b border-slate-200/90 dark:border-slate-800/90 backdrop-blur-xl transition-colors"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8">
           {/* Top Header Row */}
-          <div className="min-h-[38px] py-0.5 sm:h-14 sm:py-0 flex items-center justify-between gap-1 sm:gap-3">
+          <div className="h-12 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
             {/* Left Section: On iPhone/iOS, shows Brand Mark. On Android/Desktop, keeps Top Navigation */}
             {isIOS ? (
-              <div className="flex items-center gap-1.5 select-none">
-                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-blue-950 via-blue-900 to-blue-800 border border-blue-700/50 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md">
+              <div className="flex items-center gap-2 select-none">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#0F2761] border border-blue-700/40 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-xs">
                   G
                 </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white">
-                    GROBAAX
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Grobaax
                   </span>
-                  <span className="text-[8.5px] sm:text-[10px] font-extrabold px-1 sm:px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                    ARENA
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-600/10 text-blue-700 dark:text-blue-400 border border-blue-600/20 uppercase tracking-wider">
+                    Arena
                   </span>
                 </div>
               </div>
             ) : (
-              <nav className="flex items-center gap-0.5 sm:gap-1.5 min-w-0">
+              <nav className="flex items-center gap-0.5 sm:gap-1 min-w-0">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -145,6 +145,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                     <button
                       key={item.id}
                       id={`nav-tab-${item.id}`}
+                      type="button"
                       onClick={() => handleTabClick(item.id)}
                       onMouseEnter={() => {
                         if (item.id === 'school_blog') {
@@ -183,26 +184,27 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                         }
                       }}
                       title={item.label}
-                      className={`relative p-1 min-[360px]:p-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl transition-all flex items-center gap-1 sm:gap-2 justify-center cursor-pointer ${
+                      className={`relative w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 md:w-auto md:h-9 md:px-3 rounded-xl transition-all flex items-center gap-1.5 justify-center cursor-pointer whitespace-nowrap shrink-0 ${
                         isActive
-                          ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
+                          ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
                       }`}
                     >
-                      <Icon className="w-[13px] h-[13px] min-[360px]:w-[14px] min-[360px]:h-[14px] sm:w-4 sm:h-4 shrink-0" />
-                      <span className="hidden md:inline text-xs font-bold whitespace-nowrap">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="hidden md:inline text-xs font-semibold">
                         {item.label}
                       </span>
-                      
+
                       {badgeCount > 0 && (
                         <NotificationBadge
                           count={badgeCount}
-                          className="absolute -top-1 -right-1 shadow-sm scale-90 sm:scale-100"
+                          size="xs"
+                          className="absolute -top-1 -right-1"
                         />
                       )}
 
                       {isActive && (
-                        <span className="absolute bottom-0 left-1 right-1 sm:left-1.5 sm:right-1.5 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
+                        <span className="absolute bottom-0.5 left-2 right-2 h-0.5 bg-[#F5B71A] rounded-full" />
                       )}
                     </button>
                   );
@@ -210,132 +212,129 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
               </nav>
             )}
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
-            {isSuperOrAdmin && onOpenAdminPanel && (
-              <button
-                id="header-open-admin-btn"
-                onClick={onOpenAdminPanel}
-                title="Open Admin Dashboard"
-                aria-label="Open Admin Dashboard"
-                className="relative p-1 min-[360px]:p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 shadow-md hover:from-blue-900 hover:to-blue-700 border border-blue-700/40 transition cursor-pointer shrink-0"
-              >
-                <ShieldCheck className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 sm:w-4 sm:h-4 text-amber-400" />
-                {adminTotalUnread > 0 && (
-                  <NotificationBadge
-                    count={adminTotalUnread}
-                    className="ml-0.5 scale-90 sm:scale-100"
-                  />
-                )}
-              </button>
-            )}
+            {/* Right Controls */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {isSuperOrAdmin && onOpenAdminPanel && (
+                <button
+                  id="header-open-admin-btn"
+                  type="button"
+                  onClick={onOpenAdminPanel}
+                  title="Open Admin Dashboard"
+                  aria-label="Open Admin Dashboard"
+                  className="relative h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#0F2761] hover:bg-[#163685] text-white font-semibold text-xs flex items-center gap-1 border border-blue-800/40 transition cursor-pointer shrink-0"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5B71A]" />
+                  {adminTotalUnread > 0 && (
+                    <NotificationBadge
+                      count={adminTotalUnread}
+                      size="xs"
+                    />
+                  )}
+                </button>
+              )}
 
-            {/* Notification Bell Button */}
-            <div>
+              {/* Notification Bell Button */}
               <button
                 type="button"
                 id="btn-open-notifications-pop-card"
                 onClick={() => setIsNotificationsOpen(true)}
                 title="View Notifications"
                 aria-label="View Notifications"
-                className={`relative p-1 min-[360px]:p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center ${
+                className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center shrink-0 ${
                   isNotificationsOpen ? 'bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : ''
                 }`}
               >
-                <Bell className="w-3.5 h-3.5 min-[360px]:w-4 min-[360px]:h-4 sm:w-5 sm:h-5" />
+                <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-0 right-0 sm:top-0.5 sm:right-0.5 flex h-3 w-3 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] sm:text-[10px] font-bold text-white ring-1 sm:ring-2 ring-white dark:ring-slate-950 animate-pulse">
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#050B18] tabular-nums">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
-            </div>
 
-            <WalletButton className="shrink-0" />
+              <WalletButton className="shrink-0" />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Integrated Sticky Sponsor Ticker (Excluded from School Dome and School Dome Results) */}
-      {activeTab !== 'school_dome' && activeTab !== 'school_dome_results' && (
-        <AdvertisementTicker />
-      )}
+        {/* Integrated Sticky Sponsor Ticker (Excluded from School Dome and School Dome Results) */}
+        {activeTab !== 'school_dome' && activeTab !== 'school_dome_results' && (
+          <AdvertisementTicker />
+        )}
 
-      {/* Notifications Pop-up Modal for all phone screens and desktop */}
-      <NotificationsModal
-        isOpen={isNotificationsOpen}
-        onClose={() => setIsNotificationsOpen(false)}
-        notifications={sortedNotifs}
-        onSelectNotification={(notif) => {
-          setSelectedNotification(notif);
-          setIsNotificationsOpen(false);
-        }}
-        onMarkAllRead={handleMarkAllRead}
-        onMarkAsRead={(id) => {
-          if (markNotificationRead) markNotificationRead(id);
-        }}
-      />
-
-      {/* Full Notification Detail Modal */}
-      {selectedNotification && (
-        <NotificationDetailModal
-          notification={selectedNotification}
-          onClose={() => setSelectedNotification(null)}
-          onMarkAsRead={(id) => markNotificationRead && markNotificationRead(id)}
+        {/* Notifications Pop-up Modal for all phone screens and desktop */}
+        <NotificationsModal
+          isOpen={isNotificationsOpen}
+          onClose={() => setIsNotificationsOpen(false)}
+          notifications={sortedNotifs}
+          onSelectNotification={(notif) => {
+            setSelectedNotification(notif);
+            setIsNotificationsOpen(false);
+          }}
+          onMarkAllRead={handleMarkAllRead}
+          onMarkAsRead={(id) => {
+            if (markNotificationRead) markNotificationRead(id);
+          }}
         />
+
+        {/* Full Notification Detail Modal */}
+        {selectedNotification && (
+          <NotificationDetailModal
+            notification={selectedNotification}
+            onClose={() => setSelectedNotification(null)}
+            onMarkAsRead={(id) => markNotificationRead && markNotificationRead(id)}
+          />
+        )}
+      </header>
+
+      {/* iPhone/iOS Dedicated Bottom Navigation - Respects bottom safe-area / home indicator */}
+      {isIOS && (
+        <nav
+          id="ios-bottom-navigation"
+          aria-label="iOS Bottom Navigation"
+          className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#050B18]/95 border-t border-slate-200/90 dark:border-slate-800/90 shadow-lg backdrop-blur-xl transition-colors select-none"
+          style={{
+            paddingBottom: 'max(0.4rem, env(safe-area-inset-bottom, 0px))',
+            paddingTop: '0.35rem',
+          }}
+        >
+          <div className="max-w-md mx-auto px-2 flex items-center justify-around">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              const badgeCount = (sectionNotifications && sectionNotifications[item.badgeKey]) || 0;
+
+              return (
+                <button
+                  key={item.id}
+                  id={`nav-tab-${item.id}-ios`}
+                  type="button"
+                  onClick={() => handleTabClick(item.id)}
+                  title={item.label}
+                  className={`relative min-w-[48px] py-1 px-1.5 rounded-xl transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer select-none ${
+                    isActive
+                      ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-[10px] font-semibold tracking-tight text-center leading-tight truncate max-w-[60px]">
+                    {item.label}
+                  </span>
+
+                  {badgeCount > 0 && (
+                    <NotificationBadge
+                      count={badgeCount}
+                      size="xs"
+                      className="absolute -top-1 right-0.5"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       )}
-    </header>
-
-    {/* iPhone/iOS Dedicated Bottom Navigation - Respects bottom safe-area / home indicator */}
-    {isIOS && (
-      <nav
-        id="ios-bottom-navigation"
-        aria-label="iOS Bottom Navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-950/95 border-t border-slate-200/90 dark:border-slate-800/90 shadow-2xl backdrop-blur-xl transition-colors select-none"
-        style={{
-          paddingBottom: 'max(0.4rem, env(safe-area-inset-bottom, 0px))',
-          paddingTop: '0.3rem',
-        }}
-      >
-        <div className="max-w-md mx-auto px-1.5 flex items-center justify-around">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            const badgeCount = (sectionNotifications && sectionNotifications[item.badgeKey]) || 0;
-
-            return (
-              <button
-                key={item.id}
-                id={`nav-tab-${item.id}-ios`}
-                onClick={() => handleTabClick(item.id)}
-                title={item.label}
-                className={`relative min-w-[44px] py-1 px-1 rounded-lg transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer select-none ${
-                  isActive
-                    ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-[8.5px] font-bold tracking-tight text-center leading-tight truncate max-w-[58px]">
-                  {item.label}
-                </span>
-
-                {badgeCount > 0 && (
-                  <NotificationBadge
-                    count={badgeCount}
-                    className="absolute -top-1 right-0.5 shadow-sm scale-85"
-                  />
-                )}
-
-                {isActive && (
-                  <span className="absolute bottom-0.5 left-1.5 right-1.5 h-0.5 bg-blue-400 dark:bg-blue-400 rounded-full shadow-xs" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-    )}
-  </>
-);
+    </>
+  );
 };

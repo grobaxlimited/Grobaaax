@@ -203,9 +203,9 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
 
   if (isChatMuted) {
     return (
-      <div className="p-3 bg-amber-500/10 border-t border-amber-500/20 text-center rounded-2xl">
-        <div className="flex items-center justify-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-bold">
-          <AlertCircle className="w-4 h-4" />
+      <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border-t border-amber-200 dark:border-amber-800/40 text-center">
+        <div className="flex items-center justify-center gap-2 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+          <AlertCircle className="w-4 h-4 shrink-0" />
           <span>The arena is currently in read-only arbiter mode.</span>
         </div>
       </div>
@@ -213,16 +213,16 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
   }
 
   return (
-    <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 sm:px-4 py-1 sm:py-2.5 space-y-1 sm:space-y-2 shrink-0">
+    <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1324] px-2 sm:px-4 py-2 sm:py-2.5 space-y-1.5 shrink-0">
       {/* Quick Emoji Bar */}
       {showEmojiBar && (
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5 sm:pb-1 text-xs sm:text-base select-none no-scrollbar">
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 text-sm sm:text-base select-none no-scrollbar">
           {QUICK_EMOJIS.map(emoji => (
             <button
               key={emoji}
               type="button"
               onClick={() => handleAddEmoji(emoji)}
-              className="p-1 sm:p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition hover:scale-125 cursor-pointer"
+              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer"
             >
               {emoji}
             </button>
@@ -232,33 +232,33 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
 
       {/* Reply target preview */}
       {replyToMessage && (
-        <div className={`flex items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-2 rounded-lg sm:rounded-xl text-[9.5px] sm:text-xs border ${
+        <div className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs border ${
           replyToMessage.type === 'question'
-            ? 'bg-amber-500/15 border-amber-500/40 text-amber-900 dark:text-amber-200'
-            : 'bg-blue-50 dark:bg-blue-900/20 border-blue-200/80 dark:border-blue-800/80'
+            ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 text-amber-900 dark:text-amber-200'
+            : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
         }`}>
-          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             {replyToMessage.type === 'question' ? (
               isFreeScholarRestrictedOnQuestion ? (
-                <div className="flex items-center gap-1 shrink-0 text-amber-600 dark:text-amber-400 font-bold">
-                  <Lock className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-amber-500" />
-                  <span>🔒 Premium & VIP Only:</span>
-                </div>
+                <span className="flex items-center gap-1 shrink-0 text-amber-700 dark:text-amber-300 font-bold">
+                  <Lock className="w-3 h-3" />
+                  <span>Premium & VIP:</span>
+                </span>
               ) : isQuestionTargetForAll ? (
-                <span className="font-black text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center gap-1">
-                  <span>🌐 All Users Answer Mode:</span>
+                <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                  All Users Answer:
                 </span>
               ) : (
-                <span className="font-black text-amber-600 dark:text-amber-400 shrink-0 flex items-center gap-1">
-                  <span>⚡ Official Answer Mode:</span>
+                <span className="font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                  Official Answer:
                 </span>
               )
             ) : (
-              <span className="font-bold text-blue-700 dark:text-blue-400 shrink-0">
-                Replying to @{replyToMessage.userName}:
+              <span className="font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
+                Replying @{replyToMessage.userName}:
               </span>
             )}
-            <span className="text-slate-700 dark:text-slate-300 truncate font-semibold">
+            <span className="text-slate-600 dark:text-slate-300 truncate font-medium">
               {replyToMessage.competitionRef?.questionText || replyToMessage.messageText}
             </span>
             {replyToMessage.type === 'question' && isFreeScholarRestrictedOnQuestion ? (
@@ -268,13 +268,13 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
                   if (onOpenUpgrade) onOpenUpgrade();
                   else if (openWalletModal) openWalletModal('upgrade');
                 }}
-                className="px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 text-[8.5px] sm:text-[10px] font-black uppercase shrink-0 border border-amber-500/40 cursor-pointer transition"
+                className="px-2 py-0.5 rounded-md bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] text-[10px] font-bold shrink-0 cursor-pointer transition"
               >
-                Upgrade to Answer
+                Upgrade
               </button>
             ) : replyToMessage.type === 'question' && (
-              <span className={`px-1.5 sm:px-2 py-0.5 rounded-md text-[8.5px] sm:text-[10px] font-black uppercase shrink-0 ${isQuestionTargetForAll ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/25 text-amber-700 dark:text-amber-300'}`}>
-                {isQuestionTargetForAll ? 'Free + VIP (1 Attempt)' : '1 Attempt'}
+              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${isQuestionTargetForAll ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'}`}>
+                1 Attempt
               </span>
             )}
           </div>
@@ -282,34 +282,34 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
             <button
               type="button"
               onClick={onCancelReply}
-              className="p-0.5 sm:p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
-              title="Cancel reply (switch to regular chat)"
+              className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded cursor-pointer shrink-0"
+              title="Cancel reply"
             >
-              <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       )}
 
       {/* Bottom Input Row */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-1 sm:gap-2">
+      <form onSubmit={handleSubmit} className="flex items-center gap-1.5 sm:gap-2">
         {/* Quick Reaction Plus Button */}
         <button
           type="button"
           onClick={() => setShowEmojiBar(!showEmojiBar)}
-          className="w-6 h-6 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center transition bg-[#e8f1fc] dark:bg-[#1a2842] hover:bg-blue-100 dark:hover:bg-blue-900/40 text-[#1976d2] dark:text-[#64b5f6] cursor-pointer shadow-2xs"
+          className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg flex items-center justify-center transition bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#0F2761] dark:text-blue-400 border border-slate-200 dark:border-slate-700 cursor-pointer"
           title="Quick Reaction"
         >
-          <Plus className="w-3 h-3 sm:w-4 sm:h-4 stroke-[2.5]" />
+          <Plus className="w-4 h-4 stroke-[2.25]" />
         </button>
 
         {/* Input Box */}
-        <div className={`relative flex-1 flex items-center rounded-full border px-2 sm:px-4 py-0.5 sm:py-1.5 transition-all ${
+        <div className={`relative flex-1 min-w-0 flex items-center rounded-xl border px-2.5 sm:px-3.5 py-1.5 transition-all ${
           isInputDisabled
-            ? 'bg-slate-100/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'
+            ? 'bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800'
             : replyToMessage?.type === 'question'
-            ? 'bg-amber-500/5 dark:bg-amber-950/20 border-amber-500/50 dark:border-amber-500/50 focus-within:ring-2 focus-within:ring-amber-500/20'
-            : 'bg-[#f0f6fd] dark:bg-[#111e33] border-[#d3e5f8] dark:border-[#1e3458] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20'
+            ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-400/70 focus-within:ring-2 focus-within:ring-amber-500/20'
+            : 'bg-slate-50 dark:bg-slate-900/80 border-slate-200 dark:border-slate-700/80 focus-within:border-[#1D4ED8] focus-within:ring-2 focus-within:ring-blue-500/15'
         }`}>
           <input
             ref={inputRef}
@@ -319,34 +319,31 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
             onChange={e => setInputText(e.target.value)}
             placeholder={
               isPausedForUser
-                ? '⏸️ Arena paused by Arbiter. Responses and chat are frozen...'
+                ? 'Arena paused by Arbiter...'
                 : replyToMessage?.type === 'question'
                 ? isFreeScholarRestrictedOnQuestion
-                  ? '🔒 Admin set for Premium & VIP: Free users cannot reply to question cards...'
-                  : `Type your official answer for Question #${replyToMessage.competitionRef?.questionNumber || (replyToMessage as any).questionNumber || ''} (1 attempt only)...`
+                  ? 'Upgrade to Premium/VIP to answer...'
+                  : 'Official answer (1 attempt)...'
                 : !isUserRegistered && !isManagerOrAdmin
-                ? `Enter spectator comment #${channelName}...`
-                : isUserStanding
-                ? `Enter arena message #${channelName} (casual chat does not count as question answer)...`
-                : `Enter arena chat #${channelName}...`
+                ? `Spectator comment #${channelName}...`
+                : `Message #${channelName}...`
             }
-            className={`w-full bg-transparent text-[10px] sm:text-sm focus:outline-hidden py-0.5 sm:py-1 ${
+            className={`w-full min-w-0 bg-transparent text-xs sm:text-sm focus:outline-hidden ${
               isInputDisabled
                 ? 'text-slate-400 dark:text-slate-500 cursor-not-allowed placeholder-slate-400/80'
-                : 'text-slate-900 dark:text-slate-100 placeholder-slate-400'
+                : 'text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500'
             }`}
           />
 
-          {/* Right Input Icons (Admin Yellow Q Button, Emoji, Send) */}
-          <div className="flex items-center gap-0.5 sm:gap-1.5 ml-1 sm:ml-2 shrink-0">
-            {/* Admin 'Q' Question Challenge Creator Button */}
+          {/* Right Input Icons */}
+          <div className="flex items-center gap-1 ml-1.5 shrink-0">
             {isManagerOrAdmin && onOpenCreateQuestion && (
               <button
                 type="button"
                 onClick={onOpenCreateQuestion}
                 id="admin-create-school-dome-question-btn"
-                className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[9.5px] sm:text-xs flex items-center justify-center shadow-sm transition hover:scale-105 active:scale-95 cursor-pointer shrink-0 border border-amber-300 select-none"
-                title="Launch School Dome Elimination Question (Live Arena Challenge)"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs flex items-center justify-center transition cursor-pointer shrink-0 select-none"
+                title="Ask live Q&A challenge"
               >
                 Q
               </button>
@@ -356,23 +353,23 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
               type="button"
               disabled={isInputDisabled}
               onClick={() => setShowEmojiBar(!showEmojiBar)}
-              className="p-0.5 sm:p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer disabled:opacity-40"
               title="Emoji"
             >
-              <Smile className="w-3 h-3 sm:w-4 sm:h-4" />
+              <Smile className="w-4 h-4" />
             </button>
 
             <button
               type="submit"
               disabled={isInputDisabled || !inputText.trim()}
-              className={`p-0.5 sm:p-1.5 rounded-lg sm:rounded-xl transition-all ${
+              className={`p-1 rounded-lg transition-all ${
                 !isInputDisabled && inputText.trim()
-                  ? 'text-blue-600 dark:text-blue-400 hover:scale-110 cursor-pointer'
+                  ? 'text-[#0F2761] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 cursor-pointer'
                   : 'text-slate-400 opacity-40 cursor-not-allowed'
               }`}
-              title="Send Response (Enter)"
+              title="Send"
             >
-              <Send className="w-3 h-3 sm:w-4 sm:h-4" />
+              <Send className="w-4 h-4" />
             </button>
           </div>
         </div>

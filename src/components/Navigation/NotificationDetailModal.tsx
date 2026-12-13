@@ -292,131 +292,124 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       style={{ isolation: 'isolate' }}
     >
       {/* Backdrop overlay */}
       <div
-        className="fixed inset-0 bg-slate-950/85 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 z-0 gbx-modal-backdrop transition-opacity animate-in fade-in duration-150"
         onClick={handleDismiss}
       />
 
-      {/* Modal Dialog Body - Dark Blue Aesthetic */}
-      <div className="relative w-full max-w-lg overflow-hidden bg-gradient-to-b from-[#071d3d] via-[#021024] to-[#010915] border border-blue-500/35 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-3 sm:space-y-5 shadow-2xl shadow-blue-950/90 text-white my-auto z-10 animate-in zoom-in-95 duration-150">
-        {/* Subtle dark blue ambient glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      {/* Modal Dialog Body */}
+      <div className="relative w-full max-w-lg overflow-hidden bg-white dark:bg-[#0B1324] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-2xl text-slate-900 dark:text-white my-auto z-10 animate-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button
+          type="button"
           onClick={handleDismiss}
-          className="absolute top-3 right-3 sm:top-5 sm:right-5 text-slate-400 hover:text-white p-1.5 sm:p-2 rounded-lg sm:rounded-xl hover:bg-blue-950/70 border border-transparent hover:border-blue-800/40 transition cursor-pointer z-20"
+          className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer z-20"
           title="Close details"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 pr-7 sm:pr-8">
-          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#031b3b] border border-blue-500/40 flex items-center justify-center shrink-0 shadow-md shadow-blue-950/50">
+        <div className="relative z-10 flex items-center gap-3 pr-8">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
             {badgeInfo.icon}
           </div>
           <div className="min-w-0">
             <span
-              className={`px-2 py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider border inline-block ${badgeInfo.style}`}
+              className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border inline-block ${badgeInfo.style}`}
             >
               {badgeInfo.label}
             </span>
-            <h3 className="font-extrabold text-sm sm:text-lg leading-snug mt-0.5 sm:mt-1 text-white">
+            <h3 className="font-bold text-sm sm:text-base leading-snug mt-1 text-slate-900 dark:text-white">
               {notification.title}
             </h3>
           </div>
         </div>
 
         {/* Timestamp & Status info */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-xs text-slate-400 border-y border-blue-900/50 py-2 sm:py-2.5 px-1">
-          <span className="flex items-center gap-1 sm:gap-1.5 font-medium text-slate-300 tabular-nums">
-            <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-400" /> Received: {formatNotificationTime(notification) || notification.timestamp}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 border-y border-slate-100 dark:border-slate-800 py-2.5">
+          <span className="flex items-center gap-1.5 font-medium tabular-nums">
+            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            {formatNotificationTime(notification) || notification.timestamp}
           </span>
-          <div className="flex items-center gap-1.5 sm:gap-2 font-bold">
-            <span className="text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-1.5 sm:px-2 py-0.5 rounded-full border border-emerald-500/20 text-[9px] sm:text-[10px]">
-              <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" /> Read
+          <div className="flex items-center gap-2 font-semibold text-[11px]">
+            <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Read
             </span>
-            {notification.targetUserId || notification.userId ? (
-              <span className="text-slate-400 flex items-center gap-1 text-[9px] sm:text-[10px]">
-                Direct Award
-              </span>
-            ) : (
-              <span className="text-blue-400 flex items-center gap-1 text-[9px] sm:text-[10px]">
-                Broadcast
-              </span>
-            )}
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-500 dark:text-slate-400">
+              {notification.targetUserId || notification.userId ? 'Direct Award' : 'Broadcast'}
+            </span>
           </div>
         </div>
 
         {/* Scholar Profile & Origin Card for Chat Requests */}
         {(resolvedKind === 'campus' || notification.senderInstitution || notification.senderDepartment) && (
-          <div className="relative z-10 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#021733]/90 border border-blue-700/40 space-y-2 sm:space-y-3 shadow-sm">
+          <div className="relative z-10 p-3.5 rounded-xl bg-slate-50 dark:bg-[#111C33] border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-blue-400 flex items-center gap-1 sm:gap-1.5">
-                <GraduationCap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5" />
                 <span>Scholar Origin & Profile</span>
               </span>
               {notification.senderTier && notification.senderTier !== 'free' && (
-                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-extrabold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
                   {notification.senderTier} Scholar
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-3">
               {notification.senderAvatar ? (
                 <img
                   src={notification.senderAvatar}
                   alt={notification.senderName || 'Scholar'}
                   loading="lazy"
                   decoding="async"
-                  className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl object-cover border-2 border-blue-500/40 shrink-0 shadow-sm"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                 />
               ) : (
-                <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-900/40 text-blue-300 flex items-center justify-center font-black text-xs sm:text-base shrink-0 border border-blue-500/40">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0F2761]/10 dark:bg-blue-900/40 text-[#0F2761] dark:text-blue-300 flex items-center justify-center font-bold text-sm shrink-0 border border-blue-500/20">
                   {notification.senderName ? notification.senderName[0].toUpperCase() : 'S'}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h4 className="font-extrabold text-xs sm:text-base text-white truncate">
+                <h4 className="font-bold text-sm text-slate-900 dark:text-white truncate">
                   {notification.senderName || 'Campus Scholar'}
                 </h4>
                 {notification.senderInstitution && (
-                  <p className="text-[10.5px] sm:text-xs font-semibold text-blue-300 flex items-center gap-1 sm:gap-1.5 mt-0.5 truncate">
-                    <Building2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <p className="text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center gap-1.5 mt-0.5 truncate">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{notification.senderInstitution}</span>
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-blue-900/50 text-[10.5px] sm:text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2.5 border-t border-slate-200 dark:border-slate-800 text-xs">
               {notification.senderFaculty && (
                 <div className="flex flex-col">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400">Faculty</span>
-                  <span className="font-bold text-slate-200 truncate">
+                  <span className="text-[10.5px] font-semibold text-slate-400">Faculty</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                     {notification.senderFaculty}
                   </span>
                 </div>
               )}
               {notification.senderDepartment && (
                 <div className="flex flex-col">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400">Department</span>
-                  <span className="font-bold text-slate-200 truncate">
+                  <span className="text-[10.5px] font-semibold text-slate-400">Department</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                     {notification.senderDepartment}
                   </span>
                 </div>
               )}
               {notification.senderLevel && (
                 <div className="flex flex-col">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400">Academic Level</span>
-                  <span className="font-bold text-slate-200 truncate">
+                  <span className="text-[10.5px] font-semibold text-slate-400">Academic Level</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                     {notification.senderLevel}
                   </span>
                 </div>
@@ -426,32 +419,32 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
         )}
 
         {/* Notification Body / Message Text */}
-        <div className="relative z-10 p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-[#011429]/95 border border-blue-900/60 space-y-1.5 sm:space-y-2.5 shadow-inner">
-          <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-blue-400 block">
+        <div className="relative z-10 p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#111C33] border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <span className="gbx-label">
             {resolvedKind === 'campus'
               ? 'Connection Request Note'
               : resolvedKind === 'school_blog'
               ? 'School Blog Update'
               : 'Message Body'}
           </span>
-          <p className="text-[11px] sm:text-sm font-medium text-slate-100 leading-relaxed whitespace-pre-wrap">
+          <p className="text-xs sm:text-sm font-normal text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
             {notification.message}
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 pt-1 sm:pt-2">
+        <div className="relative z-10 flex flex-col-reverse sm:flex-row items-center justify-between gap-2 pt-1">
           <button
             type="button"
             onClick={handleDismiss}
-            className="w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl border border-blue-900/60 bg-[#021327] hover:bg-blue-950/70 text-slate-200 hover:text-white font-bold text-[11px] sm:text-xs transition cursor-pointer shadow-xs"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition cursor-pointer"
           >
             Dismiss
           </button>
           <button
             type="button"
             onClick={handleActionNavigate}
-            className="w-full sm:flex-1 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white font-black text-[11px] sm:text-sm shadow-lg shadow-blue-950/80 border border-blue-400/30 transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 active:scale-98"
+            className="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-[#0F2761] hover:bg-[#163685] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
           >
             {actionMeta.icon}
             <span>{actionMeta.label}</span>

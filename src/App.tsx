@@ -78,21 +78,21 @@ class TabContentErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="max-w-md mx-auto my-12 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg text-center space-y-4">
-          <h3 className="text-base font-black text-slate-900 dark:text-white">
+        <div className="max-w-md mx-auto my-10 p-5 rounded-2xl bg-white dark:bg-[#0B1324] border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-3">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
             Something went wrong loading this view
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Please return home or refresh this section to continue.
           </p>
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => {
                 this.setState({ hasError: false });
                 this.props.onResetHome();
               }}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0F2761] hover:bg-blue-900 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               Return Home
             </button>
@@ -274,13 +274,18 @@ function MainLayout() {
   // show an authentic Scholar loading state instead of prematurely flashing AcademicProfileCompletionScreen
   if (!isProfileLoaded) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 space-y-4 font-sans">
-        <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center animate-bounce shadow-xl shadow-blue-500/25">
-          <GraduationCap className="w-8 h-8 text-white" />
+      <div className="min-h-screen bg-[#050B18] text-white flex flex-col items-center justify-center p-6 space-y-4 font-sans">
+        <div className="w-12 h-12 rounded-2xl bg-[#0F2761] border border-blue-500/30 flex items-center justify-center shadow-lg">
+          <GraduationCap className="w-6 h-6 text-[#F5B71A]" />
         </div>
-        <p className="text-sm font-bold text-slate-300 animate-pulse tracking-wide">
-          Connecting Scholar Profile...
-        </p>
+        <div className="text-center space-y-1">
+          <p className="text-sm font-semibold text-white tracking-tight">
+            Connecting Scholar Profile
+          </p>
+          <p className="text-xs text-slate-400">
+            Preparing your Grobaax workspace...
+          </p>
+        </div>
       </div>
     );
   }
@@ -292,7 +297,7 @@ function MainLayout() {
   // Render Admin Panel when viewMode === 'admin'
   if (viewMode === 'admin') {
     return (
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <div className="w-full min-h-screen bg-slate-50 dark:bg-[#050B18] text-slate-900 dark:text-slate-100">
         <AdminPanelLayout onReturnToUserApp={() => setViewMode('app')} />
         {/* Real-Time In-App Push Notification Toast Alerts for Admin */}
         <InAppPushToast />
@@ -301,7 +306,7 @@ function MainLayout() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-200">
+    <div className="w-full min-h-screen bg-slate-50 dark:bg-[#050B18] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-200">
       {/* Top Sticky Navigation & Header */}
       <Header onOpenAdminPanel={() => setViewMode('admin')} />
 
@@ -322,17 +327,17 @@ function MainLayout() {
         >
           {activeTab === 'home' && <HomeTab />}
           {activeTab === 'school_dome' && (
-            <div className="max-w-7xl mx-auto px-1.5 sm:px-4 lg:px-6 pt-1.5 sm:pt-3 pb-1.5 sm:pb-3">
+            <div className="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8 pt-2 sm:pt-3 pb-2 sm:pb-4">
               <SchoolDomeView initialTab="arena" />
             </div>
           )}
           {activeTab === 'school_dome_results' && (
-            <div className="max-w-7xl mx-auto px-1.5 sm:px-4 lg:px-6 pt-1.5 sm:pt-3 pb-1.5 sm:pb-3">
+            <div className="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8 pt-2 sm:pt-3 pb-2 sm:pb-4">
               <SchoolDomeView initialTab="results" />
             </div>
           )}
           {activeTab === 'hints' && (
-            <div className="max-w-7xl mx-auto px-1.5 sm:px-4 lg:px-6 pt-1.5 sm:pt-3 pb-1.5 sm:pb-3">
+            <div className="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-8 pt-2.5 sm:pt-4 pb-6 sm:pb-8">
               <HintsView />
             </div>
           )}
@@ -347,7 +352,7 @@ function MainLayout() {
               (currentUser.academicProfile?.institutionCategory as InstitutionCategory) ||
               'University';
             return (
-              <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8 pt-1.5 sm:pt-4 pb-8 sm:pb-10">
+              <div className="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-8 pt-2.5 sm:pt-4 pb-8 sm:pb-10">
                 <SchoolBlogPortal
                   institutionKey={homeInstitution}
                   institutionName={homeInstitution}

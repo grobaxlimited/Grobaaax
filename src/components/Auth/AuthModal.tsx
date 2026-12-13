@@ -383,29 +383,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl w-full max-w-md shadow-2xl p-4 sm:p-7 relative overflow-hidden max-h-[92vh] flex flex-col">
+    <div className="gbx-modal-backdrop" onClick={onClose}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="gbx-modal-panel max-w-md p-4 sm:p-6 relative overflow-hidden max-h-[92vh] flex flex-col"
+      >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer z-10"
+          className="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer z-10"
         >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Header */}
-        <div className="text-center space-y-1 mb-3.5 sm:mb-5">
-          <div className="inline-flex items-center justify-center w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 mb-1 sm:mb-2">
-            <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
+        <div className="text-center space-y-1 mb-4 sm:mb-5">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#0F2761] text-[#F5B71A] mb-1.5">
+            <GraduationCap className="w-5 h-5" />
           </div>
-          <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
             {mode === 'LOGIN'
               ? 'Sign In to Grobaax Arena'
               : mode === 'REGISTER'
               ? 'Create Scholar Account'
               : 'Reset Your Password'}
           </h2>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {mode === 'LOGIN'
               ? 'Access institutional leagues, live Dome duels & wallet'
               : mode === 'REGISTER'
@@ -416,7 +419,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Error Banner */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2">
+          <div className="mb-3.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="flex-1 font-medium">{errorMessage}</span>
           </div>
@@ -424,7 +427,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Reset Success Message */}
         {resetSuccessMsg && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2">
+          <div className="mb-3.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="flex-1 font-medium">{resetSuccessMsg}</span>
           </div>
@@ -437,7 +440,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={handleGoogleSignIn}
               disabled={isSubmitting}
               type="button"
-              className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer disabled:opacity-50"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -462,22 +465,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* Paste Redirect Link Helper */}
             {showPasteHelper && (
-              <div className="w-full bg-blue-50/80 dark:bg-slate-900/90 border border-blue-200 dark:border-blue-900/50 rounded-xl p-3 text-left space-y-2">
+              <div className="w-full gbx-card-muted p-3 text-left space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Link2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Link2 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                     Having trouble connecting?
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowPasteHelper(false)}
-                    className="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer font-medium"
+                    className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer font-medium"
                   >
                     Close
                   </button>
                 </div>
                 <form onSubmit={handlePasteConnect} className="space-y-2">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     If redirected to a callback URL or token, paste it here to complete sign-in:
                   </p>
                   <div className="flex items-center gap-2">
@@ -486,19 +489,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={pastedUrl}
                       onChange={(e) => setPastedUrl(e.target.value)}
                       placeholder="Paste callback URL or token"
-                      className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                      className="gbx-input flex-1"
                     />
                     <button
                       type="submit"
                       disabled={isPastingToken || !pastedUrl.trim()}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                      className="px-3 py-2 bg-[#0F2761] hover:bg-[#163A8A] disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1 shrink-0 cursor-pointer"
                     >
                       {isPastingToken ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowRight className="w-3.5 h-3.5" />}
                       <span>Connect</span>
                     </button>
                   </div>
                   {pasteError && (
-                    <p className="text-[10px] text-rose-500 font-medium">{pasteError}</p>
+                    <p className="text-[11px] text-rose-500 font-medium">{pasteError}</p>
                   )}
                 </form>
               </div>
@@ -506,32 +509,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="relative flex items-center justify-center my-2">
               <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-              <span className="bg-white dark:bg-slate-900 px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <span className="bg-white dark:bg-[#0B1324] px-3 text-[11px] uppercase font-semibold text-slate-400 tracking-wider whitespace-nowrap">
                 Or with Email
               </span>
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="scholar@university.edu.ng"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-10"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                  <label className="gbx-label">
                     Password
                   </label>
                   <button
@@ -540,20 +543,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setMode('FORGOT_PASSWORD');
                       setErrorMessage('');
                     }}
-                    className="text-[10px] text-amber-500 hover:underline font-bold"
+                    className="text-[11px] text-blue-700 dark:text-blue-400 hover:underline font-semibold cursor-pointer"
                   >
                     Forgot?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-10"
                   />
                 </div>
               </div>
@@ -561,7 +564,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Button
                 type="submit"
                 variant="amber"
-                className="w-full py-3 text-xs font-black shadow-lg shadow-amber-500/20"
+                className="w-full py-2.5 text-xs font-bold"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -574,7 +577,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </Button>
             </form>
 
-            <p className="text-center text-xs text-slate-500 pt-2">
+            <p className="text-center text-xs text-slate-500 pt-1">
               Don't have an account?{' '}
               <button
                 type="button"
@@ -582,7 +585,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setMode('REGISTER');
                   setErrorMessage('');
                 }}
-                className="font-bold text-amber-500 hover:text-amber-400"
+                className="font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 Register as Scholar
               </button>
@@ -595,18 +598,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="space-y-4">
             <form onSubmit={handleForgotPasswordSubmit} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Registered Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="scholar@university.edu.ng"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all"
+                    className="gbx-input pl-10"
                   />
                 </div>
               </div>
@@ -614,7 +617,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Button
                 type="submit"
                 variant="amber"
-                className="w-full py-3 text-xs font-black"
+                className="w-full py-2.5 text-xs font-bold"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -627,16 +630,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </Button>
             </form>
 
-            <div className="text-center pt-2">
+            <div className="text-center pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setMode('LOGIN');
                   setErrorMessage('');
                 }}
-                className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                className="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
               >
-                ← Back to Sign In
+                &larr; Back to Sign In
               </button>
             </div>
           </div>
@@ -650,7 +653,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={handleGoogleSignIn}
                 disabled={isSubmitting}
                 type="button"
-                className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer disabled:opacity-50 mb-2"
+                className="w-full py-2.5 px-4 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer disabled:opacity-50 mb-1"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -674,24 +677,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Full Name
                 </label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <UserIcon className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Alex Johnson"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-10"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Unique Username
                 </label>
                 <div className="relative">
@@ -702,54 +705,54 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setUsername(e.target.value.toLowerCase().trim())}
                     placeholder="scholar_01"
                     required
-                    className="w-full pl-8 pr-9 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-8 pr-9"
                   />
                   {usernameChecking && (
-                    <Loader2 className="absolute right-3 top-3 w-4 h-4 animate-spin text-amber-500" />
+                    <Loader2 className="absolute right-3 top-2.5 w-4 h-4 animate-spin text-blue-600" />
                   )}
                   {!usernameChecking && isUsernameValid === true && (
-                    <CheckCircle2 className="absolute right-3 top-3 w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="absolute right-3 top-2.5 w-4 h-4 text-emerald-500" />
                   )}
                   {!usernameChecking && isUsernameValid === false && (
-                    <AlertCircle className="absolute right-3 top-3 w-4 h-4 text-rose-500" />
+                    <AlertCircle className="absolute right-3 top-2.5 w-4 h-4 text-rose-500" />
                   )}
                 </div>
-                {usernameError && <p className="text-[10px] text-rose-500 font-medium pt-0.5">{usernameError}</p>}
+                {usernameError && <p className="text-[11px] text-rose-500 font-medium pt-0.5">{usernameError}</p>}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="scholar@university.edu.ng"
                     required
-                    className="w-full pl-10 pr-9 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-10 pr-9"
                   />
                   {emailChecking && (
-                    <Loader2 className="absolute right-3 top-3 w-4 h-4 animate-spin text-amber-500" />
+                    <Loader2 className="absolute right-3 top-2.5 w-4 h-4 animate-spin text-blue-600" />
                   )}
                   {!emailChecking && isEmailValid === true && (
-                    <CheckCircle2 className="absolute right-3 top-3 w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="absolute right-3 top-2.5 w-4 h-4 text-emerald-500" />
                   )}
                   {!emailChecking && isEmailValid === false && (
-                    <AlertCircle className="absolute right-3 top-3 w-4 h-4 text-rose-500" />
+                    <AlertCircle className="absolute right-3 top-2.5 w-4 h-4 text-rose-500" />
                   )}
                 </div>
-                {emailError && <p className="text-[10px] text-rose-500 font-medium pt-0.5">{emailError}</p>}
+                {emailError && <p className="text-[11px] text-rose-500 font-medium pt-0.5">{emailError}</p>}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                <label className="gbx-label block">
                   Password (Min. 6 Chars)
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
                   <input
                     type="password"
                     value={password}
@@ -757,7 +760,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     placeholder="••••••••••••"
                     required
                     minLength={6}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 transition-all font-medium"
+                    className="gbx-input pl-10"
                   />
                 </div>
               </div>
@@ -765,7 +768,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Button
                 type="submit"
                 variant="amber"
-                className="w-full py-3 text-xs font-black flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20"
+                className="w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
                 disabled={isSubmitting || isUsernameValid === false || isEmailValid === false || emailChecking || usernameChecking}
               >
                 {isSubmitting ? (
@@ -774,18 +777,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </span>
                 ) : (
                   <>
-                    <span>Create Account & Complete Profile</span>
+                    <span>Create Account &amp; Complete Profile</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </Button>
 
-              <p className="text-[10px] text-center text-slate-400 dark:text-slate-500">
-                Next: Select your verified Nigerian institution, faculty, department & level.
+              <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
+                Next: Select your verified Nigerian institution, faculty, department &amp; level.
               </p>
             </form>
 
-            <p className="text-center text-xs text-slate-500 pt-2">
+            <p className="text-center text-xs text-slate-500 pt-1">
               Already registered?{' '}
               <button
                 type="button"
@@ -793,7 +796,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setMode('LOGIN');
                   setErrorMessage('');
                 }}
-                className="font-bold text-amber-500 hover:text-amber-400"
+                className="font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 Sign In
               </button>

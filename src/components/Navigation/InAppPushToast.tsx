@@ -275,27 +275,26 @@ export const InAppPushToast: React.FC = () => {
     <aside
       aria-label="New push alert"
       aria-live="polite"
-      className="fixed top-16 sm:top-20 left-2 right-2 sm:left-auto sm:right-4 z-50 sm:max-w-sm sm:w-full animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-auto"
+      className="fixed top-14 sm:top-16 left-2.5 right-2.5 sm:left-auto sm:right-4 z-50 sm:max-w-sm sm:w-full animate-in slide-in-from-top-3 fade-in duration-200 pointer-events-auto"
     >
       <div
         id="grobax-push-toast-card"
-        className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-900/95 dark:bg-slate-950/95 text-white border border-blue-500/40 shadow-2xl shadow-blue-950/60 backdrop-blur-md space-y-2 sm:space-y-3"
+        className="p-3.5 rounded-2xl bg-[#0B1324]/95 text-white border border-slate-700/80 shadow-xl backdrop-blur-md space-y-2.5"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-blue-500/20 border border-blue-400/30 shrink-0">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-blue-600/20 border border-blue-500/30 shrink-0">
               {getToastIcon(resolvedKind)}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-blue-400">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400">
                   {resolvedKind === 'campus'
                     ? 'Campus Connection'
                     : resolvedKind === 'school_blog'
                     ? 'School Blog'
                     : 'New Update'}
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping" />
               </div>
               <h4 className="text-xs font-bold text-white line-clamp-1">
                 {activeToast.title}
@@ -305,13 +304,14 @@ export const InAppPushToast: React.FC = () => {
 
           <button
             id="btn-dismiss-push-toast"
+            type="button"
             onClick={() => {
               if (activeToast?.id) {
                 markNotificationRead(activeToast.id);
               }
               setActiveToast(null);
             }}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
             aria-label="Dismiss toast"
           >
             <X className="w-4 h-4" />
@@ -320,7 +320,7 @@ export const InAppPushToast: React.FC = () => {
 
         {/* Full Details of Person Sending Chat Request */}
         {(resolvedKind === 'campus' || activeToast.senderInstitution || activeToast.senderDepartment) && (
-          <div className="p-2.5 rounded-xl bg-slate-800/90 border border-blue-500/30 space-y-1.5 text-[11px]">
+          <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-xs">
             <div className="flex items-center gap-2">
               {activeToast.senderAvatar ? (
                 <img
@@ -328,26 +328,26 @@ export const InAppPushToast: React.FC = () => {
                   alt={activeToast.senderName || 'Scholar'}
                   loading="lazy"
                   decoding="async"
-                  className="w-8 h-8 rounded-full object-cover border border-blue-400/40 shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-slate-700 shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs shrink-0 border border-blue-400/30">
+                <div className="w-8 h-8 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs shrink-0 border border-blue-500/30">
                   {activeToast.senderName ? activeToast.senderName[0].toUpperCase() : 'S'}
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="font-bold text-white truncate text-xs">
+                  <p className="font-semibold text-white truncate text-xs">
                     {activeToast.senderName || 'Scholar'}
                   </p>
                   {activeToast.senderTier && activeToast.senderTier !== 'free' && (
-                    <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
                       {activeToast.senderTier}
                     </span>
                   )}
                 </div>
                 {activeToast.senderInstitution && (
-                  <div className="flex items-center gap-1 text-[10px] text-blue-300 font-medium truncate mt-0.5">
+                  <div className="flex items-center gap-1 text-[11px] text-blue-300 font-medium truncate mt-0.5">
                     <Building2 className="w-3 h-3 shrink-0" />
                     <span className="truncate">{activeToast.senderInstitution}</span>
                   </div>
@@ -356,13 +356,13 @@ export const InAppPushToast: React.FC = () => {
             </div>
 
             {(activeToast.senderFaculty || activeToast.senderDepartment) && (
-              <div className="pt-1.5 border-t border-slate-700/60 flex items-center gap-1.5 text-[10px] text-slate-300">
-                <GraduationCap className="w-3 h-3 text-purple-400 shrink-0" />
+              <div className="pt-1.5 border-t border-slate-800 flex items-center gap-1.5 text-[11px] text-slate-300">
+                <GraduationCap className="w-3 h-3 text-blue-400 shrink-0" />
                 <span className="truncate">
                   {[activeToast.senderFaculty, activeToast.senderDepartment].filter(Boolean).join(' • ')}
                 </span>
                 {activeToast.senderLevel && (
-                  <span className="px-1.5 py-0.5 rounded bg-slate-700 text-[9px] font-semibold shrink-0 text-slate-300 ml-auto">
+                  <span className="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-semibold shrink-0 text-slate-300 ml-auto">
                     {activeToast.senderLevel}
                   </span>
                 )}
@@ -375,14 +375,15 @@ export const InAppPushToast: React.FC = () => {
           {activeToast.message}
         </p>
 
-        <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-xs">
-          <span className="text-[10px] text-slate-400 font-medium">
+        <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+          <span className="text-[11px] text-slate-400 font-medium">
             {activeToast.timestamp || 'Just now'}
           </span>
           <button
             id="btn-view-push-toast"
+            type="button"
             onClick={handleAction}
-            className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-xs"
+            className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1 transition cursor-pointer"
           >
             <span>
               {resolvedKind === 'school_blog'

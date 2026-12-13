@@ -263,79 +263,81 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
   const currentPrizePerWinner = Math.floor((season.prizePool || 0) / Math.max(1, lastStandingCount));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in overflow-y-auto">
-      <div className="relative w-full max-w-xl my-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="gbx-modal-backdrop z-50 animate-in fade-in">
+      <div className="gbx-modal-panel max-w-xl text-slate-900 dark:text-white">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-amber-500/10 via-slate-500/5 to-transparent shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
-              <Shield className="w-5 h-5" />
+        <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-white/10 bg-[#0F2761] text-white shrink-0 gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F5B71A] text-[#0F172A] flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>School Dome Season Control</span>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold truncate">
+                School Dome Season Control
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Edit active season, start new seasons, or conclude & distribute prizes
+              <p className="text-[11px] sm:text-xs text-blue-200 truncate">
+                Edit active season, launch new seasons, or split prizes
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
+            className="p-1.5 text-blue-100 hover:text-white rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Sub tabs */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 shrink-0">
-          <button
-            type="button"
-            onClick={() => { setActiveSubTab('edit'); setFeedback(null); }}
-            className={`flex-1 py-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeSubTab === 'edit'
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-            }`}
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            <span>Edit Season</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => { setActiveSubTab('manage'); setFeedback(null); }}
-            className={`flex-1 py-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeSubTab === 'manage'
-                ? 'border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-900'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Status & Prize Split</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => { setActiveSubTab('new_season'); setFeedback(null); }}
-            className={`flex-1 py-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeSubTab === 'new_season'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-            }`}
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Start New Season</span>
-          </button>
+        <div className="px-3.5 sm:px-5 pt-3 shrink-0">
+          <div className="gbx-tab-rail">
+            <button
+              type="button"
+              onClick={() => { setActiveSubTab('edit'); setFeedback(null); }}
+              className={`flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                activeSubTab === 'edit'
+                  ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Pencil className="w-3.5 h-3.5 shrink-0" />
+              <span>Edit Season</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setActiveSubTab('manage'); setFeedback(null); }}
+              className={`flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                activeSubTab === 'manage'
+                  ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <span>Prize &amp; Status</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setActiveSubTab('new_season'); setFeedback(null); }}
+              className={`flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                activeSubTab === 'new_season'
+                  ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5 shrink-0" />
+              <span>New Season</span>
+            </button>
+          </div>
         </div>
 
         {/* Feedback Alert */}
         {feedback && (
           <div
-            className={`mx-5 mt-4 p-3 rounded-2xl border text-xs flex items-center gap-2 shrink-0 ${
+            className={`mx-3.5 sm:mx-5 mt-3 p-2.5 rounded-xl border text-xs flex items-center gap-2 shrink-0 ${
               feedback.type === 'success'
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300'
+                : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300'
             }`}
           >
             {feedback.type === 'success' ? (
@@ -351,20 +353,20 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
         <div className="overflow-y-auto flex-1">
           {/* TAB 1: EDIT ACTIVE SEASON FORM */}
           {activeSubTab === 'edit' && (
-            <form onSubmit={handleSaveSeasonEdits} className="p-5 space-y-4">
-              <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl text-xs text-indigo-800 dark:text-indigo-300 flex items-start gap-2">
-                <Pencil className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+            <form onSubmit={handleSaveSeasonEdits} className="p-3.5 sm:p-5 space-y-3.5">
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/40 rounded-xl text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2">
+                <Pencil className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Edit Active Season Settings</p>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                    Modify the title, prize pool, live status, registration locks, and competition rules for Season #{season.seasonNumber}. Changes apply instantly across the entire platform.
+                  <p className="font-bold text-[#0F2761] dark:text-blue-300">Edit Active Season Settings</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                    Modify the title, prize pool, status, registration lock, and rules for Season #{season.seasonNumber}.
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div className="space-y-1.5 sm:col-span-1">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1 sm:col-span-1">
+                  <label className="gbx-label">
                     Season # *
                   </label>
                   <input
@@ -373,12 +375,12 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     min="1"
                     value={editSeasonNumber}
                     onChange={e => setEditSeasonNumber(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-bold"
+                    className="gbx-input font-bold tabular-nums"
                   />
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-3">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1 sm:col-span-3">
+                  <label className="gbx-label">
                     Season Title *
                   </label>
                   <input
@@ -387,14 +389,14 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     value={editTitle}
                     onChange={e => setEditTitle(e.target.value)}
                     placeholder="e.g. Season #1 — School Dome"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-medium"
+                    className="gbx-input font-medium"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Prize Pool Amount *
                   </label>
                   <input
@@ -404,18 +406,18 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     step="500"
                     value={editPrizePool}
                     onChange={e => setEditPrizePool(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-bold"
+                    className="gbx-input font-bold tabular-nums"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Currency *
                   </label>
                   <select
                     value={editCurrency}
                     onChange={e => setEditCurrency(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="gbx-input"
                   >
                     <option value="GP">GP (Grobaax Points)</option>
                     <option value="NGN">NGN (₦ Nigerian Naira Cash)</option>
@@ -424,14 +426,14 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Season Status *
                   </label>
                   <select
                     value={editStatus}
                     onChange={e => setEditStatus(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-semibold"
+                    className="gbx-input font-semibold"
                   >
                     <option value="active">Active (Competition & Arena Live)</option>
                     <option value="registration_open">Registration Open (Scholars Joining)</option>
@@ -440,14 +442,14 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Registration Gate *
                   </label>
                   <select
                     value={editIsRegistrationLocked ? 'locked' : 'open'}
                     onChange={e => setEditIsRegistrationLocked(e.target.value === 'locked')}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-semibold"
+                    className="gbx-input font-semibold"
                   >
                     <option value="open">Open (New scholars can register)</option>
                     <option value="locked">Locked (No new registrations allowed)</option>
@@ -455,8 +457,8 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <label className="gbx-label">
                   Season Description / Theme
                 </label>
                 <textarea
@@ -464,12 +466,12 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                   value={editDescription}
                   onChange={e => setEditDescription(e.target.value)}
                   placeholder="Description of this season's arena, objectives, and awards..."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                  className="gbx-input"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <label className="gbx-label">
                   Competition Rules (One rule per line) *
                 </label>
                 <textarea
@@ -478,25 +480,25 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                   value={editRules}
                   onChange={e => setEditRules(e.target.value)}
                   placeholder="Enter arena rules, one rule per line"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-[11px]"
+                  className="gbx-input text-[11px]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs rounded-xl shadow-md cursor-pointer transition hover:scale-105 active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#0F2761] hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-xs rounded-xl cursor-pointer transition disabled:opacity-50 flex items-center gap-1.5"
                 >
-                  <Save className="w-4 h-4" />
-                  <span>{isProcessing ? 'Saving Changes...' : 'Save Season Changes'}</span>
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isProcessing ? 'Saving...' : 'Save Changes'}</span>
                 </button>
               </div>
             </form>
@@ -504,66 +506,66 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
 
           {/* TAB 2: MANAGE & PRIZE SPLIT TAB */}
           {activeSubTab === 'manage' && (
-            <div className="p-5 space-y-5">
+            <div className="p-3.5 sm:p-5 space-y-3.5">
               {/* Status Card */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-2xl space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-white">
+              <div className="gbx-card-muted p-3 sm:p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                       {season.title}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Season #{season.seasonNumber} • Questions Launched: {season.totalQuestionsLaunched || 0}
+                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                      Season #{season.seasonNumber} · Questions Launched: {season.totalQuestionsLaunched || 0}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap shrink-0 ${
                     season.status === 'ended'
-                      ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                      ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/50'
                       : season.status === 'active'
-                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
-                      : 'bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50'
+                      : 'bg-blue-50 dark:bg-blue-950/30 text-[#0F2761] dark:text-blue-400 border-blue-200 dark:border-blue-800/50'
                   }`}>
-                    {season.status === 'ended' ? 'Concluded / Inactive' : season.status === 'active' ? 'Active In Progress' : 'Registration Open'}
+                    {season.status === 'ended' ? 'Concluded' : season.status === 'active' ? 'Live' : 'Reg Open'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-center">
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-bold block">TOTAL PRIZE POOL</span>
-                    <strong className="text-xs sm:text-sm font-black text-amber-500">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                  <div className="p-2.5 bg-white dark:bg-[#0B1324] rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold block">Prize Pool</span>
+                    <strong className="text-xs sm:text-sm font-bold text-amber-600 dark:text-[#F5B71A] tabular-nums">
                       {season.prizeCurrency === 'NGN' ? '₦' : ''}{season.prizePool.toLocaleString()} {season.prizeCurrency === 'GP' ? 'GP' : ''}
                     </strong>
                   </div>
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-bold block">REGISTERED</span>
-                    <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                      {season.registeredUserIds?.length || 0} scholars
+                  <div className="p-2.5 bg-white dark:bg-[#0B1324] rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold block">Registered</span>
+                    <strong className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+                      {season.registeredUserIds?.length || 0}
                     </strong>
                   </div>
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-bold block">STILL STANDING</span>
-                    <strong className="text-xs sm:text-sm font-black text-emerald-500">
-                      {lastStandingCount} scholars
+                  <div className="p-2.5 bg-white dark:bg-[#0B1324] rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold block">Standing</span>
+                    <strong className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      {lastStandingCount}
                     </strong>
                   </div>
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-bold block">PRIZE / WINNER</span>
-                    <strong className="text-xs sm:text-sm font-black text-blue-500">
+                  <div className="p-2.5 bg-white dark:bg-[#0B1324] rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold block">Per Winner</span>
+                    <strong className="text-xs sm:text-sm font-bold text-[#1D4ED8] dark:text-blue-400 tabular-nums">
                       {season.prizeCurrency === 'NGN' ? '₦' : ''}{currentPrizePerWinner.toLocaleString()}
                     </strong>
                   </div>
                 </div>
 
-                {/* Registration status badge */}
-                <div className="flex items-center gap-2 text-xs pt-1">
+                {/* Registration status */}
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs pt-0.5">
                   {season.isRegistrationLocked ? (
-                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-bold">
-                      <Lock className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
                       <span>Registration is locked (Question #1 launched)</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-                      <Unlock className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <Unlock className="w-3.5 h-3.5 shrink-0" />
                       <span>Registration is open to all scholars</span>
                     </div>
                   )}
@@ -571,13 +573,13 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
               </div>
 
               {/* Equal Prize Split Action Card */}
-              <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl space-y-3">
-                <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-xs">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <span>Equal Prize Pool Division Rule</span>
+              <div className="p-3 sm:p-4 bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/40 rounded-xl space-y-2.5">
+                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold text-xs">
+                  <Trophy className="w-4 h-4 text-[#F5B71A] shrink-0" />
+                  <span>Equal Prize Pool Division</span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  When you conclude this season, the full prize pool (<strong>{season.prizeCurrency === 'NGN' ? '₦' : ''}{season.prizePool.toLocaleString()}</strong>) will be divided <strong>equally</strong> among all <strong>{lastStandingCount}</strong> scholar(s) who survived every question. Their in-app balances will be updated immediately.
+                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Concluding this season splits <strong className="tabular-nums">{season.prizeCurrency === 'NGN' ? '₦' : ''}{season.prizePool.toLocaleString()}</strong> equally among all <strong className="tabular-nums">{lastStandingCount}</strong> surviving scholar(s) immediately.
                 </p>
 
                 {season.status !== 'ended' ? (
@@ -585,35 +587,37 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     type="button"
                     disabled={isProcessing}
                     onClick={handleEndSeasonAndSplitPrize}
-                    className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-slate-950 font-black text-xs rounded-xl shadow-md cursor-pointer transition hover:scale-101 active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-3 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs rounded-xl cursor-pointer transition disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
-                    <Award className="w-4 h-4" />
-                    <span>Conclude Season & Distribute Prize Equally ({season.prizeCurrency === 'NGN' ? '₦' : ''}{currentPrizePerWinner.toLocaleString()} each)</span>
+                    <Award className="w-4 h-4 shrink-0" />
+                    <span className="truncate">
+                      Conclude &amp; Split ({season.prizeCurrency === 'NGN' ? '₦' : ''}{currentPrizePerWinner.toLocaleString()} each)
+                    </span>
                   </button>
                 ) : (
-                  <div className="p-2.5 bg-white/70 dark:bg-slate-900/80 rounded-xl text-center text-xs font-bold text-slate-500 dark:text-slate-400">
-                    ✓ This season has ended and prizes have already been distributed.
+                  <div className="p-2.5 bg-white dark:bg-[#0B1324] rounded-xl text-center text-xs font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800">
+                    Season concluded — prizes have been distributed.
                   </div>
                 )}
               </div>
 
               {/* Danger Zone: Delete All Seasons & Reset to Season 1 */}
-              <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl space-y-2.5">
-                <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-xs">
-                  <Trash2 className="w-4 h-4 text-rose-500" />
-                  <span>Danger Zone: Reset Arena to Season 1</span>
+              <div className="p-3 sm:p-4 bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/40 rounded-xl space-y-2">
+                <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400 font-bold text-xs">
+                  <Trash2 className="w-4 h-4 shrink-0" />
+                  <span>Reset Arena to Season 1</span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Permanently delete all previous seasons, wipe previous questions and contender records, and restart the School Dome Arena fresh from Season #1 with registration open for all scholars.
+                  Permanently clear all previous seasons, questions, and contender logs, and restart fresh from Season #1 with registration open.
                 </p>
                 <button
                   type="button"
                   disabled={isProcessing}
                   onClick={handleDeleteAllSeasonsModal}
-                  className="w-full py-2 px-3 bg-rose-600/10 hover:bg-rose-600 text-rose-700 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-500/30 hover:border-rose-600 font-extrabold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="w-full py-2 px-3 bg-rose-600/10 hover:bg-rose-600 text-rose-700 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-300 dark:border-rose-800/50 hover:border-rose-600 font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete All Seasons & Reset to Season 1</span>
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Delete All Seasons &amp; Reset to Season 1</span>
                 </button>
               </div>
             </div>
@@ -621,10 +625,10 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
 
           {/* TAB 3: START NEW SEASON FORM */}
           {activeSubTab === 'new_season' && (
-            <form onSubmit={handleStartNewSeason} className="p-5 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div className="space-y-1.5 sm:col-span-1">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <form onSubmit={handleStartNewSeason} className="p-3.5 sm:p-5 space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div className="space-y-1 sm:col-span-1">
+                  <label className="gbx-label">
                     Season # *
                   </label>
                   <input
@@ -637,12 +641,12 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                       setNewSeasonNumber(num);
                       setNewTitle(`Season #${num} — School Dome`);
                     }}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 font-bold"
+                    className="gbx-input font-bold tabular-nums"
                   />
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-3">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1 sm:col-span-3">
+                  <label className="gbx-label">
                     Season Title *
                   </label>
                   <input
@@ -651,14 +655,14 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     value={newTitle}
                     onChange={e => setNewTitle(e.target.value)}
                     placeholder="e.g. Season #1 — School Dome"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                    className="gbx-input font-medium"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Prize Pool Amount *
                   </label>
                   <input
@@ -668,18 +672,18 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                     step="500"
                     value={newPrizePool}
                     onChange={e => setNewPrizePool(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 font-bold"
+                    className="gbx-input font-bold tabular-nums"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="gbx-label">
                     Currency *
                   </label>
                   <select
                     value={newCurrency}
                     onChange={e => setNewCurrency(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                    className="gbx-input"
                   >
                     <option value="GP">GP (Grobaax Points)</option>
                     <option value="NGN">NGN (₦ Nigerian Naira Cash)</option>
@@ -687,8 +691,8 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <label className="gbx-label">
                   Season Description / Theme
                 </label>
                 <textarea
@@ -696,12 +700,12 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                   value={newDescription}
                   onChange={e => setNewDescription(e.target.value)}
                   placeholder="Optional description of this season's theme, participating institutions, etc."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className="gbx-input"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <label className="gbx-label">
                   Season Rules (One rule per line) *
                 </label>
                 <textarea
@@ -710,29 +714,29 @@ export const SchoolDomeAdminSeasonModal: React.FC<SchoolDomeAdminSeasonModalProp
                   value={newRules}
                   onChange={e => setNewRules(e.target.value)}
                   placeholder="Enter rules, one per line"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-[11px]"
+                  className="gbx-input text-[11px]"
                 />
               </div>
 
-              <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl text-xs text-blue-700 dark:text-blue-300">
-                <span className="font-bold">Note:</span> Starting a new season creates a fresh season record with registration <strong>OPEN</strong>. Once you launch the first question for this new season, registration will automatically lock permanently.
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/40 rounded-xl text-[11px] sm:text-xs text-[#0F2761] dark:text-blue-300">
+                <span className="font-bold">Note:</span> Starting a new season opens registration for all scholars until Question #1 launches.
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setActiveSubTab('manage')}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer transition"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs rounded-xl shadow-md cursor-pointer transition hover:scale-105 active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#0F2761] hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-xs rounded-xl cursor-pointer transition disabled:opacity-50 flex items-center gap-1.5"
                 >
-                  <Play className="w-4 h-4" />
-                  <span>Start & Open Registration</span>
+                  <Play className="w-3.5 h-3.5 text-[#F5B71A]" />
+                  <span>Start &amp; Open Registration</span>
                 </button>
               </div>
             </form>

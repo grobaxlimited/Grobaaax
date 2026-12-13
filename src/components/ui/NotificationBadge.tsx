@@ -21,7 +21,7 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
     return (
       <span
         aria-label="New notifications"
-        className={`inline-block w-2 h-2 rounded-full bg-rose-600 dark:bg-rose-500 ring-2 ring-white dark:ring-slate-950 animate-pulse ${className}`}
+        className={`inline-block w-2 h-2 rounded-full bg-rose-600 dark:bg-rose-500 ring-2 ring-white dark:ring-[#050B18] ${className}`}
       />
     );
   }
@@ -30,14 +30,14 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
 
   const sizeClasses =
     size === 'xs'
-      ? 'min-w-[14px] h-3.5 text-[8px] px-1'
+      ? 'min-w-[15px] h-3.5 text-[9px] px-1'
       : size === 'md'
       ? 'min-w-[20px] h-5 text-[11px] px-1.5'
-      : 'min-w-[16px] h-4 text-[9px] px-1';
+      : 'min-w-[17px] h-4 text-[10px] px-1';
 
   return (
     <span
-      className={`inline-flex items-center justify-center font-black rounded-full bg-rose-600 dark:bg-rose-500 text-white shadow-xs border border-white dark:border-slate-950 animate-in zoom-in-75 duration-150 leading-none shrink-0 select-none ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center font-bold tabular-nums rounded-full bg-rose-600 dark:bg-rose-500 text-white shadow-xs border border-white dark:border-[#050B18] leading-none shrink-0 select-none ${sizeClasses} ${className}`}
     >
       {displayCount}
     </span>

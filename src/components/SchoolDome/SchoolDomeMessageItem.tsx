@@ -99,26 +99,26 @@ const QuestionCardCountdown: React.FC<{
   const limitText = timeLimit >= 60 ? `${Math.round(timeLimit / 60)} min` : `${timeLimit}s`;
 
   return (
-    <div className="pt-0.5 sm:pt-1 space-y-1 sm:space-y-1.5 w-full">
-      <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap text-[9px] sm:text-xs">
-        <div className="flex items-center gap-1 sm:gap-1.5 text-blue-200/90 text-[9px] sm:text-[11px] font-semibold">
-          <Clock className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-blue-300 shrink-0" />
-          <span>Time Limit: <strong className="text-white font-black">{limitText}</strong> (Admin Set)</span>
+    <div className="pt-1 space-y-1.5 w-full">
+      <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] sm:text-xs">
+        <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+          <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span>Limit: <strong className="text-white font-bold tabular-nums">{limitText}</strong></span>
         </div>
 
         <div
-          className={`px-1.5 sm:px-2.5 py-0.5 rounded-full text-[8.5px] sm:text-xs font-black flex items-center gap-1 sm:gap-1.5 border shadow-xs whitespace-nowrap ${
+          className={`px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold tabular-nums flex items-center gap-1 border whitespace-nowrap ${
             isExpired
-              ? 'bg-slate-800/80 text-slate-400 border-slate-700'
+              ? 'bg-slate-800 text-slate-400 border-slate-700'
               : remaining <= 15
-              ? 'bg-rose-500/25 text-rose-300 border-rose-500/50 animate-pulse'
+              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
               : remaining <= 30
-              ? 'bg-amber-500/25 text-amber-300 border-amber-500/50'
-              : 'bg-emerald-500/25 text-emerald-300 border-emerald-500/50'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
           }`}
         >
-          <Clock className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 ${!isExpired ? 'animate-spin' : ''}`} style={{ animationDuration: '4s' }} />
-          <span>{isExpired ? '⌛ Time Expired' : `⏱️ ${formatRemaining(remaining)}`}</span>
+          <Clock className="w-3 h-3 shrink-0" />
+          <span>{isExpired ? 'Time Expired' : formatRemaining(remaining)}</span>
         </div>
       </div>
 
@@ -127,8 +127,8 @@ const QuestionCardCountdown: React.FC<{
           <div
             className={`h-full rounded-full transition-all duration-300 ${
               remaining <= 15
-                ? 'bg-gradient-to-r from-rose-500 to-amber-400'
-                : 'bg-gradient-to-r from-amber-400 to-emerald-400'
+                ? 'bg-rose-500'
+                : 'bg-[#F5B71A]'
             }`}
             style={{ width: `${progressPercent}%` }}
           />
@@ -435,20 +435,20 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
     return (
       <div
         id={`dome-msg-${message.id}`}
-        className="p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-[#f4f9ff] dark:bg-[#111e33] border border-[#d6e7fa] dark:border-[#1e3458] shadow-xs transition-all"
+        className="p-2.5 sm:p-3.5 rounded-xl bg-white dark:bg-[#0B1324] border border-blue-200/80 dark:border-blue-800/50 shadow-2xs transition-all"
       >
-        <div className="flex items-start gap-2 sm:gap-3">
-          <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#1877f2] flex items-center justify-center shrink-0 mt-0.5">
-            <Megaphone className="w-3 h-3 sm:w-5 sm:h-5 fill-current text-[#1877f2]" />
+        <div className="flex items-start gap-2.5">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#0F2761] dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+            <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
 
-          <div className="flex-1 min-w-0 space-y-1 sm:space-y-2">
-            <p className="text-[10.5px] sm:text-sm font-bold text-slate-900 dark:text-white leading-snug sm:leading-relaxed">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
               {announcementDisplayText}
             </p>
 
             {/* Reactions & Reply Row */}
-            <div className="flex items-center gap-1 sm:gap-2 pt-0.5 sm:pt-1 flex-wrap">
+            <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
               {Object.entries(reactions).map(([emoji, count]) => {
                 const numericCount = typeof count === 'number'
                   ? count
@@ -464,15 +464,14 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                       e.stopPropagation();
                       onReact && onReact(message.id, emoji);
                     }}
-                    className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-sky-100/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9.5px] sm:text-xs font-bold border border-sky-200 dark:border-slate-700 cursor-pointer transition active:scale-90 select-none"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold border border-slate-200 dark:border-slate-700 cursor-pointer transition select-none tabular-nums"
                   >
                     <span>{emoji}</span>
-                    <span className="text-[9px] sm:text-[11px] font-black text-[#1565c0] dark:text-blue-300">{numericCount}</span>
+                    <span className="text-[11px] font-bold text-[#0F2761] dark:text-blue-300">{numericCount}</span>
                   </button>
                 );
               })}
 
-              {/* Quick Reaction Emojis */}
               {['🔥', '❤️', '👏'].map(emoji => (
                 <button
                   key={emoji}
@@ -482,7 +481,7 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                     onReact && onReact(message.id, emoji);
                   }}
                   title={`React ${emoji}`}
-                  className="text-[10px] sm:text-xs p-0.5 sm:p-1 hover:bg-sky-100 dark:hover:bg-slate-800 rounded-md sm:rounded-lg transition cursor-pointer select-none"
+                  className="text-xs p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition cursor-pointer select-none"
                 >
                   {emoji}
                 </button>
@@ -494,9 +493,9 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                 <button
                   type="button"
                   onClick={() => onReply(message)}
-                  className="inline-flex items-center gap-1 text-[9.5px] sm:text-xs text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 hover:text-[#1D4ED8] dark:hover:text-blue-400 font-semibold cursor-pointer"
                 >
-                  <Reply className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 -scale-x-100" />
+                  <Reply className="w-3 h-3 -scale-x-100" />
                   <span>Reply</span>
                 </button>
               )}
@@ -513,28 +512,28 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
       className={`group relative flex flex-col transition-all ${
         message.type === 'question'
           ? 'px-0 py-0.5'
-          : 'p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-[#f4f9ff] dark:bg-[#111e33] border border-[#d6e7fa] dark:border-[#1e3458] shadow-xs hover:border-blue-300 dark:hover:border-blue-800'
+          : 'p-2.5 sm:p-3.5 rounded-xl bg-white dark:bg-[#0B1324] border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700'
       }`}
     >
-      {/* Quoted Reply Header (if replying to a message) */}
+      {/* Quoted Reply Header */}
       {message.replyTo && (
-        <div className="flex items-center justify-between gap-1 sm:gap-2 text-[9.5px] sm:text-xs text-slate-500 dark:text-slate-400 mb-1 sm:mb-2 pb-1 sm:pb-1.5 border-b border-sky-100 dark:border-slate-800/80">
-          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
-            <span className="font-bold text-[#1565c0] dark:text-blue-400 shrink-0">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
               @{message.replyTo.userName}
             </span>
             <span className="truncate text-slate-600 dark:text-slate-300 font-medium">
               {message.replyTo.messageSnippet}
             </span>
           </div>
-          <span className="text-[8.5px] sm:text-[11px] text-slate-400 shrink-0 font-medium ml-auto tabular-nums">
+          <span className="text-[10px] text-slate-400 shrink-0 font-medium tabular-nums">
             {formattedTime}
           </span>
         </div>
       )}
 
       {/* Main Message Row */}
-      <div className="flex gap-1.5 sm:gap-3 items-start">
+      <div className="flex gap-2 sm:gap-2.5 items-start">
         {/* User Avatar */}
         <div className="relative shrink-0 pt-0.5">
           <img
@@ -545,18 +544,18 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
             alt={message.userName}
             loading="lazy"
             decoding="async"
-            className={`w-6 h-6 sm:w-10 sm:h-10 rounded-full object-cover ring-1 sm:ring-2 ${
+            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ${
               isStaffOrAdmin
-                ? 'ring-amber-500 shadow-xs'
-                : 'ring-sky-200 dark:ring-sky-900'
+                ? 'ring-[#F5B71A]'
+                : 'ring-slate-200 dark:ring-slate-700'
             }`}
           />
         </div>
 
         {/* Message Content Body */}
         <div className="flex-1 min-w-0">
-          {/* Top Line: Username & Twitter-style verified badge & Premium badge & Role Badges */}
-          <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+          {/* Top Line */}
+          <div className="flex items-center gap-1.5 flex-wrap">
             <UserBadgeItem
               name={message.userName}
               verified={hasPremium || isStaffOrAdmin || (message as any).verified}
@@ -577,16 +576,15 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
               size="sm"
             />
 
-            {/* Timestamp */}
-            <span className="text-[8.5px] sm:text-[10px] text-slate-400 dark:text-slate-500 font-medium ml-auto sm:ml-0 tabular-nums">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium ml-auto tabular-nums">
               {formattedTime}
             </span>
           </div>
 
           {/* Subline: School / University & Department */}
           {message.institution && (
-            <div className="flex items-center gap-1 text-[9px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-              <Building2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-slate-400 shrink-0" />
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
               <span className="truncate">
                 {message.institution}
                 {message.department ? ` • ${message.department}` : ''}
@@ -596,15 +594,15 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
           {/* Message Content: Question Challenge Card vs Announcement vs Normal */}
           {message.type === 'question' ? (
-            <div className="mt-1 sm:mt-2 p-2 sm:p-3.5 bg-gradient-to-br from-blue-950/80 via-indigo-950/80 to-slate-900 border sm:border-2 border-amber-400/60 rounded-xl sm:rounded-2xl text-white shadow-lg space-y-1.5 sm:space-y-2.5">
-              <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap pb-1 sm:pb-2 border-b border-white/10">
-                <div className="flex items-center gap-1 sm:gap-1.5 font-black text-[9px] sm:text-xs text-amber-300">
-                  <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 animate-pulse shrink-0" />
-                  <span>SCHOOL DOME ELIMINATION CHALLENGE #{message.competitionRef?.questionNumber || 1}</span>
+            <div className="mt-1.5 p-2.5 sm:p-3.5 bg-[#0B1324] border border-amber-500/40 rounded-xl sm:rounded-2xl text-white shadow-md space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-white/10">
+                <div className="flex items-center gap-1.5 font-bold text-[11px] sm:text-xs text-amber-300">
+                  <Sparkles className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
+                  <span>Elimination Challenge #{message.competitionRef?.questionNumber || 1}</span>
                 </div>
-                <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-                  <span className="px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-full bg-amber-400 text-slate-950 font-black text-[8px] sm:text-[10.5px] leading-none flex items-center gap-1 shadow-xs uppercase tracking-wide whitespace-nowrap">
-                    <span>⚔️ Survival Round</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-2 py-0.5 rounded-md bg-[#F5B71A] text-[#0F172A] font-bold text-[10px] sm:text-[11px] whitespace-nowrap">
+                    Survival Round
                   </span>
                   {(() => {
                     const canonicalQId = getCanonicalQuestionId(message);
@@ -631,7 +629,6 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                     const planLower = effectivePlan.toLowerCase();
                     const tierLower = String(rawTargetTier).toLowerCase();
 
-                    // 1. FIRST: Check if question is for All Users (Free + Premium + VIP)
                     const isAllUsers = Boolean(
                       allowFreePart ||
                       tierLower === 'all' ||
@@ -646,13 +643,12 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
                     if (isAllUsers) {
                       return (
-                        <span className="px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[8px] sm:text-[10px] leading-none border border-emerald-400/40 uppercase tracking-wide flex items-center gap-1 shadow-xs whitespace-nowrap">
-                          <span>🌐 All Users (Free + Premium + VIP)</span>
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold text-[10px] sm:text-[11px] border border-emerald-500/35 whitespace-nowrap">
+                          All Users (Free + Paid)
                         </span>
                       );
                     }
 
-                    // 2. Check if question is strictly VIP / Titan only
                     const isStrictVip = Boolean(
                       tierLower === 'vip' ||
                       planLower === 'vip only' ||
@@ -664,13 +660,12 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
                     if (isStrictVip) {
                       return (
-                        <span className="px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-full bg-purple-500/25 text-purple-200 font-black text-[8px] sm:text-[10px] leading-none border border-purple-400/40 uppercase tracking-wide flex items-center gap-1 shadow-xs whitespace-nowrap">
-                          <span>👑 VIP Only</span>
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-semibold text-[10px] sm:text-[11px] border border-amber-500/35 whitespace-nowrap">
+                          VIP Only
                         </span>
                       );
                     }
 
-                    // 3. Otherwise: Premium & VIP (or specific paid plan title if provided)
                     const displayPaidLabel =
                       effectivePlan &&
                       !effectivePlan.toLowerCase().includes('all') &&
@@ -681,8 +676,8 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                         : 'Premium & VIP';
 
                     return (
-                      <span className="px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-full bg-amber-500/25 text-amber-200 font-black text-[8px] sm:text-[10px] leading-none border border-amber-400/40 uppercase tracking-wide flex items-center gap-1 shadow-xs whitespace-nowrap">
-                        <span>⭐ {displayPaidLabel}</span>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-200 font-semibold text-[10px] sm:text-[11px] border border-blue-400/30 whitespace-nowrap">
+                        {displayPaidLabel}
                       </span>
                     );
                   })()}
@@ -695,8 +690,7 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                             const qId = message.competitionRef?.questionId || message.id.replace(/^msg_sdq_/, '').replace(/^dome_msg_q_/, '');
                             onExtendTime(qId, 60);
                           }}
-                          className="px-1.5 sm:px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-[9px] sm:text-[10px] font-bold border border-white/20 transition cursor-pointer"
-                          title="Extend timer by 60 seconds"
+                          className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold border border-white/15 transition cursor-pointer"
                         >
                           +60s
                         </button>
@@ -708,8 +702,7 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                             const qId = message.competitionRef?.questionId || message.id.replace(/^msg_sdq_/, '').replace(/^dome_msg_q_/, '');
                             onCloseQuestion(qId);
                           }}
-                          className="px-1.5 sm:px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[9px] sm:text-[10px] font-bold border border-rose-500/30 transition cursor-pointer"
-                          title="Close question challenge"
+                          className="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold border border-rose-500/30 transition cursor-pointer"
                         >
                           End Time
                         </button>
@@ -719,11 +712,10 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                 </div>
               </div>
 
-              <div className="text-[11px] sm:text-base font-bold text-white leading-snug">
+              <div className="text-xs sm:text-sm md:text-base font-bold text-white leading-snug">
                 {message.competitionRef?.questionText || message.messageText}
               </div>
 
-              {/* Admin-Set Time Limit & Live Countdown Timer */}
               <QuestionCardCountdown
                 competitionRef={message.competitionRef}
                 timestamp={message.timestamp}
@@ -763,76 +755,64 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                 const isFreeBlockedOnThisQuestion = isFreeScholar && !isManagerOrAdmin && !isQuestionOpenToAll;
 
                 return (
-                  <div className="space-y-1.5 sm:space-y-2 pt-0.5 sm:pt-1">
-                    {/* Revealed Answer when Closed */}
+                  <div className="space-y-2 pt-1">
                     {isExplicitClosed && officialAnswer && (
-                      <div className="p-1.5 sm:p-2.5 bg-emerald-500/10 rounded-lg sm:rounded-xl border border-emerald-500/30 flex items-center justify-between gap-2 text-[9.5px] sm:text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-                          <span className="text-slate-300">Official Correct Answer:</span>
-                          <span className="font-black text-emerald-400 underline decoration-emerald-500/40">
-                            {officialAnswer}
-                          </span>
-                        </div>
+                      <div className="px-2.5 py-1.5 bg-emerald-500/10 rounded-lg border border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                        <span className="text-slate-300 font-medium">Official Answer:</span>
+                        <span className="font-bold text-emerald-300">{officialAnswer}</span>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
-                      <span className="text-[9px] sm:text-[11px] text-blue-200/80 flex items-start sm:items-center gap-1 leading-snug">
-                        <Clock className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-blue-300 shrink-0 mt-0.5 sm:mt-0" />
-                        <span>
-                          {hasRepliedToQuestion
-                            ? '✓ 1 attempt used. You can continue texting for other purposes in the arena below.'
-                            : isExplicitClosed
-                            ? 'This question challenge has concluded.'
-                            : isFreeBlockedOnThisQuestion
-                            ? '⭐ Admin set for Premium & VIP: Free users cannot reply to question cards.'
-                            : isQuestionOpenToAll
-                            ? '🌐 Open to All Users (Free + Premium + VIP): Reply to submit your official answer (1 attempt limit).'
-                            : !isUserRegistered && !isManagerOrAdmin
-                            ? 'Registration closed upon Question #1 launch (Spectator Mode active).'
-                            : !isUserStanding && !isManagerOrAdmin
-                            ? 'Spectator Mode: you were eliminated from this season.'
-                            : 'Reply to this question card to submit your official answer (1 attempt only • Normal chat does not count as an answer)'}
-                        </span>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[11px] text-slate-300 leading-snug">
+                        {hasRepliedToQuestion
+                          ? '1 attempt used. Normal chat below remains open.'
+                          : isExplicitClosed
+                          ? 'This challenge has concluded.'
+                          : isFreeBlockedOnThisQuestion
+                          ? 'Premium & VIP required to answer question cards.'
+                          : isQuestionOpenToAll
+                          ? 'Open to all tiers (1 attempt limit).'
+                          : !isUserRegistered && !isManagerOrAdmin
+                          ? 'Registration closed (Spectator mode).'
+                          : !isUserStanding && !isManagerOrAdmin
+                          ? 'Spectator mode (eliminated from season).'
+                          : 'Reply to this card to submit your official answer (1 attempt).'}
                       </span>
 
                       {hasRepliedToQuestion ? (
-                        <div className="px-2 sm:px-3 py-0.5 sm:py-1 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl flex items-center gap-1 shadow-sm">
-                          <CheckCircle2 className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
-                          <span>✓ Answer Submitted (1 attempt used)</span>
+                        <div className="px-2.5 py-1 bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold rounded-lg flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span>Submitted (1/1)</span>
                         </div>
                       ) : isExplicitClosed ? (
-                        <div className="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-800 border border-slate-700 text-slate-400 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl flex items-center gap-1">
-                          <span>⌛ Concluded</span>
+                        <div className="px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-semibold rounded-lg">
+                          Concluded
                         </div>
                       ) : isFreeBlockedOnThisQuestion ? (
                         <button
                           type="button"
                           onClick={() => {
-                            if (openWalletModal) {
-                              openWalletModal('upgrade');
-                            }
+                            if (openWalletModal) openWalletModal('upgrade');
                           }}
-                          className="px-2 sm:px-3.5 py-0.5 sm:py-1.5 bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-blue-500/20 hover:from-amber-500/30 hover:to-purple-500/30 border border-amber-500/50 text-amber-300 hover:text-amber-200 text-[9.5px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition cursor-pointer flex items-center gap-1 sm:gap-1.5 shadow-md active:scale-95"
-                          title="Question cards are reserved for Premium and VIP scholars. Click to upgrade your plan."
+                          className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-bold rounded-lg transition cursor-pointer flex items-center gap-1"
                         >
-                          <Sparkles className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-amber-400" />
-                          <span>Upgrade to Answer (Premium / VIP)</span>
+                          <Sparkles className="w-3 h-3 text-amber-400" />
+                          <span>Upgrade to Answer</span>
                         </button>
                       ) : !isUserRegistered && !isManagerOrAdmin && onOpenRegistration ? (
                         <button
                           type="button"
                           onClick={onOpenRegistration}
-                          className="px-2 sm:px-3.5 py-0.5 sm:py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-[9.5px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition cursor-pointer flex items-center gap-1 sm:gap-1.5 shadow-md active:scale-95"
+                          className="px-2.5 py-1 bg-[#1D4ED8] hover:bg-blue-500 text-white text-[11px] font-bold rounded-lg transition cursor-pointer flex items-center gap-1"
                         >
-                          <UserCheck className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-                          <span>Register to Compete</span>
+                          <UserCheck className="w-3 h-3" />
+                          <span>Register</span>
                         </button>
                       ) : !isUserStanding && !isManagerOrAdmin ? (
-                        <div className="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-800 border border-slate-700 text-slate-400 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl flex items-center gap-1">
-                          <Eye className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-slate-400" />
-                          <span>Spectator Mode</span>
+                        <div className="px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-semibold rounded-lg flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          <span>Spectator</span>
                         </div>
                       ) : (
                         <button
@@ -841,16 +821,14 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                             setIsInlineReplying((prev) => !prev);
                             if (onReply) onReply(message);
                           }}
-                          className="px-2 sm:px-3.5 py-0.5 sm:py-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 text-[9.5px] sm:text-xs font-black rounded-lg sm:rounded-xl transition cursor-pointer flex items-center gap-1 sm:gap-1.5 shadow-md active:scale-95 animate-pulse"
-                          title="Reply to submit your official answer (1 attempt limit)"
+                          className="px-2.5 py-1 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] text-[11px] sm:text-xs font-bold rounded-lg transition cursor-pointer flex items-center gap-1"
                         >
-                          <Reply className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 -scale-x-100 stroke-[2.5]" />
-                          <span>{isInlineReplying ? 'Close Reply' : 'Reply with Answer'}</span>
+                          <Reply className="w-3 h-3 -scale-x-100 stroke-[2.5]" />
+                          <span>{isInlineReplying ? 'Close' : 'Reply with Answer'}</span>
                         </button>
                       )}
                     </div>
 
-                    {/* Inline Quick Answer Form on Question Card */}
                     {isInlineReplying && !hasRepliedToQuestion && !isExplicitClosed && !isFreeBlockedOnThisQuestion && (
                       <form
                         onSubmit={(e) => {
@@ -867,42 +845,39 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                           setIsInlineReplying(false);
                           setIsInlineSubmitting(false);
                         }}
-                        className="mt-1.5 sm:mt-2 p-2 sm:p-3 bg-slate-950/90 rounded-xl sm:rounded-2xl border border-amber-500/50 shadow-inner space-y-1.5 sm:space-y-2 text-left animate-in fade-in zoom-in-95"
+                        className="mt-1.5 p-2.5 bg-[#070E1D] rounded-xl border border-amber-500/40 space-y-2 text-left"
                       >
-                        <div className="flex items-center justify-between text-[9.5px] sm:text-xs">
-                          <span className="font-black text-amber-400 flex items-center gap-1">
-                            <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                            <span>Official Answer (1 Attempt Limit)</span>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-[#F5B71A] flex items-center gap-1">
+                            <Zap className="w-3.5 h-3.5" />
+                            <span>Official Answer (1 Attempt)</span>
                           </span>
                           <button
                             type="button"
                             onClick={() => setIsInlineReplying(false)}
-                            className="text-slate-400 hover:text-white text-[9.5px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-md hover:bg-white/10 cursor-pointer"
+                            className="text-slate-400 hover:text-white text-[11px] px-1.5 py-0.5 rounded hover:bg-white/10 cursor-pointer"
                           >
                             Cancel
                           </button>
                         </div>
-                        <div className="flex items-center gap-1.5 sm:gap-2">
+                        <div className="flex items-center gap-1.5">
                           <input
                             type="text"
                             value={inlineAnswerText}
                             onChange={(e) => setInlineAnswerText(e.target.value)}
-                            placeholder="Type your exact answer here..."
+                            placeholder="Type exact answer..."
                             autoFocus
-                            className="flex-1 bg-slate-900 border border-amber-500/40 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-white rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-2 text-[10.5px] sm:text-sm font-medium outline-hidden placeholder-slate-400"
+                            className="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-[#F5B71A] text-white rounded-lg px-2.5 py-1.5 text-xs sm:text-sm outline-hidden placeholder-slate-400"
                           />
                           <button
                             type="submit"
                             disabled={!inlineAnswerText.trim() || isInlineSubmitting}
-                            className="px-2.5 sm:px-4 py-1 sm:py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-[10px] sm:text-xs rounded-lg sm:rounded-xl shadow-md cursor-pointer disabled:opacity-40 transition active:scale-95 shrink-0 flex items-center gap-1"
+                            className="px-3 py-1.5 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs rounded-lg cursor-pointer disabled:opacity-40 transition shrink-0 flex items-center gap-1"
                           >
-                            <Send className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-                            <span>{isInlineSubmitting ? 'Submitting...' : 'Submit'}</span>
+                            <Send className="w-3 h-3" />
+                            <span>{isInlineSubmitting ? 'Sending...' : 'Submit'}</span>
                           </button>
                         </div>
-                        <p className="text-[8.5px] sm:text-[10px] text-slate-400">
-                          ⚠️ Submitting correctly secures survival to the next challenge. Wrong answer or timeout eliminates. Normal chat below does NOT count as an answer.
-                        </p>
                       </form>
                     )}
                   </div>
@@ -910,14 +885,13 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
               })()}
             </div>
           ) : (
-            <div className="text-[10.5px] sm:text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug sm:leading-relaxed break-words whitespace-pre-wrap mt-0.5 sm:mt-1">
+            <div className="text-xs sm:text-sm font-normal text-slate-800 dark:text-slate-100 leading-relaxed break-words whitespace-pre-wrap mt-1">
               <span>{message.messageText}</span>
             </div>
           )}
 
-          {/* Reactions Row + Inline Quick Reply / React Buttons */}
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-1 sm:mt-2 pt-1 border-t border-sky-100/60 dark:border-slate-800/40">
-            {/* Existing Reactions */}
+          {/* Reactions Row */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800">
             {Object.entries(reactions).map(([emoji, count]) => {
               const numericCount = typeof count === 'number'
                 ? count
@@ -933,15 +907,14 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                     e.stopPropagation();
                     onReact && onReact(message.id, emoji);
                   }}
-                  className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 bg-sky-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-md sm:rounded-lg text-[9.5px] sm:text-xs font-bold border border-sky-200/90 dark:border-slate-700 cursor-pointer transition active:scale-90 select-none"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-md text-[11px] font-bold border border-slate-200 dark:border-slate-700 cursor-pointer transition select-none tabular-nums"
                 >
-                  <span className="transform active:scale-125 transition-transform">{emoji}</span>
-                  <span className="text-[9px] sm:text-[11px] font-black text-[#1565c0] dark:text-blue-300">{numericCount}</span>
+                  <span>{emoji}</span>
+                  <span className="text-[11px] font-bold text-[#0F2761] dark:text-blue-300">{numericCount}</span>
                 </button>
               );
             })}
 
-            {/* Quick Emoji Reaction Buttons: 🔥, ❤️, 👏 */}
             {['🔥', '❤️', '👏'].map(emoji => (
               <button
                 key={emoji}
@@ -951,7 +924,7 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
                   onReact && onReact(message.id, emoji);
                 }}
                 title={`React ${emoji}`}
-                className="text-[10px] sm:text-xs p-0.5 sm:p-1 hover:bg-sky-100 dark:hover:bg-slate-800 rounded-md sm:rounded-lg transition cursor-pointer active:scale-125 select-none"
+                className="text-xs p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition cursor-pointer select-none"
               >
                 {emoji}
               </button>
@@ -959,15 +932,14 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
             <span className="text-slate-300 dark:text-slate-700 font-light select-none">|</span>
 
-            {/* Quick Reply Button */}
             {onReply && (
               <button
                 type="button"
                 onClick={() => onReply(message)}
-                className="inline-flex items-center gap-1 text-[9.5px] sm:text-xs text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 hover:text-[#1D4ED8] dark:hover:text-blue-400 font-semibold cursor-pointer"
                 title="Reply to message"
               >
-                <Reply className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 -scale-x-100" />
+                <Reply className="w-3 h-3 -scale-x-100" />
                 <span>Reply</span>
               </button>
             )}

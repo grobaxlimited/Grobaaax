@@ -217,19 +217,19 @@ export const AdvertisementTicker: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label={selectedSponsor ? 'Advertiser Details' : 'Active Sponsors'}
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-150"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 gbx-modal-backdrop animate-in fade-in duration-150"
             onClick={closeAllModals}
           >
             <div
-              className="w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-150"
+              className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#0B1324] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-150"
               onClick={(e) => e.stopPropagation()}
             >
               {!selectedSponsor ? (
                 <>
-                  <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
-                      <h2 className="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                         Active Sponsors
                       </h2>
                     </div>
@@ -237,9 +237,9 @@ export const AdvertisementTicker: React.FC = () => {
                       type="button"
                       onClick={closeAllModals}
                       aria-label="Close Active Sponsors"
-                      className="p-1 sm:p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                      className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors"
                     >
-                      <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -428,7 +428,7 @@ export const AdvertisementTicker: React.FC = () => {
             handleOpenSponsorsModal();
           }
         }}
-        className="relative z-30 w-full overflow-hidden bg-white/90 dark:bg-slate-950/90 text-slate-800 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800/80 py-1 sm:py-1.5 px-2 sm:px-3 flex items-center select-none cursor-pointer"
+        className="relative z-30 w-full overflow-hidden bg-slate-50/95 dark:bg-[#081020]/95 text-slate-800 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800/80 py-1.5 px-2.5 sm:px-4 flex items-center select-none cursor-pointer"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
@@ -439,15 +439,15 @@ export const AdvertisementTicker: React.FC = () => {
         title="Click to view Active Sponsors"
       >
         {/* Fixed Tag */}
-        <div className="shrink-0 flex items-center gap-1 pr-2 font-black text-blue-600 dark:text-blue-400 border-r border-slate-300 dark:border-slate-800 mr-1.5 sm:mr-2 text-[8.5px] sm:text-[10px] uppercase tracking-wider">
-          <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500 animate-pulse" />
-          <span>SPONSOR TICKER</span>
+        <div className="shrink-0 flex items-center gap-1 pr-2 font-bold text-blue-700 dark:text-blue-400 border-r border-slate-300 dark:border-slate-700 mr-2 text-[10px] uppercase tracking-wider">
+          <Sparkles className="w-3 h-3 text-[#F5B71A]" />
+          <span className="hidden min-[360px]:inline">Sponsors</span>
         </div>
 
-        {/* Ticker Content Marquee - RIGHT TO LEFT CONTINUOUS MOTION (Strictly Text-Only) */}
+        {/* Ticker Content Marquee */}
         <div className="flex-1 overflow-hidden relative pointer-events-none">
           <div
-            className={`animate-ticker-marquee items-center gap-4 sm:gap-6 whitespace-nowrap font-medium ${
+            className={`animate-ticker-marquee items-center gap-5 whitespace-nowrap font-medium ${
               isPaused || isSponsorsModalOpen ? 'animate-ticker-paused' : ''
             }`}
           >
@@ -456,18 +456,18 @@ export const AdvertisementTicker: React.FC = () => {
               return (
                 <div
                   key={`${item.id}-${idx}`}
-                  className="inline-flex items-center gap-1.5 shrink-0 text-[9.5px] sm:text-[11px] leading-none select-none"
+                  className="inline-flex items-center gap-1.5 shrink-0 text-[11px] leading-none select-none"
                 >
                   <span
                     style={itemBrandStyle.pillStyle}
-                    className="px-1.5 py-0.5 text-[8.5px] sm:text-[10px] font-black rounded border shrink-0"
+                    className="px-1.5 py-0.5 text-[10px] font-bold rounded-md border shrink-0"
                   >
                     {item.brandName}
                   </span>
-                  <span className="text-slate-700 dark:text-slate-200 font-semibold">
+                  <span className="text-slate-700 dark:text-slate-200 font-medium">
                     {item.shortMessage}
                   </span>
-                  <span className="text-slate-300 dark:text-slate-700 mx-1 sm:mx-1.5 shrink-0">&bull;</span>
+                  <span className="text-slate-300 dark:text-slate-700 mx-1 shrink-0">&bull;</span>
                 </div>
               );
             })}
@@ -481,11 +481,11 @@ export const AdvertisementTicker: React.FC = () => {
             e.stopPropagation();
             setIsVisible(false);
           }}
-          className="shrink-0 pl-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+          className="shrink-0 pl-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
           title="Dismiss Ticker"
           aria-label="Dismiss Ticker"
         >
-          <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 

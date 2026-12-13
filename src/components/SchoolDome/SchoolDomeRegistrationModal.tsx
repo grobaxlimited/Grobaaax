@@ -81,19 +81,19 @@ export const SchoolDomeRegistrationModal: React.FC<SchoolDomeRegistrationModalPr
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in">
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+    <div className="gbx-modal-backdrop z-50 animate-in fade-in">
+      <div className="gbx-modal-panel max-w-md text-slate-900 dark:text-white">
         {/* Header */}
-        <div className="flex items-center justify-between p-3 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-amber-500/10 via-blue-500/5 to-transparent shrink-0">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+        <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-[#0F2761] text-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F5B71A] text-[#0F172A] flex items-center justify-center shrink-0">
               <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+              <h2 className="text-sm sm:text-base font-bold truncate">
                 Enter the Arena
               </h2>
-              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] sm:text-xs text-blue-200 truncate">
                 {season.title}
               </p>
             </div>
@@ -101,60 +101,62 @@ export const SchoolDomeRegistrationModal: React.FC<SchoolDomeRegistrationModalPr
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 sm:p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg sm:rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
+            className="p-1.5 text-blue-100 hover:text-white rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-3 sm:p-5 space-y-2.5 sm:space-y-4 overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-3 overflow-y-auto flex-1">
           {errorMsg && (
-            <div className="p-2.5 sm:p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-[10.5px] sm:text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
-              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <div className="p-2.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 rounded-xl text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-2.5 sm:p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-[10.5px] sm:text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {/* Season Prize Banner */}
-          <div className="p-3 sm:p-4 bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-xl sm:rounded-2xl border border-amber-500/30 ring-1 ring-amber-500/20 space-y-1 sm:space-y-2">
+          <div className="p-3.5 bg-[#0B1324] text-white rounded-xl border border-amber-500/40 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] sm:text-[10px] uppercase font-bold text-amber-400">GRAND TOURNAMENT POOL</span>
-              <span className="text-[10px] sm:text-xs font-black text-emerald-400">FREE ENTRY</span>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400">Tournament Prize Pool</span>
+              <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Free Entry</span>
             </div>
-            <div className="text-lg sm:text-2xl font-black text-amber-400 tabular-nums">
+            <div className="text-lg sm:text-2xl font-bold text-[#F5B71A] tabular-nums">
               {prizeText}
             </div>
-            <p className="text-[10.5px] sm:text-xs text-slate-300 leading-snug sm:leading-relaxed">
-              Divided equally among all scholars who answer every question accurately and survive until the finale!
+            <p className="text-xs text-slate-300 leading-snug">
+              Divided equally among scholars who answer every challenge accurately until the finale.
             </p>
           </div>
 
           {/* Participant Profile Preview */}
           {currentUser && (
-            <div className="p-2.5 sm:p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5 sm:space-y-2">
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 block">
+            <div className="gbx-card-muted p-3 space-y-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                 Registering Scholar
               </span>
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2.5">
                 <img
-                  src={currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                  src={currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'}
                   alt={currentUser.name}
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700"
                 />
                 <div className="min-w-0">
-                  <h4 className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-white truncate">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                     {currentUser.name}
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
-                    <Building2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 text-blue-500" />
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
+                    <Building2 className="w-3 h-3 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
                     <span>{currentUser.institution || 'Verified Scholar'}</span>
                   </p>
                 </div>
@@ -163,32 +165,32 @@ export const SchoolDomeRegistrationModal: React.FC<SchoolDomeRegistrationModalPr
           )}
 
           {/* Important Lock Notice */}
-          <div className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-[10.5px] sm:text-xs flex items-start gap-2 border ${
+          <div className={`p-3 rounded-xl text-xs flex items-start gap-2 border ${
             isRegistrationLocked
-              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-              : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/80 text-amber-800 dark:text-amber-300'
+              ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300'
+              : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/40 text-amber-800 dark:text-amber-300'
           }`}>
-            <Lock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-0.5 ${isRegistrationLocked ? 'text-rose-500' : 'text-amber-500'}`} />
-            <p className="leading-snug sm:leading-relaxed">
+            <Lock className={`w-4 h-4 shrink-0 mt-0.5 ${isRegistrationLocked ? 'text-rose-500' : 'text-[#F5B71A]'}`} />
+            <p className="leading-snug">
               {isRegistrationLocked ? (
                 <span>
-                  <strong>Registration Closed:</strong> Question #1 has already launched. Users cannot participate or register any longer after the first question has been launched.
+                  <strong>Registration Closed:</strong> Question #1 has launched. Registration is locked for this season.
                 </span>
               ) : (
                 <span>
-                  <strong>Registration Window:</strong> Free entry is open right now. Once Question #1 is launched by the Arbiter, registration locks permanently for this entire season.
+                  <strong>Registration Window:</strong> Free entry is open until Question #1 is launched by the Arbiter.
                 </span>
               )}
             </p>
           </div>
 
           {/* Register Action Button */}
-          <div className="pt-1 sm:pt-2">
+          <div className="pt-1">
             <button
               type="button"
               disabled={isSubmitting || Boolean(successMsg) || isRegistrationLocked}
               onClick={handleRegister}
-              className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-[11px] sm:text-sm rounded-xl sm:rounded-2xl shadow-lg cursor-pointer transition hover:scale-101 active:scale-98 disabled:opacity-50 flex items-center justify-center gap-1.5 sm:gap-2"
+              className="w-full py-2.5 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <span>Registering...</span>
@@ -198,7 +200,7 @@ export const SchoolDomeRegistrationModal: React.FC<SchoolDomeRegistrationModalPr
                 <span>Registration Closed (Question #1 Launched)</span>
               ) : (
                 <>
-                  <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Swords className="w-4 h-4" />
                   <span>Confirm Free Registration</span>
                 </>
               )}

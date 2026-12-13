@@ -132,61 +132,58 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
   return (
     <div
       id={`school-dome-question-card-${question.id}`}
-      className="bg-slate-900/95 border border-amber-500/40 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-lg text-white space-y-1 sm:space-y-2 backdrop-blur-md transition-all"
+      className="bg-[#0B1324] border border-amber-500/40 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-md text-white space-y-2 transition-all"
     >
       {/* Compact Top Header Bar */}
-      <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
-        <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-wrap">
-          <span className="flex items-center gap-1 px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] sm:text-xs font-black shrink-0 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse" />
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F5B71A] text-[#0F172A] text-[10px] sm:text-xs font-bold shrink-0 whitespace-nowrap">
+            <Zap className="w-3 h-3 shrink-0" />
             <span>Q#{question.questionNumber}</span>
           </span>
 
           <span
-            className={`px-1.5 sm:px-2.5 py-[2px] sm:py-0.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black flex items-center gap-1 shrink-0 border whitespace-nowrap ${
+            className={`px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold flex items-center gap-1 shrink-0 border whitespace-nowrap ${
               secondsRemaining <= 15
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                 : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
             }`}
           >
-            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+            <Clock className="w-3 h-3 shrink-0" />
             <span className="tabular-nums">{formatTime(secondsRemaining)}</span>
           </span>
 
           {isQuestionForAll ? (
-            <span className="inline-flex px-1.5 sm:px-2 py-[2px] sm:py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[8px] sm:text-[10px] leading-none font-black items-center gap-1 shrink-0 whitespace-nowrap">
-              <span>🌐</span>
-              <span>All Users (Free + Premium + VIP)</span>
+            <span className="inline-flex px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] sm:text-[11px] font-semibold items-center shrink-0 whitespace-nowrap">
+              All Users (Free + Paid)
             </span>
           ) : isVipOnly ? (
-            <span className="inline-flex px-1.5 sm:px-2 py-[2px] sm:py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[8px] sm:text-[10px] leading-none font-black items-center gap-1 shrink-0 whitespace-nowrap">
-              <span>👑</span>
-              <span>{question.targetPlanName || 'VIP Only'}</span>
+            <span className="inline-flex px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[10px] sm:text-[11px] font-semibold items-center shrink-0 whitespace-nowrap">
+              {question.targetPlanName || 'VIP Only'}
             </span>
           ) : (
-            <span className="inline-flex px-1.5 sm:px-2 py-[2px] sm:py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[8px] sm:text-[10px] leading-none font-black items-center gap-1 shrink-0 whitespace-nowrap">
-              <span>⭐</span>
-              <span>{question.targetPlanName || 'Premium & VIP'}</span>
+            <span className="inline-flex px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-200 border border-blue-400/30 text-[10px] sm:text-[11px] font-semibold items-center shrink-0 whitespace-nowrap">
+              {question.targetPlanName || 'Premium & VIP'}
             </span>
           )}
         </div>
 
         {/* Right Action: Answer Submitted / Reply with Answer / Admin Controls */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {hasRepliedToQuestion ? (
-            <div className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold flex items-center gap-1 shadow-xs">
-              <CheckCircle2 className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
-              <span>✓ Answer Submitted (1 attempt used)</span>
+            <div className="px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 rounded-md text-[10px] sm:text-xs font-semibold flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span>Submitted (1/1)</span>
             </div>
           ) : !isEligibleForThisQuestion && !isManagerOrAdmin ? (
             <button
               type="button"
               onClick={onOpenUpgrade}
-              className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-blue-500/20 hover:from-amber-500/30 hover:to-purple-500/30 border border-amber-500/50 text-amber-300 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold transition cursor-pointer flex items-center gap-1 shadow-sm"
-              title="Question cards are exclusively reserved for Premium and VIP scholars. Click to upgrade your plan."
+              className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 rounded-lg text-[10px] sm:text-xs font-bold transition cursor-pointer flex items-center gap-1"
+              title="Upgrade to Premium or VIP to answer"
             >
-              <Sparkles className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              <span>Upgrade to Answer (Premium / VIP)</span>
+              <Sparkles className="w-3 h-3 text-amber-400" />
+              <span>Upgrade to Answer</span>
             </button>
           ) : canReply ? (
             <button
@@ -195,27 +192,26 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
                 setIsQuickReplying((prev) => !prev);
                 onReplyToAnswer?.(question);
               }}
-              className="px-2 sm:px-3.5 py-0.5 sm:py-1 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-[9.5px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition hover:scale-105 active:scale-95 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[10px] sm:text-xs rounded-lg transition flex items-center gap-1 cursor-pointer"
               title="Reply directly or in arena chat below"
             >
-              <Reply className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 -scale-x-100 stroke-[2.5]" />
-              <span>{isQuickReplying ? 'Close Reply' : 'Reply with Answer'}</span>
-              <span>⚡</span>
+              <Reply className="w-3 h-3 -scale-x-100 stroke-[2.5]" />
+              <span>{isQuickReplying ? 'Close' : 'Reply with Answer'}</span>
             </button>
           ) : !isUserRegistered && !isManagerOrAdmin ? (
-            <span className="text-[9px] sm:text-[11px] text-amber-400/90 font-bold">Registration Closed</span>
+            <span className="text-[10px] sm:text-[11px] text-amber-400/90 font-semibold">Registration Closed</span>
           ) : (
-            <span className="text-[9px] sm:text-[11px] text-slate-400 font-bold">Spectator Mode</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold">Spectator Mode</span>
           )}
 
           {/* Compact Arbiter Controls */}
           {isManagerOrAdmin && (
-            <div className="flex items-center gap-1 pl-1 border-l border-white/10">
+            <div className="flex items-center gap-1 pl-1.5 border-l border-white/15">
               {onExtendTime && (
                 <button
                   type="button"
                   onClick={() => onExtendTime(question.id, 60)}
-                  className="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[8.5px] sm:text-[10px] font-bold border border-white/10 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold border border-white/15 transition cursor-pointer"
                   title="Add +60s"
                 >
                   +60s
@@ -225,7 +221,7 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onCloseQuestion(question.id)}
-                  className="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[8.5px] sm:text-[10px] font-bold border border-rose-500/30 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold border border-rose-500/30 transition cursor-pointer"
                   title="End question now"
                 >
                   End Time
@@ -236,58 +232,58 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
         </div>
       </div>
 
-      {/* Question Text Alone */}
-      <div className="text-[11px] sm:text-base font-black text-white leading-snug px-0.5 sm:px-1">
-        « {question.questionText} »
+      {/* Question Text */}
+      <div className="text-xs sm:text-sm md:text-base font-bold text-white leading-snug">
+        {question.questionText}
       </div>
 
       {/* Open to All Users Notice */}
       {isQuestionForAll && (
-        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[9px] sm:text-xs leading-tight">
-          <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs leading-snug">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="flex-1">
-            🌐 <strong>Open to All Users:</strong> Free users + Premium + VIP are all able to reply and answer this question card!
+            <strong>Open to All:</strong> Free, Premium & VIP scholars can submit 1 official answer.
           </span>
         </div>
       )}
 
       {/* Free User Plan Ineligible Notice */}
       {!isEligibleForThisQuestion && !isManagerOrAdmin && (
-        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[9px] sm:text-xs leading-tight">
-          <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] sm:text-xs leading-snug">
+          <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span className="flex-1">
-            ⭐ <strong>Admin set for Premium & VIP:</strong> Free users cannot reply to this question card. Upgrade to Premium or VIP to submit answers and survive!
+            <strong>Premium & VIP Round:</strong> Upgrade your plan to answer and survive.
           </span>
           {onOpenUpgrade && (
             <button
               type="button"
               onClick={onOpenUpgrade}
-              className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[9px] sm:text-[11px] shrink-0 transition cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[10px] sm:text-xs shrink-0 transition cursor-pointer"
             >
-              Upgrade Now
+              Upgrade
             </button>
           )}
         </div>
       )}
 
-      {/* Inline Quick Answer Box inside this card */}
+      {/* Inline Quick Answer Box */}
       {isQuickReplying && canReply && (
-        <form onSubmit={handleQuickSubmit} className="flex items-center gap-1.5 sm:gap-2 pt-0.5 sm:pt-1 animate-in fade-in slide-in-from-top-1">
+        <form onSubmit={handleQuickSubmit} className="flex items-center gap-1.5 pt-1">
           <input
             type="text"
             autoFocus
             value={quickAnswerText}
             onChange={(e) => setQuickAnswerText(e.target.value)}
-            placeholder="Type your official answer here (1 attempt only)..."
-            className="flex-1 bg-slate-800/90 border border-amber-500/60 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            placeholder="Official answer (1 attempt only)..."
+            className="flex-1 min-w-0 bg-slate-900 border border-amber-500/50 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#F5B71A]"
           />
           <button
             type="submit"
             disabled={!quickAnswerText.trim() || isSubmitting}
-            className="px-2 sm:px-3.5 py-1 sm:py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-[10px] sm:text-xs rounded-lg sm:rounded-xl transition cursor-pointer flex items-center gap-1 shrink-0 disabled:opacity-50"
+            className="px-3 py-1.5 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs rounded-lg transition cursor-pointer flex items-center gap-1 shrink-0 disabled:opacity-50"
           >
             <span>Submit</span>
-            <Send className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+            <Send className="w-3 h-3" />
           </button>
         </form>
       )}

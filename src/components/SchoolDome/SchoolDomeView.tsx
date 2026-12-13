@@ -1256,174 +1256,162 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
     <div
       className={`flex flex-col ${
         isIOS ? 'h-[calc(100dvh-116px)]' : 'h-[calc(100dvh-48px)] sm:h-[calc(100dvh-74px)]'
-      } min-h-[340px] sm:min-h-[500px] bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden`}
+      } min-h-[340px] sm:min-h-[500px] bg-white dark:bg-[#0B1324] rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden relative`}
     >
-      {/* 1. DISCORD-STYLE CHANNEL HEADER */}
-      <div className="flex items-center justify-between gap-1 px-1.5 sm:px-4 py-1 sm:py-2 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-        {/* Left: Channel indicator & Live Status */}
-        <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
-          <div className="flex items-center gap-0.5 sm:gap-1.5 text-slate-800 dark:text-slate-100 font-extrabold text-[10.5px] sm:text-base min-w-0">
-            <span className="text-blue-500 dark:text-blue-400 font-black text-[11px] sm:text-lg">#</span>
-            <span className="hidden min-[360px]:inline text-[10px] sm:text-sm">💬</span>
+      {/* 1. CHANNEL HEADER */}
+      <div className="flex items-center justify-between gap-1.5 px-2.5 sm:px-4 py-2 bg-white dark:bg-[#0B1324] border-b border-slate-200 dark:border-slate-800 shrink-0">
+        {/* Left: Channel indicator & Arena/Champions Mode Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1 text-slate-900 dark:text-white font-bold text-xs sm:text-sm min-w-0">
+            <span className="text-[#1D4ED8] dark:text-blue-400 font-bold">#</span>
             <span className="truncate tracking-tight">school-dome</span>
           </div>
 
           {/* Arena vs Results View Mode Toggle */}
-          <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-md sm:rounded-xl border border-slate-200 dark:border-slate-700/80 shrink-0">
+          <div className="gbx-tab-rail p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('arena')}
-              className={`p-0.5 sm:p-1.5 rounded sm:rounded-lg transition cursor-pointer flex items-center justify-center ${
+              className={`p-1 sm:px-2 sm:py-1 rounded-md transition cursor-pointer flex items-center gap-1 text-[11px] font-semibold ${
                 activeTab === 'arena'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#0B1324] text-[#0F2761] dark:text-white shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Arena"
               aria-label="Arena"
             >
-              <Radio className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 ${activeTab === 'arena' ? 'animate-pulse text-emerald-500' : ''}`} />
+              <Radio className={`w-3.5 h-3.5 ${activeTab === 'arena' ? 'text-emerald-500' : ''}`} />
+              <span className="hidden md:inline">Arena</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('results')}
-              className={`p-0.5 sm:p-1.5 rounded sm:rounded-lg transition cursor-pointer flex items-center justify-center ${
+              className={`p-1 sm:px-2 sm:py-1 rounded-md transition cursor-pointer flex items-center gap-1 text-[11px] font-semibold ${
                 activeTab === 'results'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#0B1324] text-amber-600 dark:text-[#F5B71A] shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Champions"
               aria-label="Champions"
             >
-              <Trophy className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 ${activeTab === 'results' ? 'text-amber-500' : ''}`} />
+              <Trophy className={`w-3.5 h-3.5 ${activeTab === 'results' ? 'text-[#F5B71A]' : ''}`} />
+              <span className="hidden md:inline">Champions</span>
             </button>
           </div>
 
-          {/* Live Contenders Count & Elimination Status Icon */}
+          {/* Live Contenders Count Button */}
           {currentSeason && (
-            <div className="shrink-0">
-              <button
-                type="button"
-                id="btn-open-contenders-breakdown"
-                onClick={() => setIsContendersModalOpen(true)}
-                className="flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 dark:from-blue-950/40 dark:to-indigo-950/40 dark:hover:from-blue-900/60 dark:hover:to-indigo-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/90 dark:border-blue-800/80 rounded-md sm:rounded-xl shadow-xs transition cursor-pointer shrink-0"
-                title={`View Registered (${currentSeason.registeredUserIds?.length || 0}), Standing (${currentSeason.activeUserIds?.length ?? 0}), and Knockout (${currentSeason.eliminatedUserIds?.length || 0}) Members`}
-                aria-label="View Contenders Breakdown"
-              >
-                <Users className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                <div className="flex items-baseline gap-0.5 font-black text-[9.5px] sm:text-xs tabular-nums text-slate-900 dark:text-white">
-                  <span>
-                    {currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)
-                      ? (currentSeason.activeUserIds?.length ?? 0)
-                      : (currentSeason.registeredUserIds?.length ?? 0)}
-                  </span>
-                  {(currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)) && (
-                    <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 dark:text-slate-500">
-                      /{currentSeason.registeredUserIds?.length ?? 0}
-                    </span>
-                  )}
-                </div>
-                <span className="hidden sm:inline text-[10px] font-extrabold uppercase tracking-wider text-blue-600/80 dark:text-blue-400/80">
+            <button
+              type="button"
+              id="btn-open-contenders-breakdown"
+              onClick={() => setIsContendersModalOpen(true)}
+              className="flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-[#0F2761] dark:text-blue-300 border border-slate-200 dark:border-slate-700 rounded-lg transition cursor-pointer shrink-0"
+              title={`View Registered (${currentSeason.registeredUserIds?.length || 0}), Standing (${currentSeason.activeUserIds?.length ?? 0}), and Knockout (${currentSeason.eliminatedUserIds?.length || 0}) Members`}
+              aria-label="View Contenders Breakdown"
+            >
+              <Users className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
+              <div className="flex items-baseline gap-0.5 font-bold text-[11px] sm:text-xs tabular-nums text-slate-900 dark:text-white">
+                <span>
                   {currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)
-                    ? 'Standing'
-                    : 'Registered'}
+                    ? (currentSeason.activeUserIds?.length ?? 0)
+                    : (currentSeason.registeredUserIds?.length ?? 0)}
                 </span>
-                {currentSeason.activeUserIds && currentSeason.activeUserIds.length > 0 && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                {(currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)) && (
+                  <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                    /{currentSeason.registeredUserIds?.length ?? 0}
+                  </span>
                 )}
-              </button>
-            </div>
+              </div>
+              <span className="hidden sm:inline text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                {currentSeason.firstQuestionLaunched || (currentSeason.eliminatedUserIds && currentSeason.eliminatedUserIds.length > 0)
+                  ? 'Standing'
+                  : 'Registered'}
+              </span>
+              {currentSeason.activeUserIds && currentSeason.activeUserIds.length > 0 && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              )}
+            </button>
           )}
 
-          {/* Season Statistics Badge (Desktop wide) */}
+          {/* Season Statistics Tag (Desktop) */}
           {currentSeason && (
-            <div className="hidden xl:flex items-center gap-2 px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/40 tabular-nums">
               <span>Season #{currentSeason.seasonNumber || 1}</span>
-              <span>•</span>
-              <span className="text-amber-600 dark:text-amber-400">
-                {currentSeason.prizePool?.toLocaleString()} {currentSeason.prizeCurrency || 'GP'} Pool
+              <span className="opacity-40">•</span>
+              <span>
+                {currentSeason.prizePool?.toLocaleString()} {currentSeason.prizeCurrency || 'GP'}
               </span>
             </div>
           )}
-
-          {/* WhatsApp Authentic Wallpaper Theme Indicator */}
-          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shadow-2xs" title="WhatsApp Authentic Doodle Wallpaper Theme Active">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span>WhatsApp Wallpaper</span>
-          </div>
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-          {/* Rules Button (Visible on the top of the school dome card) */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsRulesModalOpen(true)}
-            className="p-1 sm:p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 rounded-md sm:rounded-xl shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
-            title="View School Dome Arena Rules"
+            className="p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 rounded-lg transition flex items-center justify-center cursor-pointer shrink-0"
+            title="View School Dome Rules"
             aria-label="Rules"
           >
-            <ScrollText className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <ScrollText className="w-3.5 h-3.5 shrink-0" />
           </button>
 
-          {/* Admin Launch Live Question Button */}
           {isStaffOrAdmin && (
             <button
               onClick={() => setIsCreateQuestionModalOpen(true)}
-              className="px-1 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[9.5px] sm:text-xs rounded-md sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer border border-amber-300 shrink-0"
+              className="px-2 py-1 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[11px] sm:text-xs rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0"
               title="Launch Live Q&A Question Challenge"
             >
-              <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-950 text-amber-400 flex items-center justify-center font-black text-[8.5px] sm:text-[10px]">
+              <span className="w-4 h-4 rounded bg-[#0F172A] text-[#F5B71A] flex items-center justify-center font-bold text-[10px]">
                 Q
               </span>
               <span className="hidden sm:inline">Ask Question</span>
             </button>
           )}
 
-          {/* Admin Test Elimination Spin Modal Button */}
           {isStaffOrAdmin && currentSeason && (
             <button
               onClick={() => setIsEliminationSpinModalOpen(true)}
-              className="px-1 sm:px-2.5 py-0.5 sm:py-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-[9.5px] sm:text-xs rounded-md sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer border border-purple-400 shrink-0"
-              title="Test the Elimination Spin Bonus flow (VIP gets 2 spins, Premium gets 1 spin)"
+              className="px-2 py-1 bg-[#0F2761] hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-[11px] sm:text-xs rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0"
+              title="Test Elimination Spin Bonus"
             >
-              <Sparkles className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-amber-300" />
-              <span className="hidden sm:inline">Test Elimination Spin</span>
+              <Sparkles className="w-3.5 h-3.5 text-[#F5B71A]" />
+              <span className="hidden sm:inline">Test Spin</span>
               <span className="sm:hidden">Spin</span>
             </button>
           )}
 
-          {/* Admin Pause / Resume Season Toggle Button */}
           {isStaffOrAdmin && currentSeason && currentSeason.status !== 'ended' && (
             <button
               type="button"
               disabled={isTogglingPauseSeason}
               onClick={handleTogglePauseSeason}
-              className={`px-1 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-xs font-black rounded-md sm:rounded-xl shadow-xs transition flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 border ${
+              className={`px-2 py-1 text-[11px] sm:text-xs font-bold rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0 border ${
                 currentSeason.status === 'paused'
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white border-emerald-400 shadow-emerald-500/20 animate-pulse'
-                  : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500'
+                  : 'bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50'
               }`}
               title={
                 currentSeason.status === 'paused'
-                  ? 'Season is paused. Click to resume live gameplay and contender chat.'
-                  : 'Pause active season. Freezes timer countdowns, questions, and contender chat.'
+                  ? 'Resume live gameplay and contender chat'
+                  : 'Pause active season'
               }
             >
               {currentSeason.status === 'paused' ? (
                 <>
-                  <Play className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-white" />
-                  <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Resuming...' : 'Resume Season'}</span>
+                  <Play className="w-3 h-3 fill-white" />
+                  <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Resuming...' : 'Resume'}</span>
                 </>
               ) : (
                 <>
-                  <Pause className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-current" />
-                  <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Pausing...' : 'Pause Season'}</span>
+                  <Pause className="w-3 h-3 fill-current" />
+                  <span className="hidden sm:inline">{isTogglingPauseSeason ? 'Pausing...' : 'Pause'}</span>
                 </>
               )}
             </button>
           )}
 
-          {/* Search Toggle */}
           {isSearchOpen ? (
             <div className="relative flex items-center">
               <input
@@ -1432,14 +1420,14 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
                 autoFocus
-                className="w-20 min-[360px]:w-28 sm:w-52 pl-2 pr-5 py-0.5 sm:py-1 text-[10px] sm:text-xs rounded-md sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-hidden focus:border-blue-500"
+                className="w-24 min-[360px]:w-32 sm:w-48 pl-2.5 pr-6 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-hidden focus:border-[#1D4ED8]"
               />
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setIsSearchOpen(false);
                 }}
-                className="absolute right-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[9.5px] cursor-pointer"
+                className="absolute right-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
               >
                 ✕
               </button>
@@ -1447,23 +1435,22 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           ) : (
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-1 sm:p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               title="Search chat"
             >
-              <Search className="w-3 h-3 sm:w-4 sm:h-4" />
+              <Search className="w-4 h-4" />
             </button>
           )}
 
-          {/* Sound Toggle */}
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="p-1 sm:p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             title={soundEnabled ? 'Mute Sounds' : 'Unmute Sounds'}
           >
             {soundEnabled ? (
-              <Volume2 className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
+              <Volume2 className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" />
             ) : (
-              <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
+              <VolumeX className="w-4 h-4" />
             )}
           </button>
         </div>
@@ -1471,41 +1458,40 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
       {/* Registration & Survival Status Banner */}
       {currentSeason && (
-        <div className="px-1.5 sm:px-4 pt-1 sm:pt-2 pb-0.5 sm:pb-1 shrink-0 bg-transparent">
+        <div className="px-2 sm:px-4 py-1.5 shrink-0 bg-slate-50 dark:bg-[#080F1E] border-b border-slate-200/70 dark:border-slate-800/70">
           <div
             onClick={() => setIsContendersModalOpen(true)}
-            className="w-full px-2 sm:px-4 py-1 sm:py-2 rounded-lg sm:rounded-2xl bg-[#eaf8ee] dark:bg-[#0f2d1e] text-[#1b7a37] dark:text-[#4ade80] border border-[#c3ebcb] dark:border-[#1c4b31] flex items-center justify-between gap-1.5 sm:gap-3 flex-wrap cursor-pointer transition shadow-2xs hover:shadow-xs"
-            title="Click to view full Contenders Breakdown (Registered, Standing, and Knockout members)"
+            className="w-full px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 flex items-center justify-between gap-2 flex-wrap cursor-pointer transition hover:border-emerald-300 dark:hover:border-emerald-700"
+            title="View full Contenders Breakdown"
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 text-[9.5px] sm:text-xs min-w-0 leading-tight sm:leading-snug">
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs min-w-0 leading-snug">
               {currentSeason.status === 'ended' ? (
-                <div className="flex items-center gap-1.5 sm:gap-2 text-amber-700 dark:text-amber-400 font-bold">
-                  <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
-                  <span>Season #{currentSeason.seasonNumber} Concluded! Prizes have been awarded. Awaiting the Arbiter to start the next season.</span>
+                <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold">
+                  <Trophy className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
+                  <span>Season #{currentSeason.seasonNumber} concluded. Prizes awarded.</span>
                 </div>
               ) : currentSeason.status === 'paused' ? (
-                <div className="flex items-center gap-1.5 sm:gap-2 text-amber-700 dark:text-amber-300 font-black">
-                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 animate-ping shrink-0" />
-                  <Pause className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
-                  <span>PAUSED: Season #{currentSeason.seasonNumber} is currently on hold by Arbiter. Elimination questions, timers, and chat are frozen.</span>
+                <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold">
+                  <Pause className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
+                  <span>Paused: Season #{currentSeason.seasonNumber} on hold by Arbiter.</span>
                 </div>
               ) : isRegistrationOpen ? (
                 isUserRegistered ? (
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-[#1b7a37] dark:text-[#4ade80] font-bold">
-                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-[#1b7a37] dark:text-[#4ade80] shrink-0" />
-                    <span>You are Registered for Season #{currentSeason.seasonNumber}! Question #1 locks registration.</span>
+                  <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Registered for Season #{currentSeason.seasonNumber}! Q#1 locks registration.</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-amber-600 dark:text-amber-400 font-bold">
-                    <Swords className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
-                    <span>Season #{currentSeason.seasonNumber} Registration is OPEN! Register before Question #1 launches.</span>
+                  <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold">
+                    <Swords className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
+                    <span>Season #{currentSeason.seasonNumber} registration open! Join before Q#1.</span>
                   </div>
                 )
               ) : isUserEliminated ? (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 w-full text-rose-600 dark:text-rose-400 font-medium">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
-                    <span>You were eliminated from Season #{currentSeason.seasonNumber} (wrong answer or time expired). Spectator Mode active (watching live).</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 w-full text-rose-700 dark:text-rose-400 font-medium">
+                  <div className="flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <span>Eliminated from Season #{currentSeason.seasonNumber}. Spectator mode active.</span>
                   </div>
                   {spinTierType !== 'free' && (
                     <button
@@ -1514,29 +1500,28 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                         e.stopPropagation();
                         setIsEliminationSpinModalOpen(true);
                       }}
-                      className="self-start sm:self-auto px-2 sm:px-3 py-0.5 sm:py-1 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black text-[9.5px] sm:text-xs rounded-lg sm:rounded-xl shadow-md transition flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="self-start sm:self-auto px-2.5 py-1 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[11px] rounded-lg transition flex items-center gap-1 shrink-0 cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-950" />
-                      <span>Spin Elimination Bonus {pendingDomeSpins > 0 ? `(${pendingDomeSpins} Left)` : ''}</span>
+                      <Sparkles className="w-3 h-3" />
+                      <span>Spin Bonus {pendingDomeSpins > 0 ? `(${pendingDomeSpins})` : ''}</span>
                     </button>
                   )}
                 </div>
               ) : isUserStanding ? (
-                <div className="flex items-center gap-1.5 sm:gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
-                  <Shield className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
-                  <span>Active Contender • {currentSeason.activeUserIds?.length || 0} scholars standing for {currentSeason.prizePool.toLocaleString()} {currentSeason.prizeCurrency || 'GP'}! (Answer correctly before time expires to survive)</span>
+                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <Shield className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>Active Contender • {currentSeason.activeUserIds?.length || 0} standing for {currentSeason.prizePool.toLocaleString()} {currentSeason.prizeCurrency || 'GP'}</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500 dark:text-slate-400 font-medium">
-                  <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
-                  <span>Registration closed upon Question #1 launch. Users cannot participate or register after Question #1 (Spectator Mode active).</span>
+                <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                  <Eye className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Registration locked after Question #1. Spectator mode active.</span>
                 </div>
               )}
             </div>
 
-            {/* Register Button if open and user not yet registered */}
             {isRegistrationOpen && !isUserRegistered && (
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center shrink-0">
                 <button
                   type="button"
                   disabled={isRegistering}
@@ -1544,10 +1529,10 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                     e.stopPropagation();
                     handleRegister();
                   }}
-                  className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl shadow-md transition cursor-pointer flex items-center gap-1 shrink-0 hover:scale-105 active:scale-95"
+                  className="px-3 py-1 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] text-[11px] sm:text-xs font-bold rounded-lg transition cursor-pointer flex items-center gap-1 shrink-0"
                 >
-                  <UserCheck className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span>{isRegistering ? 'Registering...' : 'Register to Compete'}</span>
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>{isRegistering ? 'Registering...' : 'Register Free'}</span>
                 </button>
               </div>
             )}
@@ -1557,18 +1542,17 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
       {/* Dedicated Season Paused Notice Banner */}
       {currentSeason?.status === 'paused' && (
-        <div className="px-2 sm:px-4 py-1.5 sm:py-2.5 bg-amber-500/15 dark:bg-amber-950/60 border-b border-amber-500/30 flex items-center justify-between gap-2 text-[10px] sm:text-xs shrink-0">
+        <div className="px-3 sm:px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-2 text-xs shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/40">
-              <Pause className="w-3 h-3 sm:w-4 sm:h-4" />
+            <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+              <Pause className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <div className="font-black text-amber-800 dark:text-amber-200 uppercase tracking-wider text-[9.5px] sm:text-[11px] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500 animate-ping" />
-                <span>Season #{currentSeason.seasonNumber} is Currently Paused</span>
+            <div className="min-w-0">
+              <div className="font-bold text-amber-900 dark:text-amber-200 text-[11px] flex items-center gap-1.5">
+                <span>Season #{currentSeason.seasonNumber} Paused</span>
               </div>
-              <p className="text-[9.5px] sm:text-[11px] text-amber-700/90 dark:text-amber-300/80">
-                Arena battles, timer countdowns, and contender responses are paused. Standing contenders remain safe.
+              <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 truncate">
+                Timers and responses frozen. Standing contenders remain safe.
               </p>
             </div>
           </div>
@@ -1577,23 +1561,23 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
               type="button"
               disabled={isTogglingPauseSeason}
               onClick={handleTogglePauseSeason}
-              className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] sm:text-xs flex items-center gap-1 shadow-sm transition hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+              className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer shrink-0"
             >
-              <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
-              <span>{isTogglingPauseSeason ? 'Resuming...' : 'Resume Season'}</span>
+              <Play className="w-3 h-3 fill-white" />
+              <span>{isTogglingPauseSeason ? 'Resuming...' : 'Resume'}</span>
             </button>
           )}
         </div>
       )}
 
-      {/* CONTENT: EITHER CHAMPIONS RESULTS BOARD OR LIVE ARENA */}
+      {/* CONTENT: CHAMPIONS RESULTS BOARD OR LIVE ARENA */}
       {activeTab === 'results' ? (
         <SchoolDomeResultsTab currentSeason={currentSeason} />
       ) : (
         <>
-          {/* 1. ACTIVE LIVE ELIMINATION QUESTION PINNED CARD (Disappears when time expires, reappears on new question) */}
+          {/* 1. ACTIVE LIVE ELIMINATION QUESTION PINNED CARD */}
           {activeQuestion && activeQuestion.status === 'active' && activeQuestion.endAt > nowTick && (
-            <div className="p-2 sm:p-2.5 bg-slate-900/95 border-b border-amber-500/30 shrink-0 shadow-md">
+            <div className="p-2 sm:p-2.5 bg-[#070E1D] border-b border-amber-500/30 shrink-0">
               <SchoolDomeQuestionCard
                 question={activeQuestion}
                 season={currentSeason}
@@ -1707,13 +1691,13 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
             </div>
           )}
 
-          {/* 2. MAIN MESSAGE STREAM WITH CLEAN PLAIN BACKGROUND (NO WHATSAPP DOODLES) */}
-          <div className="flex-1 bg-[#edf4fb] dark:bg-[#0c1527] relative flex flex-col min-h-0">
+          {/* 2. MAIN MESSAGE STREAM */}
+          <div className="flex-1 bg-slate-50 dark:bg-[#080F1E] relative flex flex-col min-h-0">
             <div
               ref={setScrollContainerRef}
               onScroll={handleScroll}
               style={{ scrollBehavior: 'auto' }}
-              className="flex-1 h-full overflow-y-auto p-1.5 sm:p-4 pb-9 sm:pb-12 space-y-1.5 sm:space-y-3 bg-transparent"
+              className="flex-1 h-full overflow-y-auto p-2 sm:p-4 pb-12 sm:pb-14 space-y-2 sm:space-y-3 bg-transparent"
             >
               {filteredMessages.map((msg) => (
                 <SchoolDomeMessageItem
@@ -1768,183 +1752,172 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
               <div ref={messagesEndRef} />
             </div>
+
+            {/* Floating Scroll To Bottom Button inside stream viewport */}
+            {showScrollBottom && (
+              <button
+                onClick={() => scrollToBottom()}
+                className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#0F2761] dark:bg-blue-600 hover:bg-[#1D4ED8] text-white rounded-lg shadow-md transition-all cursor-pointer z-20 flex items-center gap-1 text-[11px] font-bold"
+              >
+                <ArrowDown className="w-3 h-3" />
+                <span>Latest</span>
+              </button>
+            )}
           </div>
 
-      {/* Floating Scroll To Bottom Button */}
-      {showScrollBottom && (
-        <button
-          onClick={() => scrollToBottom()}
-          className="absolute bottom-12 sm:bottom-20 right-2 sm:right-6 px-2 py-0.5 sm:px-2.5 sm:py-1.5 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-500 transition-all cursor-pointer z-20 flex items-center gap-1 text-[9px] sm:text-xs font-bold"
-        >
-          <ArrowDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-          <span>Latest</span>
-        </button>
-      )}
-
-          {/* 3. DISCORD BOTTOM COMPOSER OR SPECTATOR BAR OR SEASON ENDED (TYPING UNAVAILABLE STRICTLY FOR REGULAR USERS) */}
+          {/* 3. BOTTOM COMPOSER OR SPECTATOR BAR OR SEASON ENDED */}
           {currentSeason?.status === 'ended' && !isStaffOrAdmin ? (
-            <div className="p-2 sm:p-4 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-[10px] sm:text-xs shrink-0">
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/30">
-                  <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <div className="p-2.5 sm:p-4 bg-white dark:bg-[#0B1324] border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-[#F5B71A] flex items-center justify-center shrink-0 border border-amber-200/80 dark:border-amber-800/40">
+                  <Trophy className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span className="font-black text-slate-900 dark:text-white text-[11px] sm:text-sm">
-                      Season #{currentSeason?.seasonNumber || 1} Has Concluded
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+                      Season #{currentSeason?.seasonNumber || 1} Concluded
                     </span>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-                      Typing Unavailable
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      Chat Closed
                     </span>
                   </div>
-                  <p className="text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    The competition has ended. All prizes have been distributed equally to the surviving champions.
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    All prizes have been distributed equally to the surviving champions.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsRulesModalOpen(true)}
-                  className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition cursor-pointer"
+                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg transition cursor-pointer"
                 >
-                  View Rules
+                  Rules
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('results')}
-                  className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1 sm:gap-1.5"
+                  className="px-3 py-1.5 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] text-xs font-bold rounded-lg transition cursor-pointer flex items-center gap-1.5"
                 >
-                  <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                  <span>Champions Board</span>
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Champions</span>
                 </button>
               </div>
             </div>
           ) : currentSeason?.status === 'paused' && !isStaffOrAdmin ? (
-            <div className="p-2 sm:p-4 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-[10px] sm:text-xs shrink-0">
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
-                  <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
+            <div className="p-2.5 sm:p-4 bg-amber-50 dark:bg-amber-950/30 border-t border-amber-200 dark:border-amber-800/40 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+                  <Pause className="w-4 h-4 fill-current" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span className="font-black text-amber-900 dark:text-amber-200 text-[11px] sm:text-sm">
-                      Season #{currentSeason?.seasonNumber || 1} Paused by Arbiter
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-amber-900 dark:text-amber-200 text-xs sm:text-sm">
+                      Season #{currentSeason?.seasonNumber || 1} Paused
                     </span>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                      Typing &amp; Responses Frozen
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                      Frozen
                     </span>
                   </div>
-                  <p className="text-[9.5px] sm:text-[11px] text-amber-800/90 dark:text-amber-300/80 mt-0.5">
+                  <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">
                     {isUserStanding
-                      ? '🛡️ You are still standing! Contender countdowns and question submissions are on hold until the Arbiter resumes the season.'
-                      : 'Arena responses and chat are temporarily frozen until the Arbiter resumes live gameplay.'}
+                      ? 'You are still standing! Timers and chat are on hold until resumed.'
+                      : 'Arena responses and chat are temporarily frozen.'}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsRulesModalOpen(true)}
-                  className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-800/60 text-amber-900 dark:text-amber-200 text-[10px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition cursor-pointer border border-amber-300/80 dark:border-amber-700/80"
-                >
-                  View Rules
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsRulesModalOpen(true)}
+                className="px-3 py-1.5 bg-white dark:bg-[#0B1324] text-amber-800 dark:text-amber-200 text-xs font-bold rounded-lg transition cursor-pointer border border-amber-200 dark:border-amber-800/50 shrink-0"
+              >
+                View Rules
+              </button>
             </div>
           ) : isSpectator ? (
-            <div className="p-2 sm:p-3.5 bg-slate-100 dark:bg-slate-800/90 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-3 text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 shrink-0">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+            <div className="p-2.5 sm:p-3.5 bg-white dark:bg-[#0B1324] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5 text-xs text-slate-600 dark:text-slate-300 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Eye className="w-4 h-4 text-[#F5B71A] shrink-0" />
                 <span className="truncate">
                   {isUserEliminated
-                    ? `You were eliminated from Season #${currentSeason?.seasonNumber || 1} (wrong answer or time expired). You can watch all live questions as a spectator.`
+                    ? `Eliminated from Season #${currentSeason?.seasonNumber || 1}. Watching in spectator mode.`
                     : isRegistrationOpen
-                    ? `Registration is open for Season #${currentSeason?.seasonNumber || 1}! Register now to participate in challenges.`
-                    : `Registration closed when Question #1 launched. Users cannot participate or register after Question #1 has been launched (Spectator Mode active).`}
+                    ? `Registration is open for Season #${currentSeason?.seasonNumber || 1}!`
+                    : `Registration locked after Question #1 (Spectator mode).`}
                 </span>
               </div>
               {isRegistrationOpen && !isUserRegistered ? (
                 <button
                   type="button"
                   onClick={() => setIsRegistrationModalOpen(true)}
-                  className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-[10px] sm:text-xs shadow-md transition cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs transition cursor-pointer shrink-0"
                 >
                   Register Free
                 </button>
               ) : isUserEliminated && spinTierType !== 'free' ? (
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setIsEliminationSpinModalOpen(true)}
-                    className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 text-slate-950 font-black text-[10px] sm:text-xs shadow-md transition cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs transition cursor-pointer flex items-center gap-1"
                   >
-                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-950" />
+                    <Sparkles className="w-3.5 h-3.5" />
                     <span>Spin Bonus {pendingDomeSpins > 0 ? `(${pendingDomeSpins})` : ''}</span>
                   </button>
-                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black text-[11px] border border-amber-500/30 shrink-0 uppercase tracking-wider">
-                    Spectator Mode
+                  <span className="hidden sm:inline-block px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 font-bold text-[11px] border border-amber-200/80 dark:border-amber-800/40 shrink-0">
+                    Spectator
                   </span>
                 </div>
               ) : (
-                <span className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black text-[9px] sm:text-[11px] border border-amber-500/30 shrink-0 uppercase tracking-wider whitespace-nowrap">
-                  Spectator Mode
+                <span className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-[11px] border border-slate-200 dark:border-slate-700 shrink-0 whitespace-nowrap">
+                  Spectator
                 </span>
               )}
             </div>
           ) : (
             <div className="flex flex-col shrink-0">
               {currentSeason?.status === 'ended' && isStaffOrAdmin && (
-                <div className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-amber-500/10 dark:bg-amber-950/40 border-t border-amber-500/30 flex items-center justify-between gap-2 sm:gap-3 text-[10px] sm:text-xs">
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-amber-800 dark:text-amber-300 min-w-0">
-                    <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 shrink-0" />
-                    <span className="font-bold truncate">
+                <div className="px-3 py-1.5 bg-amber-50 dark:bg-amber-950/30 border-t border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 min-w-0">
+                    <Shield className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
+                    <span className="font-semibold truncate">
                       Season #{currentSeason.seasonNumber || 1} Concluded • Admin Channel Open
                     </span>
-                    <span className="hidden md:inline text-[11px] text-slate-600 dark:text-slate-300 truncate">
-                      (Typing is locked for regular participants, but open for administrators)
-                    </span>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveTab('results')}
-                      className="text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
                     >
-                      View Champions
+                      Champions
                     </button>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
-                      Admin Mode
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                      Admin
                     </span>
                   </div>
                 </div>
               )}
               {currentSeason?.status === 'paused' && isStaffOrAdmin && (
-                <div className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-amber-500/15 dark:bg-amber-950/60 border-t border-amber-500/40 flex items-center justify-between gap-2 sm:gap-3 text-[10px] sm:text-xs">
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-amber-800 dark:text-amber-300 min-w-0">
-                    <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 shrink-0 fill-current" />
-                    <span className="font-black truncate">
-                      Season #{currentSeason.seasonNumber || 1} is Paused • Admin Arbiter Console Active
-                    </span>
-                    <span className="hidden md:inline text-[11px] text-amber-700 dark:text-amber-400 truncate">
-                      (Typing locked for regular contenders, open for arbiter broadcasts)
+                <div className="px-3 py-1.5 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 min-w-0">
+                    <Pause className="w-3.5 h-3.5 text-[#F5B71A] shrink-0 fill-current" />
+                    <span className="font-bold truncate">
+                      Season #{currentSeason.seasonNumber || 1} Paused • Arbiter Open
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={isTogglingPauseSeason}
                       onClick={handleTogglePauseSeason}
-                      className="px-2 sm:px-3 py-0.5 sm:py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[9.5px] sm:text-[11px] rounded-md sm:rounded-lg shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1"
+                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] rounded-lg transition cursor-pointer flex items-center gap-1"
                     >
-                      <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white" />
-                      <span>{isTogglingPauseSeason ? 'Resuming...' : 'Resume Season'}</span>
+                      <Play className="w-3 h-3 fill-white" />
+                      <span>{isTogglingPauseSeason ? 'Resuming...' : 'Resume'}</span>
                     </button>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
-                      Arbiter
-                    </span>
                   </div>
                 </div>
               )}
