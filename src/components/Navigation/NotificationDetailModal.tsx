@@ -41,7 +41,7 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
   onClose,
   onMarkAsRead,
 }) => {
-  const { setActiveTab, openWalletModal, navigateToAdminTab, currentUser, setCommunitySubTab, markNotificationRead } = useApp();
+  const { setActiveTab, openWalletModal, navigateToAdminTab, navigateToCommunitySubTab, markNotificationRead } = useApp();
 
   const markCurrentAsRead = React.useCallback(() => {
     if (!notification) return;
@@ -112,10 +112,7 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
       }
       if (target.includes('campus') || target.includes('connection')) {
         setPendingCampusView('connections');
-        if (setCommunitySubTab) {
-          setCommunitySubTab('campus');
-        }
-        setActiveTab('community');
+        navigateToCommunitySubTab('campus');
         return;
       }
       if (target.includes('hint')) {
@@ -135,10 +132,7 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
 
     if (resolvedKind === 'campus') {
       setPendingCampusView('connections');
-      if (setCommunitySubTab) {
-        setCommunitySubTab('campus');
-      }
-      setActiveTab('community');
+      navigateToCommunitySubTab('campus');
       return;
     }
 
@@ -154,10 +148,7 @@ export const NotificationDetailModal: React.FC<NotificationDetailModalProps> = (
     if (resolvedKind === 'gus') {
       setActiveTab('gus');
     } else if (resolvedKind === 'minimart') {
-      if (setCommunitySubTab) {
-        setCommunitySubTab('minimart');
-      }
-      setActiveTab('community');
+      navigateToCommunitySubTab('minimart');
     } else {
       setActiveTab('home');
     }

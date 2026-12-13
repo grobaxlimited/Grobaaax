@@ -118,6 +118,7 @@ function MainLayout() {
     setViewMode,
     openWalletModal,
     setCommunitySubTab,
+    navigateToCommunitySubTab,
     navigateToAdminTab,
   } = useApp();
 
@@ -190,6 +191,7 @@ function MainLayout() {
       setViewMode,
       openWalletModal,
       setCommunitySubTab,
+      navigateToCommunitySubTab,
       navigateToAdminTab,
       isAdmin: isAdminUser,
     });
@@ -203,6 +205,7 @@ function MainLayout() {
     setViewMode,
     openWalletModal,
     setCommunitySubTab,
+    navigateToCommunitySubTab,
     navigateToAdminTab,
   ]);
 
@@ -323,7 +326,7 @@ function MainLayout() {
       >
         <TabContentErrorBoundary
           activeTab={activeTab}
-          onResetHome={() => setActiveTab('home')}
+          onResetHome={() => setActiveTab('home', { bypassDomeConfirm: true })}
         >
           {activeTab === 'home' && <HomeTab />}
           {activeTab === 'school_dome' && (

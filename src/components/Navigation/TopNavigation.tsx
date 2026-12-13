@@ -84,8 +84,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
   ];
 
   const handleTabClick = (tabId: string) => {
-    setActiveTab(tabId as any);
-    if (clearSectionNotification) {
+    if (clearSectionNotification && activeTab === tabId) {
       clearSectionNotification(tabId);
       if (tabId === 'school_dome') {
         clearSectionNotification('school_dome');
@@ -98,6 +97,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
         clearSectionNotification('school_blog');
       }
     }
+    setActiveTab(tabId as any);
   };
 
   const handleMarkAllRead = () => {

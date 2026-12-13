@@ -189,6 +189,22 @@ import {
   subscribeSchoolDomeMessages,
   DEFAULT_INITIAL_MESSAGES as DEFAULT_SCHOOL_DOME_MESSAGES,
 } from '../lib/schoolDomeService';
+import { SchoolDomeNavConfirmModal } from '../components/SchoolDome/SchoolDomeNavConfirmModal';
+
+export const isSchoolDomeTab = (tab: TabType | string | null | undefined): boolean => {
+  return tab === 'school_dome' || tab === 'school_dome_results';
+};
+
+type PendingDomeDestination =
+  | { kind: 'tab'; tab: TabType; communitySubTab?: 'minimart' | 'announcements' | 'campus' }
+  | { kind: 'view_mode'; mode: 'app' | 'admin'; adminTab?: AdminTabType }
+  | { kind: 'back' }
+  | { kind: 'logout' };
+
+interface PendingDomeTransition {
+  mode: 'enter' | 'exit';
+  destination: PendingDomeDestination;
+}
 
 export function extractTxPaymentReference(tx: { description?: string; meta?: any } | null | undefined): string | null {
   if (!tx) return null;
@@ -252,7 +268,7 @@ interface AppContextType {
   setTheme: (theme: ThemeMode) => void;
   resolvedTheme: 'dark' | 'light';
   activeTab: TabType;
-  setActiveTab: (tab: TabType) => void;
+  setActiveTab: (tab: TabType, options?: { bypassDomeConfirm?: boolean }) => void;
   communitySubTab: 'minimart' | 'announcements' | 'campus';
   setCommunitySubTab: (tab: 'minimart' | 'announcements' | 'campus') => void;
   navigateToCommunitySubTab: (subTab: 'minimart' | 'announcements' | 'campus') => void;
@@ -1021,12 +1037,201 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return (localStorage.getItem('grobax_theme') as ThemeMode) || 'dark';
   });
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
-  const [activeTab, setActiveTab] = useState<TabType>('home');
+  const [activeTab, rawSetActiveTabState] = useState<TabType>('home');
   const [communitySubTab, setCommunitySubTab] = useState<'minimart' | 'announcements' | 'campus'>('minimart');
+  const [viewMode, rawSetViewModeState] = useState<'app' | 'admin'>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'admin' || params.get('admin') === 'true' || window.location.hash === '#admin') {
+          return 'admin';
+        }
+      }
+    } catch {}
+    return 'app';
+  });
+  const [adminActiveTab, setAdminActiveTab] = useState<AdminTabType>('dashboard');
+  const [pendingPastQuestions, setPendingPastQuestions] = useState<any[]>([]);
+  const [pendingDomeTransition, setPendingDomeTransition] = useState<PendingDomeTransition | null>(null);
 
-  const navigateToCommunitySubTab = useCallback((subTab: 'minimart' | 'announcements' | 'campus') => {
-    setCommunitySubTab(subTab);
-    setActiveTab('community');
+  const activeTabRef = useRef<TabType>(activeTab);
+  activeTabRef.current = activeTab;
+  const viewModeRef = useRef<'app' | 'admin'>(viewMode);
+  viewModeRef.current = viewMode;
+  const lastNonDomeTabRef = useRef<TabType>('home');
+  if (viewMode === 'app' && !isSchoolDomeTab(activeTab)) {
+    lastNonDomeTabRef.current = activeTab;
+  }
+
+  const firebaseUserRef = useRef<FirebaseUser | null>(null);
+  const isInsideSchoolDomeRef = useRef<boolean>(false);
+  const hasDomeHistoryGuardRef = useRef<boolean>(false);
+  const ignoreNextPopstateRef = useRef<boolean>(false);
+  const performLogoutRef = useRef<(() => Promise<void>) | null>(null);
+
+  const rawSetActiveTab = useCallback((nextTab: TabType) => {
+    activeTabRef.current = nextTab;
+    rawSetActiveTabState(nextTab);
+  }, []);
+
+  const rawSetViewMode = useCallback((nextMode: 'app' | 'admin') => {
+    viewModeRef.current = nextMode;
+    rawSetViewModeState(nextMode);
+  }, []);
+
+  const setActiveTab = useCallback(
+    (nextTab: TabType, options?: { bypassDomeConfirm?: boolean }) => {
+      if (options?.bypassDomeConfirm) {
+        setPendingDomeTransition(null);
+        rawSetActiveTab(nextTab);
+        return;
+      }
+
+      const currentlyInDome =
+        Boolean(firebaseUserRef.current) &&
+        viewModeRef.current === 'app' &&
+        isSchoolDomeTab(activeTabRef.current);
+      const targetIsDome = isSchoolDomeTab(nextTab);
+
+      if (!currentlyInDome && targetIsDome && Boolean(firebaseUserRef.current)) {
+        setPendingDomeTransition({
+          mode: 'enter',
+          destination: { kind: 'tab', tab: nextTab },
+        });
+        return;
+      }
+
+      if (currentlyInDome && !targetIsDome) {
+        setPendingDomeTransition({
+          mode: 'exit',
+          destination: { kind: 'tab', tab: nextTab },
+        });
+        return;
+      }
+
+      rawSetActiveTab(nextTab);
+    },
+    [rawSetActiveTab]
+  );
+
+  const navigateToCommunitySubTab = useCallback(
+    (subTab: 'minimart' | 'announcements' | 'campus') => {
+      const currentlyInDome =
+        Boolean(firebaseUserRef.current) &&
+        viewModeRef.current === 'app' &&
+        isSchoolDomeTab(activeTabRef.current);
+
+      if (currentlyInDome) {
+        setPendingDomeTransition({
+          mode: 'exit',
+          destination: { kind: 'tab', tab: 'community', communitySubTab: subTab },
+        });
+        return;
+      }
+
+      setCommunitySubTab(subTab);
+      rawSetActiveTab('community');
+    },
+    [rawSetActiveTab]
+  );
+
+  const setViewMode = useCallback(
+    (nextMode: 'app' | 'admin') => {
+      const currentlyInDome =
+        Boolean(firebaseUserRef.current) &&
+        viewModeRef.current === 'app' &&
+        isSchoolDomeTab(activeTabRef.current);
+
+      if (currentlyInDome && nextMode === 'admin') {
+        setPendingDomeTransition({
+          mode: 'exit',
+          destination: { kind: 'view_mode', mode: 'admin' },
+        });
+        return;
+      }
+
+      if (
+        Boolean(firebaseUserRef.current) &&
+        viewModeRef.current === 'admin' &&
+        nextMode === 'app' &&
+        isSchoolDomeTab(activeTabRef.current)
+      ) {
+        setPendingDomeTransition({
+          mode: 'enter',
+          destination: { kind: 'view_mode', mode: 'app' },
+        });
+        return;
+      }
+
+      rawSetViewMode(nextMode);
+    },
+    [rawSetViewMode]
+  );
+
+  const navigateToAdminTab = useCallback(
+    (tab: AdminTabType) => {
+      const currentlyInDome =
+        Boolean(firebaseUserRef.current) &&
+        viewModeRef.current === 'app' &&
+        isSchoolDomeTab(activeTabRef.current);
+
+      if (currentlyInDome) {
+        setPendingDomeTransition({
+          mode: 'exit',
+          destination: { kind: 'view_mode', mode: 'admin', adminTab: tab },
+        });
+        return;
+      }
+
+      rawSetViewMode('admin');
+      setAdminActiveTab(tab);
+    },
+    [rawSetViewMode]
+  );
+
+  const confirmDomeNavigation = useCallback(() => {
+    setPendingDomeTransition((pending) => {
+      if (!pending) return null;
+
+      if (pending.mode === 'enter') {
+        if (viewModeRef.current === 'app' && !isSchoolDomeTab(activeTabRef.current)) {
+          lastNonDomeTabRef.current = activeTabRef.current;
+        }
+        if (pending.destination.kind === 'tab') {
+          if (viewModeRef.current !== 'app') {
+            rawSetViewMode('app');
+          }
+          rawSetActiveTab(pending.destination.tab);
+        } else if (pending.destination.kind === 'view_mode') {
+          rawSetViewMode(pending.destination.mode);
+        }
+      } else {
+        if (pending.destination.kind === 'tab') {
+          if (pending.destination.communitySubTab) {
+            setCommunitySubTab(pending.destination.communitySubTab);
+          }
+          rawSetActiveTab(pending.destination.tab);
+        } else if (pending.destination.kind === 'view_mode') {
+          if (pending.destination.adminTab) {
+            setAdminActiveTab(pending.destination.adminTab);
+          }
+          rawSetActiveTab(lastNonDomeTabRef.current || 'home');
+          rawSetViewMode(pending.destination.mode);
+        } else if (pending.destination.kind === 'back') {
+          rawSetActiveTab(lastNonDomeTabRef.current || 'home');
+        } else if (pending.destination.kind === 'logout') {
+          if (performLogoutRef.current) {
+            void performLogoutRef.current();
+          }
+        }
+      }
+
+      return null;
+    });
+  }, [rawSetActiveTab, rawSetViewMode]);
+
+  const cancelDomeNavigation = useCallback(() => {
+    setPendingDomeTransition(null);
   }, []);
   const [currentUser, setCurrentUser] = useState<UserProfile>(() => {
     try {
@@ -1053,24 +1258,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {}
     return MOCK_USERS.student;
   });
-  const [viewMode, setViewMode] = useState<'app' | 'admin'>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('view') === 'admin' || params.get('admin') === 'true' || window.location.hash === '#admin') {
-          return 'admin';
-        }
-      }
-    } catch {}
-    return 'app';
-  });
-  const [adminActiveTab, setAdminActiveTab] = useState<AdminTabType>('dashboard');
-  const [pendingPastQuestions, setPendingPastQuestions] = useState<any[]>([]);
-
-  const navigateToAdminTab = useCallback((tab: AdminTabType) => {
-    setViewMode('admin');
-    setAdminActiveTab(tab);
-  }, []);
 
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [walletModalTab, setWalletModalTab] = useState<
@@ -1204,13 +1391,78 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       setActiveTab(channelInfo.tab);
     }
-  }, [navigateToCommunitySubTab]);
+  }, [navigateToCommunitySubTab, setActiveTab]);
 
   // Auth Modal & Firebase User State
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'LOGIN' | 'REGISTER' | 'FORGOT_PASSWORD'>('LOGIN');
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  firebaseUserRef.current = firebaseUser;
+
+  const isInsideSchoolDome =
+    Boolean(firebaseUser) && viewMode === 'app' && isSchoolDomeTab(activeTab);
+  isInsideSchoolDomeRef.current = isInsideSchoolDome;
+
+  // Synchronize browser history guard with School Dome active state
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    if (isInsideSchoolDome) {
+      if (!window.history.state?.__gbxSchoolDomeGuard) {
+        try {
+          window.history.pushState(
+            { ...(window.history.state || {}), __gbxSchoolDomeGuard: true },
+            ''
+          );
+        } catch {}
+      }
+      hasDomeHistoryGuardRef.current = true;
+    } else if (hasDomeHistoryGuardRef.current) {
+      hasDomeHistoryGuardRef.current = false;
+      if (window.history.state?.__gbxSchoolDomeGuard) {
+        ignoreNextPopstateRef.current = true;
+        try {
+          window.history.back();
+        } catch {
+          ignoreNextPopstateRef.current = false;
+        }
+        window.setTimeout(() => {
+          ignoreNextPopstateRef.current = false;
+        }, 300);
+      }
+    }
+  }, [isInsideSchoolDome]);
+
+  // Intercept browser/device Back while inside School Dome
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handlePopState = () => {
+      if (ignoreNextPopstateRef.current) {
+        ignoreNextPopstateRef.current = false;
+        return;
+      }
+      if (!isInsideSchoolDomeRef.current) return;
+
+      try {
+        window.history.pushState(
+          { ...(window.history.state || {}), __gbxSchoolDomeGuard: true },
+          ''
+        );
+        hasDomeHistoryGuardRef.current = true;
+      } catch {}
+
+      setPendingDomeTransition((prev) =>
+        prev?.mode === 'exit'
+          ? prev
+          : { mode: 'exit', destination: { kind: 'back' } }
+      );
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const openAuthModal = (mode: 'LOGIN' | 'REGISTER' | 'FORGOT_PASSWORD' = 'LOGIN') => {
     setAuthModalMode(mode);
@@ -1270,8 +1522,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('grobax_theme', newTheme);
   };
 
-  const logout = async () => {
+  const performLogout = async () => {
     try {
+      setPendingDomeTransition(null);
+      rawSetActiveTab('home');
+      rawSetViewMode('app');
       setIsWalletModalOpen(false);
       setIsAuthModalOpen(false);
       await import('../lib/pushNotifications')
@@ -1279,6 +1534,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .catch(() => {});
       await firebaseSignOut(auth);
       setFirebaseUser(null);
+      firebaseUserRef.current = null;
       setCurrentUser(MOCK_USERS.student);
       setRoleState('student');
       setTransactions([]);
@@ -1288,6 +1544,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       console.error('Logout error:', err);
     }
+  };
+  performLogoutRef.current = performLogout;
+
+  const logout = async () => {
+    if (isInsideSchoolDomeRef.current && auth.currentUser) {
+      setIsWalletModalOpen(false);
+      setPendingDomeTransition({
+        mode: 'exit',
+        destination: { kind: 'logout' },
+      });
+      return;
+    }
+    await performLogout();
   };
 
   // Firebase Auth State Listener & Real-time Profile Listener
@@ -1623,7 +1892,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       } else {
         // Reset to guest / default
+        setPendingDomeTransition(null);
+        rawSetActiveTab('home');
         setFirebaseUser(null);
+        firebaseUserRef.current = null;
         setCurrentUser(MOCK_USERS.student);
         setRoleState('student');
         setTransactions([]);
@@ -6275,8 +6547,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const currentUserRef = useRef(currentUser);
   currentUserRef.current = currentUser;
-  const firebaseUserRef = useRef(firebaseUser);
-  firebaseUserRef.current = firebaseUser;
   const addTransactionRef = useRef(addTransaction);
   addTransactionRef.current = addTransaction;
 
@@ -7088,6 +7358,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }}
     >
       {children}
+      <SchoolDomeNavConfirmModal
+        isOpen={Boolean(pendingDomeTransition)}
+        mode={pendingDomeTransition?.mode || 'enter'}
+        targetTab={
+          pendingDomeTransition?.destination.kind === 'tab'
+            ? pendingDomeTransition.destination.tab
+            : undefined
+        }
+        onConfirm={confirmDomeNavigation}
+        onCancel={cancelDomeNavigation}
+      />
     </AppContext.Provider>
   );
 };

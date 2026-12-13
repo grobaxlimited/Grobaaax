@@ -126,6 +126,7 @@ export interface PushNavigationHandlers {
   setViewMode: (mode: 'app' | 'admin') => void;
   openWalletModal: (tab?: 'profile' | 'airtime_data' | 'privacy' | 'withdraw' | 'history' | 'upgrade' | 'contact') => void;
   setCommunitySubTab?: (tab: 'minimart' | 'announcements' | 'campus') => void;
+  navigateToCommunitySubTab?: (tab: 'minimart' | 'announcements' | 'campus') => void;
   navigateToAdminTab?: (tab: AdminTabType) => void;
   isAdmin?: boolean;
 }
@@ -190,20 +191,32 @@ export function navigateToPushDestination(rawDestination: string, handlers: Push
 
   if (target.includes('campus') || target.includes('connection')) {
     setPendingCampusView('connections');
-    handlers.setCommunitySubTab?.('campus');
-    handlers.setActiveTab('community');
+    if (handlers.navigateToCommunitySubTab) {
+      handlers.navigateToCommunitySubTab('campus');
+    } else {
+      handlers.setCommunitySubTab?.('campus');
+      handlers.setActiveTab('community');
+    }
     return;
   }
 
   if (target.includes('minimart')) {
-    handlers.setCommunitySubTab?.('minimart');
-    handlers.setActiveTab('community');
+    if (handlers.navigateToCommunitySubTab) {
+      handlers.navigateToCommunitySubTab('minimart');
+    } else {
+      handlers.setCommunitySubTab?.('minimart');
+      handlers.setActiveTab('community');
+    }
     return;
   }
 
   if (target.includes('community') || target.includes('announcement')) {
-    handlers.setCommunitySubTab?.('announcements');
-    handlers.setActiveTab('community');
+    if (handlers.navigateToCommunitySubTab) {
+      handlers.navigateToCommunitySubTab('announcements');
+    } else {
+      handlers.setCommunitySubTab?.('announcements');
+      handlers.setActiveTab('community');
+    }
     return;
   }
 

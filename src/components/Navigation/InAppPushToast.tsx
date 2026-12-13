@@ -85,7 +85,7 @@ export const InAppPushToast: React.FC = () => {
     navigateToAdminTab,
     currentUser,
     openWalletModal,
-    setCommunitySubTab,
+    navigateToCommunitySubTab,
   } = useApp();
   const [activeToast, setActiveToast] = useState<NotificationItem | null>(null);
   const lastSeenIdRef = useRef<string | null>(null);
@@ -209,10 +209,7 @@ export const InAppPushToast: React.FC = () => {
         setActiveTab('community');
       } else if (target.includes('campus') || target.includes('connection')) {
         setPendingCampusView('connections');
-        if (setCommunitySubTab) {
-          setCommunitySubTab('campus');
-        }
-        setActiveTab('community');
+        navigateToCommunitySubTab('campus');
       } else if (target.includes('community') || target.includes('feed') || target.includes('minimart')) {
         setActiveTab('community');
       } else {
@@ -220,10 +217,7 @@ export const InAppPushToast: React.FC = () => {
       }
     } else if (resolvedKind === 'campus') {
       setPendingCampusView('connections');
-      if (setCommunitySubTab) {
-        setCommunitySubTab('campus');
-      }
-      setActiveTab('community');
+      navigateToCommunitySubTab('campus');
     } else if (resolvedKind === 'hints') {
       setActiveTab('hints');
     } else if (resolvedKind === 'dome' || resolvedKind === 'league') {
