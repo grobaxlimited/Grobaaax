@@ -470,7 +470,7 @@ export const SchoolDomeEliminationSpinModal: React.FC<SchoolDomeEliminationSpinM
 
               {/* Pointer / Needle at 12 o'clock */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
-                <div className={`transition-transform duration-75 ${isSpinning ? 'animate-bounce' : ''}`}>
+                <div className="transition-transform duration-75">
                   <svg
                     width="34"
                     height="40"
@@ -603,10 +603,10 @@ export const SchoolDomeEliminationSpinModal: React.FC<SchoolDomeEliminationSpinM
                   <RefreshCw className="w-6 h-6 text-white animate-spin" />
                 ) : (
                   <>
-                    <span className="text-[9px] font-black text-amber-950 uppercase tracking-wider">
+                    <span className="text-[9px] font-bold text-amber-950 uppercase tracking-wider">
                       TAP
                     </span>
-                    <span className="text-sm font-black text-white uppercase tracking-tight drop-shadow-md">
+                    <span className="text-sm font-bold text-white uppercase tracking-tight drop-shadow-sm">
                       SPIN
                     </span>
                   </>

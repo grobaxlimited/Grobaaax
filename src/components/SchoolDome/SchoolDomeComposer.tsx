@@ -57,6 +57,7 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
   const { currentUser, openWalletModal } = useApp();
   const [inputText, setInputText] = useState('');
   const [showEmojiBar, setShowEmojiBar] = useState(false);
+  const [noticeText, setNoticeText] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isUserExpired = !isManagerOrAdmin && isSubscriptionExpired(currentUser);
@@ -173,8 +174,7 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
     if (!trimmed) return;
 
     if (replyToMessage?.type === 'question' && isFreeScholarRestrictedOnQuestion) {
-      alert('Question cards are exclusively reserved for Premium and VIP scholars. Free users cannot submit answers. Upgrade to Premium or VIP to participate in question challenges!');
-      if (openWalletModal) openWalletModal('upgrade');
+      setNoticeText('Question cards are reserved for Premium & VIP scholars. Upgrade your plan to answer challenges.');
       if (onCancelReply) onCancelReply();
       return;
     }
@@ -213,7 +213,34 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
   }
 
   return (
-    <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1324] px-2 sm:px-4 py-2 sm:py-2.5 space-y-1.5 shrink-0">
+    <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1324] px-2 sm:px-4 py-2 space-y-1.5 shrink-0">
+      {noticeText && (
+        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200">
+          <span className="min-w-0 flex-1 leading-snug">{noticeText}</span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setNoticeText(null);
+                if (onOpenUpgrade) onOpenUpgrade();
+                else if (openWalletModal) openWalletModal('upgrade');
+              }}
+              className="px-2 py-0.5 rounded bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[10px] cursor-pointer"
+            >
+              Upgrade
+            </button>
+            <button
+              type="button"
+              onClick={() => setNoticeText(null)}
+              className="p-0.5 text-amber-700 dark:text-amber-300 hover:opacity-75 cursor-pointer"
+              aria-label="Dismiss notice"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Quick Emoji Bar */}
       {showEmojiBar && (
         <div className="flex items-center gap-1 overflow-x-auto pb-1 text-sm sm:text-base select-none no-scrollbar">

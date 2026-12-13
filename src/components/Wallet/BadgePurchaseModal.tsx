@@ -44,54 +44,55 @@ export const BadgePurchaseModal: React.FC<BadgePurchaseModalProps> = ({ badge, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 text-center space-y-3 sm:space-y-4">
+    <div className="gbx-modal-backdrop animate-in fade-in duration-200">
+      <div className="gbx-modal-panel max-w-sm p-4 sm:p-5 text-center space-y-3.5 sm:space-y-4">
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+          className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+          aria-label="Close badge modal"
         >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl sm:text-3xl shadow-inner">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-2xl sm:text-3xl">
           {badge.image}
         </div>
 
-        <div>
-          <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-slate-100">{badge.name}</h3>
-          <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">{badge.description}</p>
+        <div className="space-y-1">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{badge.name}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{badge.description}</p>
         </div>
 
-        <div className="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] sm:text-xs tabular-nums">
+        <div className="gbx-card-muted p-3 space-y-1.5 text-xs tabular-nums">
           <div className="flex justify-between text-slate-600 dark:text-slate-400">
-            <span>Price:</span>
+            <span>Price</span>
             <span className="font-bold text-amber-600 dark:text-amber-400">{badge.gpPrice} GP</span>
           </div>
           <div className="flex justify-between text-slate-600 dark:text-slate-400">
-            <span>Your GP Balance:</span>
+            <span>Your GP Balance</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400">{currentUser.gpBalance} GP</span>
           </div>
         </div>
 
         {!hasEnoughGp && !isAlreadyPurchased && (
-          <div className="p-2 sm:p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2 text-left">
-            <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-rose-500" />
+          <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2 text-left">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-500" />
             <span>You need {badge.gpPrice - currentUser.gpBalance} more GP to acquire this badge.</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-2 sm:p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2 text-left">
-            <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-rose-500" />
+          <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2 text-left">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-500" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="pt-1 sm:pt-2 flex gap-2 sm:gap-3">
+        <div className="pt-1 flex gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 sm:py-2.5 text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+            className="gbx-btn-secondary flex-1"
           >
             Cancel
           </button>
@@ -99,7 +100,7 @@ export const BadgePurchaseModal: React.FC<BadgePurchaseModalProps> = ({ badge, o
             type="button"
             onClick={handleBuy}
             disabled={(!hasEnoughGp && !isAlreadyPurchased) || isProcessing}
-            className="flex-1 py-2 sm:py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-black text-[11px] sm:text-xs rounded-lg sm:rounded-xl shadow-lg shadow-amber-500/20 cursor-pointer transition-transform active:scale-95"
+            className="gbx-btn-gold flex-1 disabled:opacity-50"
           >
             {isProcessing ? 'Processing...' : isAlreadyPurchased ? 'Equip Badge' : 'Confirm Purchase'}
           </button>

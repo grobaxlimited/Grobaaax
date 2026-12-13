@@ -246,7 +246,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="tutor-guide-title"
-      className="fixed inset-0 z-[9998] flex items-center justify-center p-2.5 sm:p-5 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200"
+      className="gbx-modal-backdrop z-[9998] animate-in fade-in duration-200"
       onClick={onClose}
       onTouchStart={(e) => {
         setTouchEndX(null);
@@ -263,17 +263,17 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
       <div
         id="grobaax-tutor-guide-card"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-slate-900 dark:text-white"
+        className="gbx-modal-panel relative w-full max-w-4xl overflow-hidden flex flex-col max-h-[92dvh] text-slate-900 dark:text-white"
       >
         {/* Top Header */}
-        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-gradient-to-r from-[#0d3fa8] via-[#104ec7] to-[#1c64e6] text-white flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-gradient-to-r from-[#0F2761] via-[#133583] to-[#1D4ED8] text-white flex items-center justify-between gap-2 sm:gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffbe1a]" />
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#F5B71A]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-amber-300">
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-[#F5B71A]">
                   Interactive Tutor Guide
                 </span>
                 <span className="text-[9px] sm:text-[10px] font-bold text-blue-100/80 tabular-nums">
@@ -282,7 +282,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
               </div>
               <h2
                 id="tutor-guide-title"
-                className="text-xs sm:text-base font-black tracking-tight truncate"
+                className="text-xs sm:text-base font-bold tracking-tight truncate"
               >
                 {activeStep.title}
               </h2>
@@ -359,11 +359,11 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
             {/* Right / Bottom Zone: Concept Deck & Controls (5 cols on lg) */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-3 sm:space-y-4">
               <div className="space-y-2 sm:space-y-3">
-                <div className="text-[10px] sm:text-[11px] font-black tracking-wider uppercase text-blue-600 dark:text-blue-400">
+                <div className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-blue-600 dark:text-blue-400">
                   {activeStep.category}
                 </div>
 
-                <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
+                <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                   {activeStep.title}
                 </h3>
 
@@ -388,7 +388,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
                 <button
                   type="button"
                   onClick={activeStep.onAction}
-                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] sm:text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <span>Try It Now: {activeStep.actionLabel}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -444,7 +444,7 @@ export const TutorGuideModal: React.FC<TutorGuideModalProps> = ({
           <button
             type="button"
             onClick={handleNext}
-            className="min-h-[34px] sm:min-h-[42px] px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white text-[11px] sm:text-xs font-black flex items-center gap-1 sm:gap-1.5 shadow-md shadow-blue-600/25 transition cursor-pointer"
+            className="gbx-btn-primary min-h-[34px] sm:min-h-[40px] px-3 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 cursor-pointer"
           >
             <span>{currentStep < totalSteps - 1 ? 'Next Step' : 'Done · Start Exploring'}</span>
             <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

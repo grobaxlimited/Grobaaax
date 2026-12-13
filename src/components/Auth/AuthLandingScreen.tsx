@@ -117,11 +117,11 @@ export const AuthLandingScreen: React.FC = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-[#050B18] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#0F2761] selection:text-white relative overflow-x-hidden font-sans transition-colors duration-200">
       {/* Top Header Bar */}
       <header className="max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 flex items-center justify-between gap-2 relative z-20">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0F2761] flex items-center justify-center text-[#F5B71A] shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-[#0F2761] flex items-center justify-center text-[#F5B71A] shrink-0">
             <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <span className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+          <span className="text-sm sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
             GROBAAX
           </span>
         </div>
@@ -139,7 +139,7 @@ export const AuthLandingScreen: React.FC = () => {
 
           <button
             onClick={() => openAuthModal('LOGIN')}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-white dark:bg-[#0B1324] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 font-semibold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 sm:px-4 sm:py-2 bg-white dark:bg-[#0B1324] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 font-semibold text-[11px] sm:text-sm rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <LogIn className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
             <span>Login</span>
@@ -147,10 +147,11 @@ export const AuthLandingScreen: React.FC = () => {
 
           <button
             onClick={() => openAuthModal('REGISTER')}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-[#0F2761] hover:bg-[#163A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 sm:px-4 sm:py-2 bg-[#0F2761] hover:bg-[#163A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-[11px] sm:text-sm rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span>Create Account</span>
+            <span className="hidden min-[360px]:inline">Create Account</span>
+            <span className="min-[360px]:hidden">Register</span>
           </button>
         </div>
       </header>
@@ -167,7 +168,7 @@ export const AuthLandingScreen: React.FC = () => {
 
           {/* Branding Title & Descriptions */}
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-5xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
               Grow Big &amp; Excel
             </h2>
 
@@ -276,7 +277,7 @@ export const AuthLandingScreen: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 w-full">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 w-full">
               <button
                 onClick={() => openAuthModal('REGISTER')}
                 className="py-2.5 sm:py-3 px-3 sm:px-4 bg-[#F5B71A] hover:bg-[#eab308] text-[#0F172A] font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"

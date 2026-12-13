@@ -127,11 +127,11 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
   return (
     <div
       id="edit-post-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto"
+      className="gbx-modal-backdrop animate-in fade-in duration-200 overflow-y-auto"
     >
       <div
         id="edit-post-modal-container"
-        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3.5 sm:p-6 my-auto"
+        className="gbx-modal-panel relative w-full max-w-lg p-3.5 sm:p-5 my-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -140,20 +140,20 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">Edit Post</h3>
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Edit Post</h3>
               <p className="text-[10px] sm:text-[11px] text-slate-400">Update content, tags, or picture attachment</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Author Details Preview */}
-        <div className="flex items-center gap-2.5 sm:gap-3 mt-3 sm:mt-4 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2.5 sm:gap-3 mt-3 sm:mt-4 p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800">
           <img
             src={post.author.avatar}
             alt={post.author.name}
@@ -203,7 +203,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="What academic insight, question, or Grobaax competition update do you want to share?"
-              className="w-full p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:outline-hidden resize-none leading-relaxed"
+              className="gbx-input w-full p-2.5 sm:p-3 text-xs sm:text-sm resize-none leading-relaxed"
             />
           </div>
 
@@ -315,7 +315,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="px-2.5 py-0.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 text-xs rounded-full flex items-center gap-1 font-bold"
+                  className="px-2 py-0.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 text-[11px] rounded-md flex items-center gap-1 font-bold"
                 >
                   #{t}
                   <button
@@ -341,12 +341,12 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
                     handleAddTag();
                   }
                 }}
-                className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+                className="gbx-input flex-1 px-3 py-2 text-xs"
               />
               <button
                 type="button"
                 onClick={handleAddTag}
-                className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 transition cursor-pointer"
+                className="px-3 sm:px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 transition cursor-pointer shrink-0"
               >
                 Add Tag
               </button>
@@ -358,14 +358,14 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({ post, isOpen, onCl
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="gbx-btn-secondary px-4 py-2 text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-1.5 transition cursor-pointer"
+              className="gbx-btn-primary px-4 sm:px-5 py-2 text-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>

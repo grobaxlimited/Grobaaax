@@ -71,6 +71,7 @@ import {
   UserX,
   Pause,
   Play,
+  X,
 } from 'lucide-react';
 
 // Web Audio API synthesizer for message chimes
@@ -669,7 +670,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   const handleRegister = async () => {
     if (!currentSeason?.id || isRegistering) return;
     if (!isRegistrationOpen) {
-      alert('Registration is permanently closed. Users cannot participate or register any longer after the first question has been launched.');
+      setArenaNotice({
+        message: 'Registration is closed after the first question has been launched.',
+      });
       return;
     }
     try {
@@ -688,7 +691,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           return updated;
         });
       } else {
-        alert(res.message);
+        setArenaNotice({ message: res.message || 'Unable to complete registration right now.' });
       }
     } catch (err: any) {
       console.error('Registration failed:', err);
@@ -714,6 +717,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   const [isCreateQuestionModalOpen, setIsCreateQuestionModalOpen] = useState(false);
   const [isContendersModalOpen, setIsContendersModalOpen] = useState(false);
   const [isTogglingPauseSeason, setIsTogglingPauseSeason] = useState(false);
+  const [arenaNotice, setArenaNotice] = useState<{ message: string; showUpgrade?: boolean } | null>(null);
 
   const handleTogglePauseSeason = async () => {
     if (!currentSeason || !isStaffOrAdmin || isTogglingPauseSeason) return;
@@ -725,7 +729,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
         await pauseSchoolDomeSeason(currentSeason.id, currentUser.id, currentUser.name);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to update season status.');
+      setArenaNotice({ message: err.message || 'Failed to update season status.' });
     } finally {
       setIsTogglingPauseSeason(false);
     }
@@ -840,7 +844,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
-    const isNearBottom = scrollHeight - scrollTop - clientHeight < 120;
+    const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
     setShowScrollBottom(!isNearBottom);
   };
 
@@ -1002,12 +1006,13 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
     if (isTargetingAnyQuestion && targetQuestionObj) {
       const qPlanEligibility = checkScholarSchoolDomePlanEligibility(currentUser, targetQuestionObj);
       if (!qPlanEligibility.isEligible && !isStaffOrAdmin) {
-        alert(
-          qPlanEligibility.reason ||
-          `Question restricted to ${qPlanEligibility.requiredPlanText}. Upgrade to participate in question challenges!`
-        );
+        setArenaNotice({
+          message:
+            qPlanEligibility.reason ||
+            `Question restricted to ${qPlanEligibility.requiredPlanText}. Upgrade to participate in question challenges.`,
+          showUpgrade: true,
+        });
         setReplyTarget(null);
-        if (openWalletModal) openWalletModal('upgrade');
         return;
       }
 
@@ -1020,9 +1025,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
       ) || (activeQuestion ? { id: `msg_${activeQuestion.id}`, type: 'question', competitionRef: { questionId: activeQuestion.id } } as any : null);
 
       if (targetQMsg && hasUserRepliedToQuestionMessage(targetQMsg)) {
-        alert(
-          `You have already submitted an answer for Question #${targetQuestionObj.questionNumber || 1}. Each scholar is only allowed 1 attempt per question card. You can continue chatting normally for other purposes without replying to the question card.`
-        );
+        setArenaNotice({
+          message: `You already submitted your answer for Question #${targetQuestionObj.questionNumber || 1} (1 attempt per card). Normal chat remains open.`,
+        });
         setReplyTarget(null);
         return;
       }
@@ -1202,11 +1207,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
     const planCheck = checkScholarSchoolDomePlanEligibility(currentUser, qObj);
     if (!planCheck.isEligible && !isStaffOrAdmin) {
-      alert(
-        planCheck.reason ||
-        `Question restricted to ${planCheck.requiredPlanText}. Upgrade your plan to participate!`
-      );
-      if (openWalletModal) openWalletModal('upgrade');
+      setArenaNotice({
+        message:
+          planCheck.reason ||
+          `Question restricted to ${planCheck.requiredPlanText}. Upgrade your plan to participate.`,
+        showUpgrade: true,
+      });
       return;
     }
     handleSendMessage(answerText, {
@@ -1540,6 +1546,38 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
         </div>
       )}
 
+      {/* Inline Arena Notice Banner */}
+      {arenaNotice && (
+        <div className="px-3 sm:px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-2 text-xs shrink-0">
+          <div className="flex items-center gap-2 min-w-0 text-amber-900 dark:text-amber-200">
+            <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-[#F5B71A] shrink-0" />
+            <span className="truncate font-medium">{arenaNotice.message}</span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {arenaNotice.showUpgrade && (
+              <button
+                type="button"
+                onClick={() => {
+                  setArenaNotice(null);
+                  handleOpenUpgrade();
+                }}
+                className="px-2 py-0.5 rounded bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-[10px] cursor-pointer"
+              >
+                Upgrade
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setArenaNotice(null)}
+              className="p-0.5 text-amber-700 dark:text-amber-300 hover:opacity-75 cursor-pointer"
+              aria-label="Dismiss notice"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Dedicated Season Paused Notice Banner */}
       {currentSeason?.status === 'paused' && (
         <div className="px-3 sm:px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-2 text-xs shrink-0">
@@ -1606,11 +1644,12 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 onReplyToAnswer={(q) => {
                   const planCheck = checkScholarSchoolDomePlanEligibility(currentUser, q);
                   if (!planCheck.isEligible && !isStaffOrAdmin) {
-                    alert(
-                      planCheck.reason ||
-                      `Question restricted to ${planCheck.requiredPlanText}. Upgrade to participate in question challenges!`
-                    );
-                    if (openWalletModal) openWalletModal('upgrade');
+                    setArenaNotice({
+                      message:
+                        planCheck.reason ||
+                        `Question restricted to ${planCheck.requiredPlanText}. Upgrade to participate in question challenges.`,
+                      showUpgrade: true,
+                    });
                     return;
                   }
                   const existingMsg = messages.find(m => m.type === 'question' && getCanonicalQuestionId(m) === getCanonicalQuestionId(q.id));
@@ -1730,8 +1769,10 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                       (m.competitionRef?.targetPlanName || '').toLowerCase().includes('open to all')
                     );
                     if (m.type === 'question' && !isMForAll && (isFreeScholar || (!isStaffOrAdmin && !isVIP && !isPremium))) {
-                      alert('Question cards are exclusively reserved for Premium and VIP scholars. Free users cannot submit answers. Upgrade to Premium or VIP to participate in question challenges!');
-                      if (openWalletModal) openWalletModal('upgrade');
+                      setArenaNotice({
+                        message: 'Question cards are reserved for Premium & VIP scholars. Upgrade your plan to answer challenges.',
+                        showUpgrade: true,
+                      });
                       return;
                     }
                     setReplyTarget(m);
@@ -1756,8 +1797,8 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
             {/* Floating Scroll To Bottom Button inside stream viewport */}
             {showScrollBottom && (
               <button
-                onClick={() => scrollToBottom()}
-                className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#0F2761] dark:bg-blue-600 hover:bg-[#1D4ED8] text-white rounded-lg shadow-md transition-all cursor-pointer z-20 flex items-center gap-1 text-[11px] font-bold"
+                onClick={() => scrollToBottom(true)}
+                className="absolute bottom-2.5 right-3 px-2.5 py-1 bg-[#0F2761] dark:bg-blue-600 hover:bg-[#1D4ED8] text-white rounded-lg shadow-lg transition-all cursor-pointer z-20 flex items-center gap-1 text-[10.5px] font-bold"
               >
                 <ArrowDown className="w-3 h-3" />
                 <span>Latest</span>

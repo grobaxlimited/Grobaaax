@@ -157,7 +157,7 @@ export const SchoolDomeResultsTab: React.FC<SchoolDomeResultsTabProps> = () => {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + SEASONS_PAGE_SIZE)}
-                    className="px-4 py-2 rounded-xl bg-white dark:bg-[#0B1324] hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 transition cursor-pointer"
+                    className="gbx-btn-secondary"
                   >
                     Load More Seasons ({displayedSeasons.length - visibleCount} remaining)
                   </button>

@@ -289,7 +289,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
   const categoryLabel = instCategory === 'University' ? 'Faculty' : 'School';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#050B18] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#0F2761] selection:text-white relative overflow-hidden font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#050B18] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#0F2761] selection:text-white relative overflow-x-clip font-sans transition-colors duration-200">
       {/* Top Header */}
       <header className="max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 flex items-center justify-between relative z-10 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-[#050B18]/85 backdrop-blur-md">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -297,7 +297,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
             <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2 truncate">
+            <h1 className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2 truncate">
               <span>GROBAAX</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 uppercase tracking-wider shrink-0">
                 Academic Profile
@@ -443,7 +443,7 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
                 <span className="text-rose-500">*</span>
               </label>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
                 {(['University', 'Polytechnic', 'College of Education'] as InstitutionCategory[]).map((cat) => {
                   const isSelected = instCategory === cat;
                   return (
@@ -451,16 +451,16 @@ export const AcademicProfileCompletionScreen: React.FC = () => {
                       type="button"
                       key={cat}
                       onClick={() => setInstCategory(cat)}
-                      className={`p-2 sm:p-3 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col items-center gap-1 cursor-pointer border ${
+                      className={`p-2.5 sm:p-3 rounded-xl text-xs font-semibold transition-all flex min-[360px]:flex-col items-center justify-center gap-1.5 min-[360px]:gap-1 cursor-pointer border ${
                         isSelected
                           ? 'bg-[#0F2761] dark:bg-blue-600 text-white border-[#0F2761] dark:border-blue-500'
                           : 'bg-slate-50 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <span className="text-sm sm:text-base">
+                      <span className="text-sm sm:text-base shrink-0">
                         {cat === 'University' ? '🎓' : cat === 'Polytechnic' ? '⚙️' : '📚'}
                       </span>
-                      <span className="truncate max-w-full">{cat}</span>
+                      <span className="text-center leading-tight">{cat}</span>
                     </button>
                   );
                 })}

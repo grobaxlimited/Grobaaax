@@ -185,7 +185,7 @@ export const CorporateLoginView: React.FC<CorporateLoginViewProps> = ({
             <a
               href={CORPORATE_APPLY_URL}
               onClick={(e) => onNavigate(e, 'apply', '/apply')}
-              className="px-3.5 sm:px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="px-3.5 sm:px-4 py-2 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
             >
               Apply to Advertise
             </a>
@@ -193,18 +193,18 @@ export const CorporateLoginView: React.FC<CorporateLoginViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-12">
-        <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#4f46e5] text-white p-6 sm:p-7 space-y-2.5">
+      <main className="flex-1 flex items-center justify-center px-3.5 sm:px-4 py-8 sm:py-12">
+        <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="bg-gradient-to-br from-[#0F2761] via-[#133583] to-[#1D4ED8] text-white p-5 sm:p-6 space-y-2">
             <div className="flex items-center gap-3">
               <img
                 src={GROBAAX_LOGO_SRC}
                 alt="Grobaax Logo"
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-xl object-cover border border-white/25 shadow-sm shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-white/25 shadow-sm shrink-0"
               />
               <div>
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight leading-tight">
                   {mode === 'forgot'
                     ? 'Reset Password'
                     : mode === 'reset'
@@ -295,7 +295,7 @@ export const CorporateLoginView: React.FC<CorporateLoginViewProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
+                className="w-full py-2.5 sm:py-3 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
               >
                 {isLoading ? (
                   <>
@@ -368,7 +368,7 @@ export const CorporateLoginView: React.FC<CorporateLoginViewProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
+                className="w-full py-2.5 sm:py-3 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
               >
                 {isLoading ? (
                   <>
@@ -458,7 +458,7 @@ export const CorporateLoginView: React.FC<CorporateLoginViewProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
+                className="w-full py-2.5 sm:py-3 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
               >
                 {isLoading ? (
                   <>

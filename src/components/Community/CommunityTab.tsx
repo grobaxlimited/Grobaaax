@@ -53,55 +53,53 @@ export const CommunityTab: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-1.5 sm:px-4 lg:px-6 py-2 sm:py-4 space-y-3 sm:space-y-4">
-      {/* Main Tabs Navigation Bar - Single Horizontal Scrollable Row */}
-      <div className="flex items-center justify-between gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-slate-100 dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scrollbar-none w-full py-0.5">
-          {/* Tab 1: Minimart */}
-          <button
-            id="community-subtab-minimart"
-            onClick={() => handleSubTabChange('minimart')}
-            className={`py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
-              currentTab === 'minimart'
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-950/20 font-black'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Campus Minimart</span>
-            <NotificationBadge count={sectionNotifications?.minimart || 0} />
-          </button>
+    <div className="gbx-page-container py-3 sm:py-5 space-y-3.5 sm:space-y-4">
+      {/* Main Tabs Navigation Bar */}
+      <div className="gbx-tab-rail">
+        <button
+          id="community-subtab-minimart"
+          type="button"
+          onClick={() => handleSubTabChange('minimart')}
+          className={`px-3 sm:px-4 py-2 rounded-lg text-[11.5px] sm:text-[13px] font-semibold sm:font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+            currentTab === 'minimart'
+              ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>Minimart</span>
+          <NotificationBadge count={sectionNotifications?.minimart || 0} />
+        </button>
 
-          {/* Tab 2: Announcements */}
-          <button
-            id="community-subtab-announcements"
-            onClick={() => handleSubTabChange('announcements')}
-            className={`py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
-              currentTab === 'announcements'
-                ? 'bg-blue-900 text-white shadow-md shadow-blue-950/30 border border-blue-700/50 font-black'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Official Announcements</span>
-            <NotificationBadge count={sectionNotifications?.announcements || 0} />
-          </button>
+        <button
+          id="community-subtab-announcements"
+          type="button"
+          onClick={() => handleSubTabChange('announcements')}
+          className={`px-3 sm:px-4 py-2 rounded-lg text-[11.5px] sm:text-[13px] font-semibold sm:font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+            currentTab === 'announcements'
+              ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>Announcements</span>
+          <NotificationBadge count={sectionNotifications?.announcements || 0} />
+        </button>
 
-          {/* Tab 3: Campus */}
-          <button
-            id="community-subtab-campus"
-            onClick={() => handleSubTabChange('campus')}
-            className={`py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
-              currentTab === 'campus'
-                ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-950/20 font-black'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Campus</span>
-            <NotificationBadge count={sectionNotifications?.campus || 0} />
-          </button>
-        </div>
+        <button
+          id="community-subtab-campus"
+          type="button"
+          onClick={() => handleSubTabChange('campus')}
+          className={`px-3 sm:px-4 py-2 rounded-lg text-[11.5px] sm:text-[13px] font-semibold sm:font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+            currentTab === 'campus'
+              ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
+          }`}
+        >
+          <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>Campus</span>
+          <NotificationBadge count={sectionNotifications?.campus || 0} />
+        </button>
       </div>
 
       {/* TAB: MINIMART */}
@@ -113,79 +111,85 @@ export const CommunityTab: React.FC = () => {
 
       {/* TAB: ANNOUNCEMENTS */}
       {currentTab === 'announcements' && (
-        <div className="space-y-3.5 sm:space-y-6 animate-in fade-in duration-200">
-          {/* Category Filter Chips */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="space-y-3 sm:space-y-4 animate-in fade-in duration-200">
+          {/* Category Filter Strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
             {(['All', 'Official', 'League Rule', 'Grant Opportunity', 'System Update'] as const).map(
               cat => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setAnnCategory(cat)}
-                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10.5px] sm:text-xs font-bold rounded-lg sm:rounded-xl border transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                     annCategory === cat
-                      ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-amber-500/50'
+                      ? 'bg-[#0F2761] dark:bg-blue-600 text-white border-[#0F2761] dark:border-blue-600 shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-500/40'
                   }`}
                 >
-                  {cat === 'All' ? '📢 All Official Notices' : cat}
+                  {cat === 'All' ? 'All Notices' : cat}
                 </button>
               )
             )}
           </div>
 
           {/* Announcements List */}
-          <div className="space-y-2.5 sm:space-y-4">
+          <div className="space-y-2.5 sm:space-y-3.5">
             {filteredAnnouncements.slice(0, visibleAnnouncementsCount).map(ann => (
               <div
                 key={ann.id}
-                className={`p-3.5 sm:p-6 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border transition-all space-y-2 sm:space-y-3 relative overflow-hidden ${
+                className={`gbx-card p-3.5 sm:p-5 space-y-2 sm:space-y-2.5 ${
                   ann.isPinned
-                    ? 'border-amber-500/60 dark:border-amber-500/40 shadow-lg shadow-amber-500/5'
-                    : 'border-slate-200 dark:border-slate-800 shadow-xs'
+                    ? 'border-[#F5B71A]/70 dark:border-[#F5B71A]/45 bg-amber-50/25 dark:bg-slate-900'
+                    : ''
                 }`}
               >
-                {ann.isPinned && (
-                  <div className="absolute top-0 right-0 bg-amber-500 text-slate-950 px-2 sm:px-3 py-0.5 sm:py-1 rounded-bl-lg sm:rounded-bl-xl text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                    <Pin className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" /> PINNED ANNOUNCEMENT
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pt-1 sm:pt-0">
-                  <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-md sm:rounded-lg">
-                    {ann.category}
-                  </span>
-                  {ann.priority && (
-                    <span
-                      className={`px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded border ${
-                        ann.priority === 'Urgent' || ann.priority === 'High'
-                          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {ann.priority} Priority
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-semibold">
+                    {ann.isPinned && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[10px] uppercase tracking-wide">
+                        <Pin className="w-2.5 h-2.5 fill-current" />
+                        Pinned
+                      </span>
+                    )}
+                    <span className="text-[#0F2761] dark:text-blue-400 font-bold uppercase tracking-wide text-[10.5px]">
+                      {ann.category}
                     </span>
-                  )}
-                  <span className="text-[10px] sm:text-xs text-slate-400 ml-auto">{ann.date}</span>
+                    {ann.priority && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-700">·</span>
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            ann.priority === 'Urgent' || ann.priority === 'High'
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {ann.priority} Priority
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-slate-400 tabular-nums">{ann.date}</span>
                 </div>
 
-                <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-slate-100 leading-snug">
+                <h3 className="text-[14px] sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
                   {ann.title}
                 </h3>
 
-                <p className="text-[11px] sm:text-sm text-slate-700 dark:text-slate-300 leading-snug sm:leading-relaxed whitespace-pre-wrap">
+                <p className="text-[12px] sm:text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
                   {ann.content}
                 </p>
 
-                <div className="pt-2 sm:pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 text-[10.5px] sm:text-xs text-slate-500">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                   <img
                     src={ann.authorAvatar}
                     alt={ann.author}
                     loading="lazy"
                     decoding="async"
-                    className="w-4 h-4 sm:w-5 sm:h-5 rounded-full object-cover"
+                    className="w-5 h-5 rounded-full object-cover shrink-0"
                   />
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    {ann.author} ({ann.authorRole})
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 truncate">
+                    {ann.author} · {ann.authorRole}
                   </span>
                 </div>
               </div>
@@ -195,7 +199,7 @@ export const CommunityTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setVisibleAnnouncementsCount((prev) => prev + 8)}
-                  className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                  className="gbx-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Load More Notices ({filteredAnnouncements.length - visibleAnnouncementsCount} remaining)
                 </button>

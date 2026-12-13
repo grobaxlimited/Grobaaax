@@ -163,114 +163,103 @@ export const MinimartView: React.FC = () => {
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Hero Header & User Sell Callout */}
-      <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white border border-blue-800/40 shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-80 h-80 bg-radial from-amber-500/10 to-transparent rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
-                <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                <span>Grobaax Minimart</span>
-              </span>
-              <span className="text-[10.5px] sm:text-xs text-blue-200 font-medium">Campus Student Discovery</span>
+      <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#0F2761] text-white border border-blue-800/50 shadow-sm space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-[#F5B71A]">
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+              <span>Grobaax Minimart · Student Marketplace</span>
             </div>
-            <h2 className="text-base sm:text-2xl font-black tracking-tight text-white leading-tight">
-              List your skills, handouts, products Among fellow scholar
+            <h2 className="text-[16px] sm:text-xl font-bold tracking-tight text-white leading-snug">
+              List your skills, handouts &amp; campus items
             </h2>
-            <p className="text-[10.5px] sm:text-xs text-blue-200/90 max-w-xl leading-snug">
-              Discover textbooks, gadgets, hostel appliances, and student services. Instant contact via WhatsApp — zero fees, zero middlemen.
+            <p className="text-[11.5px] sm:text-xs text-blue-100/85 max-w-xl leading-relaxed">
+              Discover textbooks, gadgets, hostel essentials, and student services with direct WhatsApp contact and zero middleman fees.
             </p>
           </div>
 
           {/* Sell CTA & Tier Status */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => setIsCreateOpen(true)}
-              className="px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-950/30 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer flex items-center gap-1.5 sm:gap-2"
+              className="gbx-btn-gold px-3.5 py-2 text-xs cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>List a Product</span>
             </button>
 
-            {/* My Listings Toggle */}
             <button
+              type="button"
               onClick={() => setViewMode(viewMode === 'all' ? 'my_listings' : 'all')}
-              className={`px-3 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold transition cursor-pointer flex items-center gap-1 sm:gap-1.5 border ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 border ${
                 viewMode === 'my_listings'
-                  ? 'bg-white text-blue-950 border-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/20 text-white border-white/10'
+                  ? 'bg-white text-[#0F2761] border-white shadow-xs'
+                  : 'bg-white/10 hover:bg-white/15 text-white border-white/15'
               }`}
             >
-              <Tag className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Tag className="w-3.5 h-3.5" />
               <span>{viewMode === 'my_listings' ? 'All Products' : 'My Listings'}</span>
             </button>
           </div>
         </div>
 
         {/* User Tier Status Bar */}
-        <div className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[10.5px] sm:text-xs text-blue-200">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-slate-300 font-semibold">Your Seller Status:</span>
+        <div className="pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-blue-100/90">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {eligibility.userTier === 'free' ? (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                  <span>🔒 Free Scholar (Listing Disabled)</span>
-                </span>
-                <span className="text-slate-300 text-xs hidden sm:inline">
-                  Subscribe to Premium or VIP to list products.
+              <>
+                <span className="font-semibold text-[#F5B71A]">
+                  Free Scholar · Listing requires Premium or VIP
                 </span>
                 <button
+                  type="button"
                   onClick={() => openWalletModal('upgrade')}
-                  className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer flex items-center gap-1"
+                  className="inline-flex items-center gap-1 text-[#F5B71A] hover:text-amber-300 font-bold underline underline-offset-2 cursor-pointer"
                 >
                   <Zap className="w-3 h-3 fill-current" />
                   <span>Upgrade to Sell</span>
                 </button>
-              </div>
+              </>
             ) : eligibility.userTier === 'vip' ? (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 flex items-center gap-1 shadow-xs">
-                  <Crown className="w-3.5 h-3.5 fill-current" />
-                  <span>VIP Scholar Seller</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-200">
+                <Crown className="w-3.5 h-3.5 text-[#F5B71A] fill-current shrink-0" />
+                <span>
+                  VIP Seller · {eligibility.remainingToday}/{eligibility.dailyLimit} left today · {eligibility.listingDurationHours}h live
                 </span>
-                <span className="text-amber-200 font-semibold text-xs">
-                  {eligibility.remainingToday}/{eligibility.dailyLimit} listings left today • {eligibility.listingDurationHours}h live duration • Priority Ranking
-                </span>
-              </div>
+              </span>
             ) : (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-500 text-white flex items-center gap-1">
-                  <span>⭐ Premium Scholar Seller</span>
-                </span>
-                <span className="text-blue-100 font-semibold text-xs">
-                  {eligibility.remainingToday}/{eligibility.dailyLimit} listings left today • {eligibility.listingDurationHours}h live duration
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-semibold text-blue-100">
+                  Premium Seller · {eligibility.remainingToday}/{eligibility.dailyLimit} left today · {eligibility.listingDurationHours}h live
                 </span>
                 <button
+                  type="button"
                   onClick={() => openWalletModal('upgrade')}
-                  className="text-amber-300 hover:text-amber-200 underline font-bold text-xs cursor-pointer ml-1"
+                  className="text-[#F5B71A] hover:text-amber-300 underline underline-offset-2 font-semibold cursor-pointer"
                 >
-                  Upgrade to VIP for 48h listings
+                  Upgrade to VIP (48h)
                 </button>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-blue-200/80">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Direct WhatsApp • Zero Commission</span>
+          <div className="flex items-center gap-1 text-[11px] text-blue-200/80">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Direct WhatsApp · Zero Commission</span>
           </div>
         </div>
       </div>
 
-      {/* Category Pills Filter */}
-      <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scrollbar-none py-0.5 sm:py-1">
+      {/* Category Filter Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
         <button
+          type="button"
           onClick={() => setSelectedCategory('all')}
-          className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap ${
+          className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap border ${
             selectedCategory === 'all'
-              ? 'bg-blue-900 text-white shadow-sm'
-              : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              ? 'bg-[#0F2761] dark:bg-blue-600 text-white border-[#0F2761] dark:border-blue-600 shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-500/40'
           }`}
         >
           All Items ({minimartProducts.filter(p => p.status === 'active').length})
@@ -281,19 +270,19 @@ export const MinimartView: React.FC = () => {
           return (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10.5px] sm:text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap flex items-center gap-1.5 border ${
                 selectedCategory === cat.id
-                  ? 'bg-blue-900 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-[#0F2761] dark:bg-blue-600 text-white border-[#0F2761] dark:border-blue-600 shadow-xs'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-500/40'
               }`}
             >
-              {cat.icon && <span>{cat.icon}</span>}
               <span>{cat.name}</span>
-              <span className={`text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
-                selectedCategory === cat.id ? 'bg-blue-800 text-blue-200' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'
+              <span className={`text-[10px] tabular-nums ${
+                selectedCategory === cat.id ? 'text-blue-200' : 'text-slate-400'
               }`}>
-                {count}
+                ({count})
               </span>
             </button>
           );
@@ -301,40 +290,36 @@ export const MinimartView: React.FC = () => {
       </div>
 
       {/* Search & Sort Toolbar */}
-      <div className="p-2.5 sm:p-3 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 shadow-xs">
-        {/* Search */}
-        <div className="relative w-full sm:w-80">
-          <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="gbx-card p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+        <div className="relative w-full sm:w-72 lg:w-80">
+          <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search textbooks, laptops, hostel gear..."
-            className="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 text-[11px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-600 focus:outline-hidden"
+            className="w-full pl-8 sm:pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-600 focus:outline-hidden"
           />
         </div>
 
-        {/* Filters and Sort */}
-        <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end overflow-x-auto no-scrollbar">
-          {/* Seller Tier Filter (Free, Premium, VIP) */}
+        <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           <select
             value={sellerTierFilter}
             onChange={e => setSellerTierFilter(e.target.value as any)}
-            className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10.5px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer"
+            className="w-full sm:w-auto min-w-0 px-2 sm:px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer truncate"
           >
             <option value="all">All Sellers</option>
-            <option value="vip">👑 VIP Scholars</option>
-            <option value="premium">⭐ Premium Scholars</option>
-            <option value="free">🎓 Free Scholars</option>
+            <option value="vip">VIP Scholars</option>
+            <option value="premium">Premium Scholars</option>
+            <option value="free">Free Scholars</option>
           </select>
 
-          {/* Condition Filter */}
           <select
             value={conditionFilter}
             onChange={e => setConditionFilter(e.target.value)}
-            className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10.5px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer"
+            className="w-full sm:w-auto min-w-0 px-2 sm:px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer truncate"
           >
-            <option value="all">All Conditions</option>
+            <option value="all">Condition</option>
             <option value="Brand New">Brand New</option>
             <option value="Like New">Like New</option>
             <option value="Used - Good">Used - Good</option>
@@ -342,40 +327,40 @@ export const MinimartView: React.FC = () => {
             <option value="Service">Campus Service</option>
           </select>
 
-          {/* Sort */}
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as any)}
-            className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10.5px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer"
+            className="w-full sm:w-auto min-w-0 px-2 sm:px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-600 focus:outline-hidden cursor-pointer truncate"
           >
-            <option value="newest">Newest Listings</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low</option>
+            <option value="price_desc">Price: High</option>
           </select>
         </div>
       </div>
 
       {/* Products Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="p-6 sm:p-12 text-center bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 space-y-2.5 sm:space-y-3">
-          <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-400 flex items-center justify-center mx-auto">
-            <ShoppingBag className="w-5 h-5 sm:w-8 sm:h-8" />
+        <div className="gbx-card p-6 sm:p-10 text-center space-y-3">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#0F2761] dark:text-blue-400 flex items-center justify-center mx-auto">
+            <ShoppingBag className="w-5 h-5 sm:w-7 sm:h-7" />
           </div>
-          <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
             {viewMode === 'my_listings'
               ? eligibility.userTier === 'free'
                 ? 'Seller Subscription Required'
                 : 'No Listings Yet'
               : 'No Products Found'}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
             {viewMode === 'my_listings'
               ? eligibility.userTier === 'free'
-                ? 'Free scholars cannot list items yet. Upgrade your subscription to Premium or VIP to start selling textbooks, gadgets, and student services on Minimart!'
-                : `You haven't listed any items yet. You have ${eligibility.remainingToday} of ${eligibility.dailyLimit} listings available today!`
+                ? 'Free scholars cannot list items yet. Upgrade your subscription to Premium or VIP to start selling textbooks, gadgets, and student services on Minimart.'
+                : `You haven't listed any items yet. You have ${eligibility.remainingToday} of ${eligibility.dailyLimit} listings available today.`
               : 'There are no active listings matching your current category or search query.'}
           </p>
           <button
+            type="button"
             onClick={() => {
               if (selectedCategory !== 'all' || searchQuery || conditionFilter !== 'all') {
                 setSelectedCategory('all');
@@ -388,7 +373,7 @@ export const MinimartView: React.FC = () => {
                 setIsCreateOpen(true);
               }
             }}
-            className="px-5 py-2.5 rounded-xl text-xs font-black bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+            className="gbx-btn-primary px-4 py-2 text-xs cursor-pointer"
           >
             {selectedCategory !== 'all' || searchQuery || conditionFilter !== 'all'
               ? 'Clear Filters'
@@ -398,16 +383,13 @@ export const MinimartView: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="space-y-3 sm:space-y-4">
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3.5">
+        <div className="space-y-3.5 sm:space-y-4">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
           {filteredProducts.slice(0, visibleCount).map((product) => {
             const isOwner =
               currentUser.id === product.sellerId ||
               (!!currentUser?.name && !!product.sellerName && currentUser.name.toLowerCase() === product.sellerName.toLowerCase()) ||
               role === 'admin';
-            const now = Date.now();
-            const expTime = product.expiresAt ? new Date(product.expiresAt).getTime() : 0;
-            const hoursLeft = Math.max(0, Math.round((expTime - now) / (1000 * 60 * 60)));
             const productImage =
               (product.imageUrls && product.imageUrls.length > 0 && product.imageUrls[0]) ||
               (product as any).images?.[0] ||
@@ -417,10 +399,10 @@ export const MinimartView: React.FC = () => {
               <div
                 key={product.id}
                 onClick={() => setSelectedProduct(product)}
-                className="group bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-lg transition-all overflow-hidden flex flex-col cursor-pointer"
+                className="gbx-card group hover:border-blue-500/50 hover:shadow-md transition-all overflow-hidden flex flex-col cursor-pointer"
               >
                 {/* Product Image */}
-                <div className="relative h-28 sm:h-44 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="relative h-36 min-[380px]:h-32 sm:h-44 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <img
                     src={productImage}
                     alt={product.productName}
@@ -432,28 +414,22 @@ export const MinimartView: React.FC = () => {
                     }}
                   />
 
-                  {/* Badges on Top of Image */}
-                  <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap max-w-[75%]">
-                    {product.condition && (
-                      <span className="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-slate-950/80 backdrop-blur-xs text-white text-[8px] sm:text-[10px] font-bold border border-white/10">
-                        {product.condition}
-                      </span>
-                    )}
-                    <PremiumPackageBadge
-                      tier={product.subscriptionPlan || (product as any).sellerTier || 'free'}
-                      className="text-[7.5px] sm:text-[9px] px-1 sm:px-1.5 py-0.5 shadow-md"
-                    />
-                  </div>
+                  {/* Single Clean Condition Tag */}
+                  {product.condition && (
+                    <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-semibold">
+                      {product.condition}
+                    </span>
+                  )}
 
-                  {/* Category Pill */}
-                  <span className="hidden sm:inline-block absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-blue-900/90 backdrop-blur-xs text-white text-[10px] font-bold">
+                  {/* Category Label on Desktop */}
+                  <span className="hidden sm:inline-block absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#0F2761]/90 text-white text-[10px] font-semibold">
                     {product.categoryName || 'Item'}
                   </span>
 
                   {/* Expired Tag if in my listings */}
                   {product.status === 'expired' && (
                     <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center">
-                      <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-slate-800 text-slate-200 text-[9.5px] sm:text-xs font-black uppercase">
+                      <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[10px] sm:text-xs font-bold uppercase tracking-wide">
                         Listing Expired
                       </span>
                     </div>
@@ -461,62 +437,60 @@ export const MinimartView: React.FC = () => {
                 </div>
 
                 {/* Card Content */}
-                <div className="p-2 sm:p-3.5 flex-1 flex flex-col justify-between space-y-1.5 sm:space-y-2.5">
-                  <div>
+                <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                  <div className="space-y-1">
                     {/* Price & Negotiable */}
                     <div className="flex items-center justify-between gap-1">
-                      <div className="text-xs sm:text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      <div className="text-[13px] sm:text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         ₦{product.price.toLocaleString()}
                       </div>
-                      {(product as any).isNegotiable ? (
-                        <span className="text-[8px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1 sm:px-1.5 py-0.5 rounded">
-                          Negotiable
-                        </span>
-                      ) : (
-                        <span className="text-[8px] sm:text-[10px] text-slate-400 font-medium">
-                          Fixed
-                        </span>
-                      )}
+                      <span className={`text-[10px] font-semibold ${
+                        (product as any).isNegotiable
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-slate-400'
+                      }`}>
+                        {(product as any).isNegotiable ? 'Negotiable' : 'Fixed'}
+                      </span>
                     </div>
 
                     {/* Title */}
-                    <h3 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-blue-600 transition-colors mt-0.5">
+                    <h3 className="font-bold text-[12px] sm:text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-[#0F2761] dark:group-hover:text-blue-400 transition-colors">
                       {product.productName}
                     </h3>
 
                     {/* Location */}
-                    <div className="flex items-center gap-1 text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1">
-                      <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-500 shrink-0" />
+                    <div className="flex items-center gap-1 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                      <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
                       <span className="truncate">{(product as any).locationCampus || product.location || 'Main Campus'}</span>
                     </div>
                   </div>
 
                   {/* Seller Details & Direct Action */}
-                  <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
-                    <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       <img
                         src={product.sellerProfileImage || (product as any).sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&auto=format&fit=crop&q=75'}
                         alt={product.sellerName}
                         loading="lazy"
                         decoding="async"
-                        className="w-4 h-4 sm:w-6 sm:h-6 rounded-full object-cover shrink-0 border border-blue-900/30"
+                        className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
                       />
-                      <div className="min-w-0 flex items-center gap-0.5 sm:gap-1">
-                        <span className="text-[9.5px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate block">
+                      <div className="min-w-0 flex items-center gap-1">
+                        <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-300 truncate block">
                           {product.sellerName}
                         </span>
                         {(product as any).sellerVerified !== false && (
-                          <TwitterVerifiedBadge className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                          <TwitterVerifiedBadge className="w-3 h-3 shrink-0" />
                         )}
                         <PremiumPackageBadge
                           tier={product.subscriptionPlan || (product as any).sellerTier || 'free'}
-                          className="hidden sm:inline-flex text-[8px] px-1 py-0"
+                          className="hidden sm:inline-flex"
                         />
                       </div>
                     </div>
 
                     {/* Action Controls */}
-                    <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       {isOwner && (
                         <>
                           <button
@@ -526,7 +500,7 @@ export const MinimartView: React.FC = () => {
                               setEditingProduct(product);
                             }}
                             title="Edit Listing"
-                            className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
                           >
                             <Edit3 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           </button>
@@ -537,21 +511,20 @@ export const MinimartView: React.FC = () => {
                               setProductToDelete(product);
                             }}
                             title="Delete Listing"
-                            className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           </button>
                         </>
                       )}
 
-                      {/* WhatsApp Button */}
                       <button
                         type="button"
                         onClick={(e) => handleOpenWhatsApp(e, product)}
                         title="Chat on WhatsApp"
-                        className="p-1 sm:p-1.5 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition cursor-pointer"
                       >
-                        <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        <MessageCircle className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -566,7 +539,7 @@ export const MinimartView: React.FC = () => {
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + 12)}
-              className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+              className="gbx-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Load More Listings ({filteredProducts.length - visibleCount} remaining)
             </button>
@@ -602,24 +575,24 @@ export const MinimartView: React.FC = () => {
 
       {/* Custom Delete Confirmation Modal */}
       {productToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
-                <Trash2 className="w-4 h-4 sm:w-6 sm:h-6" />
+        <div className="gbx-modal-backdrop animate-in fade-in duration-200">
+          <div className="gbx-modal-panel w-full max-w-md overflow-hidden p-4 sm:p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                   Delete Listing?
                 </h3>
-                <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">
-                  This action will permanently remove this item from Grobaax Minimart.
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  This will permanently remove this item from Grobaax Minimart.
                 </p>
               </div>
             </div>
 
-            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/60 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/60 flex items-center gap-3">
+              <div className="w-12 h-12 rounded-lg bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
                 <img
                   src={
                     (productToDelete.imageUrls && productToDelete.imageUrls[0]) ||
@@ -636,21 +609,21 @@ export const MinimartView: React.FC = () => {
                 <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                   {productToDelete.productName}
                 </div>
-                <div className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   ₦{productToDelete.price?.toLocaleString()}
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[11px] text-slate-400">
                   {productToDelete.categoryName || 'Minimart item'}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
                 disabled={isDeleting}
                 onClick={() => setProductToDelete(null)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer disabled:opacity-50"
+                className="gbx-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -658,7 +631,7 @@ export const MinimartView: React.FC = () => {
                 type="button"
                 disabled={isDeleting}
                 onClick={handleConfirmDelete}
-                className="px-4 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-950/20 transition cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
                 {isDeleting ? (
                   <>

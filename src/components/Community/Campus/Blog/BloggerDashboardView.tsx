@@ -345,28 +345,28 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
       {/* Top Studio Header */}
-      <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+      <div className="gbx-card p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-            <PenTool className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+            <PenTool className="w-3.5 h-3.5" />
             <span>Official School Blogger Studio</span>
           </div>
-          <h2 className="text-base sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">
+          <h2 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">
             {assignment?.institutionName || institutionName}
           </h2>
           {assignment && (
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
               <span>
-                Approved Blogger:{' '}
+                Blogger:{' '}
                 <strong className="text-slate-800 dark:text-slate-200">{assignment.userName}</strong> ·{' '}
                 {assignment.department} ({assignment.level})
               </span>
-              <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[9px] sm:text-[10px] font-black uppercase">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold uppercase">
                 {assignment.status}
               </span>
               {rewardSummary && (
                 <span
-                  className={`px-1.5 sm:px-2 py-0.5 rounded-md border text-[9px] sm:text-[10px] font-black uppercase tabular-nums ${
+                  className={`px-1.5 py-0.5 rounded border text-[10px] font-bold tabular-nums ${
                     rewardSummary.isRewardEligible
                       ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
                       : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
@@ -384,9 +384,9 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
           <button
             type="button"
             onClick={onBackToBlog}
-            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            className="gbx-btn-secondary text-[11px] sm:text-xs"
           >
-            <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5" />
             <span>View Public Blog</span>
           </button>
 
@@ -394,16 +394,16 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
             <button
               type="button"
               onClick={openCreateEditor}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+              className="gbx-btn-primary text-[11px] sm:text-xs"
             >
-              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Write New Article</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setMode('list')}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+              className="gbx-btn-secondary text-[11px] sm:text-xs"
             >
               Back to My Articles
             </button>
@@ -412,67 +412,67 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {notice && (
-        <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
       {isLoading ? (
-        <div className="p-12 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="gbx-card p-10 text-center space-y-2">
           <Loader2 className="w-6 h-6 text-blue-600 animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-500">Loading your editorial workspace...</p>
+          <p className="text-xs font-semibold text-slate-500">Loading your editorial workspace...</p>
         </div>
       ) : !assignment ? (
-        <div className="p-10 text-center rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 space-y-3">
-          <ShieldAlert className="w-10 h-10 text-rose-500 mx-auto" />
-          <h3 className="text-base font-black text-slate-900 dark:text-white">
+        <div className="gbx-card p-8 text-center border-rose-200 dark:border-rose-900/40 space-y-3">
+          <ShieldAlert className="w-9 h-9 text-rose-500 mx-auto" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
             Active School Blogger Access Required
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
             {error ||
               'Only Admin-approved active School Bloggers can access the Blogger Studio, publish articles, and track GP view rewards.'}
           </p>
         </div>
       ) : mode === 'list' ? (
-        <div className="space-y-3.5 sm:space-y-4">
+        <div className="space-y-4">
           {/* Studio Section Tabs + Quick GP Reward Summary Strip */}
-          <div className="p-1.5 sm:p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="gbx-card p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="gbx-tab-rail">
               <button
                 type="button"
                 onClick={() => setStudioTab('articles')}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   studioTab === 'articles'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800'
                 }`}
               >
-                <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <FileText className="w-3.5 h-3.5" />
                 <span>My Articles ({articles.length})</span>
               </button>
               <button
                 type="button"
                 id="blogger-my-gp-rewards-tab"
                 onClick={() => setStudioTab('rewards')}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   studioTab === 'rewards'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800'
                 }`}
               >
-                <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span>My GP Rewards</span>
+                <Coins className="w-3.5 h-3.5" />
+                <span>GP Rewards</span>
                 {rewardSummary && (
                   <span
-                    className={`tabular-nums text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-md font-black ${
+                    className={`tabular-nums text-[10px] px-1.5 py-0.5 rounded font-bold ${
                       studioTab === 'rewards'
                         ? 'bg-white/20 text-white'
                         : 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300'
@@ -492,7 +492,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenGpWallet}
-                  className="text-blue-600 dark:text-blue-400 font-black hover:underline inline-flex items-center gap-1 cursor-pointer tabular-nums"
+                  className="text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1 cursor-pointer tabular-nums"
                 >
                   <Wallet className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Wallet ({rewardSummary.walletGpBalance.toLocaleString()} GP)</span>
@@ -504,7 +504,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
           {rewardSummary && !rewardSummary.isRewardEligible && studioTab === 'articles' && (
             <div className="p-3 sm:p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
               <div className="space-y-0.5">
-                <div className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     GP Reward Eligibility: {(rewardSummary.followerCount ?? 0).toLocaleString()} /{' '}
@@ -532,7 +532,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
               {rewardSummary && (
                 <div
                   id="blogger-follower-eligibility-banner"
-                  className={`p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
+                  className={`p-3.5 sm:p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
                     rewardSummary.isRewardEligible
                       ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70'
                       : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/70'
@@ -548,7 +548,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                         }`}
                       />
                       <span
-                        className={`text-[11px] sm:text-xs font-black uppercase tracking-wider ${
+                        className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider ${
                           rewardSummary.isRewardEligible
                             ? 'text-emerald-800 dark:text-emerald-300'
                             : 'text-amber-800 dark:text-amber-300'
@@ -583,7 +583,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
 
                   <div className="shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-center min-w-0 sm:min-w-[130px]">
                     <div className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-500">Followers</div>
-                    <div className="text-sm sm:text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                    <div className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                       {(rewardSummary.followerCount ?? 0).toLocaleString()} /{' '}
                       {rewardSummary.minFollowersRequired ?? 500}
                     </div>
@@ -591,79 +591,79 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                 </div>
               )}
 
-              {/* Top Reward Overview Banner (Grobaax Blue & White Identity) */}
-              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white shadow-md space-y-3 sm:space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+              {/* Top Reward Overview Banner (Royal Navy Identity) */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#0F2761] text-white shadow-md space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 max-w-2xl">
-                    <div className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-blue-100 flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
                       <span>My GP Rewards · Automatic View Payouts</span>
                     </div>
-                    <h3 className="text-base sm:text-2xl font-black text-white leading-tight">
+                    <h3 className="text-base sm:text-xl font-bold text-white leading-tight">
                       Campus Blogger View Earnings
                     </h3>
-                    <p className="text-[11px] sm:text-sm text-blue-100 leading-relaxed">
-                      Earn a one-time reward of 1,000 GP per article once it reaches 250 qualifying unique views (requires 500+ genuine followers). Views continue counting after 250 without extra payouts. Rewards credit automatically to your Grobaax wallet.
+                    <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                      Earn a one-time reward of 1,000 GP per article once it reaches 250 qualifying unique views (requires 500+ genuine followers). Rewards credit automatically to your Grobaax wallet.
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleOpenGpWallet}
-                    className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 text-[11px] sm:text-xs font-black shadow-sm flex items-center gap-1.5 sm:gap-2 shrink-0 self-start cursor-pointer transition-colors"
+                    className="gbx-btn-gold text-[11px] sm:text-xs shrink-0 self-start"
                   >
-                    <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span>View GP Wallet &amp; History</span>
-                    <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    <Wallet className="w-3.5 h-3.5" />
+                    <span>Wallet &amp; History</span>
+                    <ExternalLink className="w-3 h-3" />
                   </button>
                 </div>
 
                 {/* 4 Key Metrics Grid */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pt-1">
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/12 border border-white/20 backdrop-blur-xs">
-                    <div className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-100">
-                      Qualifying / Total Views
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+                      Qualifying Views
                     </div>
-                    <div className="text-base sm:text-2xl font-black text-white tabular-nums mt-0.5 sm:mt-1">
+                    <div className="text-base sm:text-xl font-bold text-white tabular-nums mt-0.5">
                       {(rewardSummary?.totalQualifyingViews ?? rewardSummary?.totalEligibleViews ?? 0).toLocaleString()}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-blue-100/80 mt-0.5 tabular-nums">
-                      {(rewardSummary?.totalEligibleViews ?? 0).toLocaleString()} total unique views
+                    <div className="text-[10.5px] text-blue-100/75 mt-0.5 tabular-nums">
+                      {(rewardSummary?.totalEligibleViews ?? 0).toLocaleString()} total
                     </div>
                   </div>
 
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/12 border border-white/20 backdrop-blur-xs">
-                    <div className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-100">
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
                       Total GP Earned
                     </div>
-                    <div className="text-base sm:text-2xl font-black text-white tabular-nums mt-0.5 sm:mt-1">
+                    <div className="text-base sm:text-xl font-bold text-amber-300 tabular-nums mt-0.5">
                       {(rewardSummary?.totalGpEarned ?? 0).toLocaleString()} GP
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-blue-100/80 mt-0.5">
-                      Max 1,000 GP / article (paid once)
+                    <div className="text-[10.5px] text-blue-100/75 mt-0.5">
+                      Max 1,000 GP / article
                     </div>
                   </div>
 
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/12 border border-white/20 backdrop-blur-xs">
-                    <div className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-100">
-                      Published Articles
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+                      Published
                     </div>
-                    <div className="text-base sm:text-2xl font-black text-white tabular-nums mt-0.5 sm:mt-1">
+                    <div className="text-base sm:text-xl font-bold text-white tabular-nums mt-0.5">
                       {rewardSummary?.publishedArticlesCount ?? 0}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-blue-100/80 mt-0.5 truncate">
-                      Active on {institutionName}
+                    <div className="text-[10.5px] text-blue-100/75 mt-0.5 truncate">
+                      {institutionName}
                     </div>
                   </div>
 
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/12 border border-white/20 backdrop-blur-xs">
-                    <div className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-100">
-                      Milestones Achieved
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+                      Milestones
                     </div>
-                    <div className="text-base sm:text-2xl font-black text-white tabular-nums mt-0.5 sm:mt-1">
+                    <div className="text-base sm:text-xl font-bold text-white tabular-nums mt-0.5">
                       {rewardSummary?.milestonesAchieved ?? 0}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-blue-100/80 mt-0.5 tabular-nums">
+                    <div className="text-[10.5px] text-blue-100/75 mt-0.5 tabular-nums">
                       {(rewardSummary?.followerCount ?? 0).toLocaleString()} /{' '}
                       {rewardSummary?.minFollowersRequired ?? 500} followers
                     </div>
@@ -672,26 +672,26 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
 
                 {/* Closest Next Milestone Progress Bar */}
                 {rewardSummary && (
-                  <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/12 border border-white/20 space-y-1.5 sm:space-y-2">
+                  <div className="p-3 sm:p-3.5 rounded-xl bg-white/10 border border-white/15 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] sm:text-xs">
-                      <span className="font-bold text-white flex items-center gap-1.5">
-                        <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-200 shrink-0" />
-                        <span>
-                          Next Milestone Progress
+                      <span className="font-semibold text-white flex items-center gap-1.5">
+                        <Award className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                        <span className="truncate">
+                          Next Milestone
                           {rewardSummary.nextMilestoneProgress.articleTitle
                             ? ` · ${rewardSummary.nextMilestoneProgress.articleTitle}`
                             : ''}
                         </span>
                       </span>
-                      <span className="font-black text-white tabular-nums">
+                      <span className="font-bold text-white tabular-nums shrink-0">
                         {rewardSummary.nextMilestoneProgress.currentViews.toLocaleString()} /{' '}
-                        {rewardSummary.nextMilestoneProgress.targetViews.toLocaleString()} qualifying views (
-                        {rewardSummary.nextMilestoneProgress.remainingViews.toLocaleString()} left for +1,000 GP)
+                        {rewardSummary.nextMilestoneProgress.targetViews.toLocaleString()} views (
+                        {rewardSummary.nextMilestoneProgress.remainingViews.toLocaleString()} left)
                       </span>
                     </div>
-                    <div className="w-full h-2 sm:h-2.5 rounded-full bg-white/20 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-white transition-all duration-300"
+                        className="h-full rounded-full bg-[#F5B71A] transition-all duration-300"
                         style={{
                           width: `${rewardSummary.nextMilestoneProgress.progressPercent}%`,
                         }}
@@ -704,7 +704,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
               {/* Per-Article Reward Progress Cards */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
-                  <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                     Per-Article Reward Progress
                   </h4>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -713,9 +713,9 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                 </div>
 
                 {articleProgress.length === 0 ? (
-                  <div className="p-8 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                     <Coins className="w-8 h-8 text-blue-500 mx-auto opacity-75" />
-                    <h5 className="text-sm font-black text-slate-900 dark:text-white">
+                    <h5 className="text-sm font-bold text-slate-900 dark:text-white">
                       No Published Articles Tracked Yet
                     </h5>
                     <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
@@ -749,7 +749,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                                 {item.status}
                               </span>
                             </div>
-                            <h5 className="font-black text-xs sm:text-base text-slate-900 dark:text-white line-clamp-2">
+                            <h5 className="font-bold text-xs sm:text-base text-slate-900 dark:text-white line-clamp-2">
                               {item.title}
                             </h5>
                           </div>
@@ -759,7 +759,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                               <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
                                 Qualifying / Total Views
                               </div>
-                              <div className="font-black text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums mt-0.5">
+                              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums mt-0.5">
                                 {qualifying.toLocaleString()} / {item.eligibleViews.toLocaleString()}
                               </div>
                             </div>
@@ -767,7 +767,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                               <div className="text-[10px] sm:text-[11px] text-blue-700 dark:text-blue-300 font-semibold">
                                 GP Earned / Cap
                               </div>
-                              <div className="font-black text-xs sm:text-sm text-blue-700 dark:text-blue-300 tabular-nums mt-0.5">
+                              <div className="font-bold text-xs sm:text-sm text-blue-700 dark:text-blue-300 tabular-nums mt-0.5">
                                 {item.gpEarned.toLocaleString()} / {maxCapGp.toLocaleString()} GP
                               </div>
                             </div>
@@ -819,9 +819,9 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
 
               {/* Recent Automatic GP Milestone Payouts */}
               {rewardMilestones.length > 0 && (
-                <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-blue-600" />
                       <span>Automatic Milestone Credits ({rewardMilestones.length})</span>
                     </h4>
@@ -850,7 +850,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="font-black text-blue-600 dark:text-blue-400 tabular-nums">
+                          <div className="font-bold text-blue-600 dark:text-blue-400 tabular-nums">
                             +{m.gpAmount.toLocaleString()} GP
                           </div>
                           <div className="text-[10px] text-slate-400">
@@ -869,9 +869,9 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
           ) : (
             <div className="space-y-3">
               {articles.length === 0 ? (
-                <div className="p-10 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                   <FileText className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     No Articles Written Yet
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
@@ -890,9 +890,9 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                 articles.map((art) => (
                   <div
                     key={art.id}
-                    className="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+                    className="gbx-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0">
                       {art.coverImageUrl ? (
                         <img
                           src={art.coverImageUrl}
@@ -908,10 +908,10 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                         </div>
                       )}
 
-                      <div className="min-w-0 space-y-0.5 sm:space-y-1">
-                        <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold flex-wrap">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-semibold flex-wrap">
                           <span
-                            className={`uppercase tracking-wider ${
+                            className={`uppercase tracking-wider font-bold ${
                               art.status === 'published'
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : art.status === 'removed'
@@ -932,25 +932,25 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                             {art.viewsCount} views · {art.reactionsCount} reactions
                           </span>
                         </div>
-                        <h4 className="font-black text-xs sm:text-base text-slate-900 dark:text-white truncate">
+                        <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-2">
                           {art.title}
                         </h4>
                         {art.status === 'removed' && art.moderationReason && (
-                          <p className="text-[10px] sm:text-[11px] text-rose-600 dark:text-rose-400">
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400">
                             Removed by Admin: {art.moderationReason}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap pt-2 sm:pt-0 border-t border-slate-100 dark:border-slate-800 sm:border-t-0">
                       {art.status !== 'removed' && (
                         <button
                           type="button"
                           onClick={() => openEditEditor(art)}
-                          className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                          className="gbx-btn-secondary text-[11px] sm:text-xs"
                         >
-                          <Edit3 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <Edit3 className="w-3.5 h-3.5" />
                           <span>Edit</span>
                         </button>
                       )}
@@ -958,7 +958,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleTogglePublish(art, 'published')}
-                          className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold cursor-pointer"
+                          className="gbx-btn-primary text-[11px] sm:text-xs"
                         >
                           Publish
                         </button>
@@ -967,7 +967,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleTogglePublish(art, 'unpublished')}
-                          className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-semibold cursor-pointer"
                         >
                           Unpublish
                         </button>
@@ -981,17 +981,17 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
         </div>
       ) : (
         /* Editor & Preview Mode */
-        <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 border border-slate-200 dark:border-slate-800 space-y-4 sm:space-y-5">
-          <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-slate-100 dark:border-slate-800 flex-wrap">
-            <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
+        <div className="gbx-card p-4 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 flex-wrap">
+            <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white">
               {editingArticleId ? 'Edit Article' : 'Compose School Blog Article'}
             </h3>
             <button
               type="button"
               onClick={() => setShowPreview((p) => !p)}
-              className="px-3 sm:px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              className="gbx-btn-secondary text-[11px] sm:text-xs"
             >
-              <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Eye className="w-3.5 h-3.5" />
               <span>{showPreview ? 'Back to Editor' : 'Preview Article'}</span>
             </button>
           </div>
@@ -1001,7 +1001,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
               <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                 {institutionName} · {category}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight">
                 {title || 'Untitled Headline'}
               </h1>
               {coverImageUrl && (
@@ -1016,7 +1016,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                 {blocks.map((b) => {
                   if (b.type === 'heading') {
                     return (
-                      <h2 key={b.id} className="text-xl font-black text-slate-900 dark:text-white pt-2">
+                      <h2 key={b.id} className="text-xl font-bold text-slate-900 dark:text-white pt-2">
                         {renderFormattedBlogText(b.text || '')}
                       </h2>
                     );
@@ -1193,7 +1193,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                       className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           {block.type === 'heading'
                             ? 'Section Heading'
                             : block.type === 'image'
@@ -1265,7 +1265,7 @@ export const BloggerDashboardView: React.FC<BloggerDashboardViewProps> = ({
                             )
                           }
                           placeholder="Section heading..."
-                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-black text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                         />
                       )}
 

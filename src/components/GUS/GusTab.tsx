@@ -181,43 +181,39 @@ export const GusTab: React.FC = () => {
   const isStandby = !isLive && !isPaused && !isCompleted;
 
   return (
-    <div className="pb-20 sm:pb-24 pt-2 sm:pt-4 space-y-4 sm:space-y-6 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 text-slate-900 dark:text-slate-100 animate-fadeIn">
+    <div className="gbx-page-container pb-20 sm:pb-24 space-y-4 text-slate-900 dark:text-slate-100 animate-fadeIn">
       {/* 1. LARGE BROAD LIVE ROOM STATUS CARD */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-2 border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 transition-colors">
-        {/* Ambient Glows */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 dark:bg-blue-600/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500/5 dark:bg-cyan-500/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none" />
-
+      <div className="gbx-card relative overflow-hidden p-4 sm:p-6 space-y-4 transition-colors">
         {/* Top Badges */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 flex items-center gap-1.5 shadow-sm">
-              <Trophy className="w-3 h-3 text-amber-500" />
+            <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 flex items-center gap-1.5">
+              <Trophy className="w-3 h-3 text-[#F5B71A]" />
               GUS Olympiad • 8 Rounds
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm ${
+              className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
                 isLive
-                  ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60'
                   : isPaused
-                  ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                  ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60'
                   : isCompleted
-                  ? 'bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-500/30'
-                  : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-cyan-400 border border-blue-200 dark:border-blue-500/30'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                  : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60'
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   isLive
-                    ? 'bg-emerald-500 animate-ping'
+                    ? 'bg-emerald-500'
                     : isPaused
-                    ? 'bg-amber-500 animate-pulse'
+                    ? 'bg-amber-500'
                     : isCompleted
-                    ? 'bg-purple-500'
-                    : 'bg-blue-500 animate-pulse'
+                    ? 'bg-slate-500'
+                    : 'bg-blue-600'
                 }`}
               />
               {isLive
@@ -232,77 +228,78 @@ export const GusTab: React.FC = () => {
         </div>
 
         {/* Title & Description */}
-        <div className="relative z-10 space-y-1.5 sm:space-y-2">
-          <h1 className="text-base sm:text-2xl lg:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="space-y-1.5">
+          <h1 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {competition?.title || 'GUS Season 1 — Grandmaster Elimination Olympiad'}
           </h1>
-          <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
             Synchronized live competition consisting of exactly 8 rounds and 80 questions. Surviving scholars compete for the final grand prize pool!
           </p>
         </div>
 
         {/* Key Competition Metrics */}
-        <div className="relative z-10 grid grid-cols-3 gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-center shadow-inner">
+        <div className="grid grid-cols-1 min-[340px]:grid-cols-3 gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-center">
           <div>
-            <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Current Stage</span>
-            <span className="text-[11px] sm:text-sm lg:text-base font-black text-blue-600 dark:text-cyan-400 tabular-nums">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Current Stage</span>
+            <span className="text-xs sm:text-sm lg:text-base font-bold text-[#0F2761] dark:text-blue-400 tabular-nums">
               Round {liveState?.currentRound || 1} of 8
             </span>
           </div>
           <div>
-            <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Prize Pool</span>
-            <span className="text-[11px] sm:text-sm lg:text-base font-black text-amber-600 dark:text-amber-400 tabular-nums">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Prize Pool</span>
+            <span className="text-xs sm:text-sm lg:text-base font-bold text-amber-600 dark:text-[#F5B71A] tabular-nums">
               {competition?.prizePoolVisibility === 'VISIBLE'
                 ? `${(competition.prizePoolGP || 500000).toLocaleString()} GP`
                 : 'Locked'}
             </span>
           </div>
           <div>
-            <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Active Scholars</span>
-            <span className="text-[11px] sm:text-sm lg:text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Active Scholars</span>
+            <span className="text-xs sm:text-sm lg:text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {(liveState?.activeParticipants || competition?.totalParticipants || 0).toLocaleString()}
             </span>
           </div>
         </div>
 
         {/* User Status Strip */}
-        <div className="relative z-10 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-sm">
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5">
             <span className="text-slate-500 dark:text-slate-400">Your Status:</span>
             {isEliminated ? (
               <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Eliminated (Round {participant?.eliminatedAtRound || 1})
+                <XCircle className="w-4 h-4" /> Eliminated (Round {participant?.eliminatedAtRound || 1})
               </span>
             ) : isRegistered ? (
               <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Registered Scholar (Active)
+                <CheckCircle2 className="w-4 h-4" /> Registered Scholar (Active)
               </span>
             ) : (
               <span className="font-bold text-amber-600 dark:text-amber-400">Not Registered</span>
             )}
           </div>
 
-          <div className="text-[11px] sm:text-sm font-bold text-blue-600 dark:text-cyan-400 tabular-nums">
+          <div className="text-xs font-bold text-blue-700 dark:text-blue-400 tabular-nums">
             {participant?.questionsCompleted || 0}/80 Solved
           </div>
         </div>
 
         {/* Primary Action Button */}
-        <div className="relative z-10 pt-1">
+        <div className="pt-0.5">
           {isRegistered ? (
             <button
+              type="button"
               onClick={() => setInLiveRoom(true)}
-              className={`w-full py-3 sm:py-4 px-4 sm:px-6 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base text-white flex items-center justify-center gap-2 transition-all shadow-lg cursor-pointer ${
+              className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 isEliminated
                   ? 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white'
                   : isLive
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 shadow-emerald-600/30 animate-pulse'
-                  : 'bg-gradient-to-r from-blue-600 to-cyan-600 hover:opacity-95 shadow-cyan-600/30'
+                  ? 'bg-emerald-600 hover:bg-emerald-500'
+                  : 'bg-[#0F2761] hover:bg-[#173680] dark:bg-blue-600 dark:hover:bg-blue-500'
               }`}
             >
               {isEliminated ? (
                 <>
-                  <Users className="w-4 h-4 text-cyan-400" /> Enter Live Spectator Arena
+                  <Users className="w-4 h-4 text-blue-300" /> Enter Live Spectator Arena
                 </>
               ) : isLive ? (
                 <>
@@ -314,18 +311,19 @@ export const GusTab: React.FC = () => {
                 </>
               ) : isCompleted ? (
                 <>
-                  <Trophy className="w-4 h-4 text-amber-300" /> View Concluded Grandmasters
+                  <Trophy className="w-4 h-4 text-[#F5B71A]" /> View Concluded Grandmasters
                 </>
               ) : (
                 <>
-                  <Radio className="w-4 h-4 text-cyan-300 animate-pulse" /> Enter Live Staging Lounge (Standby)
+                  <Radio className="w-4 h-4 text-[#F5B71A]" /> Enter Live Staging Lounge (Standby)
                 </>
               )}
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => setShowRegModal(true)}
-              className="w-full py-3 sm:py-4 px-4 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 font-black text-xs sm:text-base text-white flex items-center justify-center gap-2 hover:opacity-95 shadow-lg shadow-indigo-600/30 cursor-pointer"
+              className="gbx-btn-primary w-full py-3 text-xs sm:text-sm"
             >
               <UserCheck className="w-4 h-4" /> Register for GUS Season 1
             </button>
@@ -334,23 +332,23 @@ export const GusTab: React.FC = () => {
       </div>
 
       {/* 2. EIGHT-ROUND ROADMAP OVERVIEW */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-3 sm:space-y-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 sm:pb-3">
+      <div className="gbx-card p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
           <div className="space-y-0.5">
-            <h3 className="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               8-Round Elimination Architecture
             </h3>
-            <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
               10 questions per round • 80 questions total • Synchronized server clock
             </p>
           </div>
-          <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase">
+          <span className="text-[10px] font-bold text-slate-400 uppercase">
             No GP Per-Question
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {Array.from({ length: 8 }).map((_, idx) => {
             const roundNum = idx + 1;
             const theme = SEED_GUS_ROUND_THEMES[roundNum];
@@ -361,25 +359,25 @@ export const GusTab: React.FC = () => {
             return (
               <div
                 key={roundNum}
-                className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border transition-all text-[11px] sm:text-xs space-y-1.5 sm:space-y-2 ${
+                className={`p-3 sm:p-3.5 rounded-xl border transition-colors text-xs space-y-1.5 ${
                   isCurrent
-                    ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 shadow-sm'
+                    ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700'
                     : isPassed
                     ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 opacity-80'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-black text-[10px] sm:text-[11px] text-blue-600 dark:text-cyan-400 tabular-nums">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-bold text-[11px] text-blue-700 dark:text-blue-400 tabular-nums">
                     Round {roundNum} (10 Qs)
                   </span>
                   <div className="flex items-center gap-1">
                     {requiresPremium ? (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#0F2761] text-[#F5B71A] border border-blue-700/40 flex items-center gap-1">
                         <Lock className="w-2.5 h-2.5" /> Premium
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                         Open
                       </span>
                     )}
@@ -390,10 +388,10 @@ export const GusTab: React.FC = () => {
                   {theme?.title || `Round ${roundNum}`}
                 </div>
 
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                  <span>Topic: {theme?.topic}</span>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2">
+                  <span className="truncate">Topic: {theme?.topic}</span>
                   {isCurrent && (
-                    <span className="font-bold text-blue-600 dark:text-cyan-400 animate-pulse">
+                    <span className="font-bold text-blue-600 dark:text-blue-400 shrink-0">
                       ● Active Now
                     </span>
                   )}
@@ -405,13 +403,13 @@ export const GusTab: React.FC = () => {
       </div>
 
       {/* 3. RULES & ELIMINATION GOVERNANCE */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-2.5 sm:space-y-3 shadow-sm text-[11px] sm:text-sm">
-        <h3 className="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+      <div className="gbx-card p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           GUS Rules & Elimination System
         </h3>
 
-        <ul className="space-y-1.5 sm:space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed list-disc list-inside">
+        <ul className="space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed list-disc list-inside">
           <li>
             <strong>Synchronized Live Engine:</strong> Every eligible scholar answers the exact same question simultaneously on a server-controlled countdown.
           </li>
@@ -426,45 +424,47 @@ export const GusTab: React.FC = () => {
 
       {/* REGISTRATION MODAL */}
       {showRegModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 animate-fadeIn">
-          <div className="max-w-md w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl transition-colors">
+        <div className="gbx-modal-backdrop z-50 animate-fadeIn">
+          <div className="gbx-modal-panel max-w-md w-full p-4 sm:p-5 space-y-4 text-slate-900 dark:text-white">
             <div className="space-y-1">
-              <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+              <span className="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
                 Season 1 Enrollment
               </span>
-              <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">Register for GUS Olympiad</h2>
-              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Register for GUS Olympiad</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Enroll your verified scholar profile into the live elimination engine.
               </p>
             </div>
 
-            <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-[11px] sm:text-xs">
+            <div className="gbx-card-muted p-3.5 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 dark:text-slate-400">Scholar Name:</span>
                 <span className="font-bold text-slate-900 dark:text-white truncate">{currentUser.name}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 dark:text-slate-400">Institution:</span>
-                <span className="font-bold text-blue-600 dark:text-cyan-400 truncate">{currentUser.institution}</span>
+                <span className="font-bold text-blue-700 dark:text-blue-400 truncate">{currentUser.institution}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 dark:text-slate-400">Academic Tier:</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">{currentUser.gusTier}</span>
+                <span className="font-bold text-amber-600 dark:text-[#F5B71A]">{currentUser.gusTier}</span>
               </div>
             </div>
 
             <div className="flex gap-2">
               <button
+                type="button"
                 disabled={isRegistering}
                 onClick={() => setShowRegModal(false)}
-                className="flex-1 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors disabled:opacity-50 cursor-pointer"
+                className="gbx-btn-secondary flex-1 text-xs disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 disabled={isRegistering}
                 onClick={handleRegister}
-                className="flex-1 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs transition-colors shadow-lg shadow-blue-600/30 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="gbx-btn-primary flex-1 text-xs disabled:opacity-50"
               >
                 {isRegistering ? (
                   <>

@@ -283,8 +283,8 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
-            <div className="grid grid-cols-2 gap-2 text-sm font-medium text-slate-700">
+          <div className="lg:hidden border-t border-slate-200 bg-white px-3.5 py-4 space-y-3 shadow-lg">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-xs sm:text-sm font-medium text-slate-700">
               <button
                 type="button"
                 onClick={() => scrollToSection('home')}
@@ -366,39 +366,36 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         )}
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10">
-        {/* Hero Card — Clean Blue Gradient + Gold CTA + Sleek SaaS Graphic */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-7 sm:space-y-9">
+        {/* Hero Card — Clean Royal Navy Gradient + Gold CTA + Sleek SaaS Graphic */}
         <section
           id="home"
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#4f46e5] text-white p-6 sm:p-10 lg:p-12 shadow-xl shadow-blue-900/15"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2761] via-[#133583] to-[#1D4ED8] text-white p-5 sm:p-9 lg:p-11 shadow-lg"
         >
-          <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-indigo-400/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-blue-300/20 blur-3xl" />
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold tracking-wide text-blue-50">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center px-3 py-1 rounded-md bg-white/15 border border-white/20 text-[11px] sm:text-xs font-bold tracking-wide text-blue-50">
                 Grobaax Corporate Advertising
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.08] text-balance">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-balance">
                 Advertise Your Brand{' '}
                 <span className="block">
-                  on <span className="text-[#facc15]">Grobaax</span>
+                  on <span className="text-[#F5B71A]">Grobaax</span>
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-lg text-blue-100/95 leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-base lg:text-lg text-blue-100/95 leading-relaxed max-w-xl">
                 Reach thousands of students across participating institutions through
                 sponsored School Blog advertisements.
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 {activeCompany ? (
                   <a
                     href={CORPORATE_DASHBOARD_URL}
                     onClick={(e) => onNavigate(e, 'dashboard', '/dashboard')}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#facc15] hover:bg-[#fde047] text-slate-950 font-bold text-sm sm:text-base transition-transform hover:-translate-y-0.5 shadow-lg shadow-amber-950/20 whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-[#F5B71A] hover:bg-amber-400 text-[#0F2761] font-bold text-xs sm:text-sm transition-colors shadow-sm whitespace-nowrap"
                   >
                     <span>Go to Company Dashboard</span>
                     <ArrowRight className="w-4 h-4" />
@@ -408,7 +405,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     <a
                       href={CORPORATE_APPLY_URL}
                       onClick={(e) => onNavigate(e, 'apply', '/apply')}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#facc15] hover:bg-[#fde047] text-slate-950 font-bold text-sm sm:text-base transition-transform hover:-translate-y-0.5 shadow-lg shadow-amber-950/20 whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-[#F5B71A] hover:bg-amber-400 text-[#0F2761] font-bold text-xs sm:text-sm transition-colors shadow-sm whitespace-nowrap"
                     >
                       <span>Apply to Advertise</span>
                       <ArrowRight className="w-4 h-4" />
@@ -416,7 +413,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     <a
                       href={CORPORATE_LOGIN_URL}
                       onClick={(e) => onNavigate(e, 'login', '/login')}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/35 text-white font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/35 text-white font-bold text-xs sm:text-sm transition-colors whitespace-nowrap"
                     >
                       <span>Company Login</span>
                       <ArrowRight className="w-4 h-4" />
@@ -526,14 +523,14 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         {/* How It Works — 4-Step SaaS Flow */}
         <section
           id="how-it-works"
-          className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 lg:p-10 shadow-sm shadow-slate-200/60"
+          className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-8 shadow-sm"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-4 space-y-4 lg:pr-6 lg:border-r lg:border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <div className="lg:col-span-4 space-y-3.5 lg:pr-6 lg:border-r lg:border-slate-100">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 How It Works
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Getting started is structured and transparent. Follow four simple steps
                 to advertise on Grobaax.
               </p>
@@ -546,7 +543,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     activeCompany ? '/dashboard' : '/apply'
                   )
                 }
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shadow-sm"
               >
                 <span>Get Started Today</span>
                 <ArrowRight className="w-4 h-4" />
@@ -562,7 +559,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     className="relative rounded-2xl bg-[#f8faff] border border-slate-200/70 p-4 pt-6 flex flex-col items-center text-center gap-3"
                   >
                     <span
-                      className={`-mt-9 w-7 h-7 rounded-full ${s.badgeColor} text-white text-xs font-bold flex items-center justify-center shadow-sm tabular-nums`}
+                      className={`-mt-9 w-7 h-7 rounded-lg ${s.badgeColor} text-white text-xs font-bold flex items-center justify-center shadow-sm tabular-nums`}
                     >
                       {s.step}
                     </span>
@@ -583,13 +580,13 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
 
         {/* Flexible Advertising Plans Banner + Live Admin-Configured Plans */}
         <section id="plans" className="space-y-5">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#2563eb] via-[#3b82f6] to-[#6366f1] text-white p-6 sm:p-9 shadow-lg shadow-blue-900/10">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F2761] via-[#133583] to-[#1D4ED8] text-white p-5 sm:p-8 shadow-md">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                   Flexible Advertising Plans
                 </h2>
-                <p className="text-sm sm:text-base text-blue-50/95">
+                <p className="text-xs sm:text-sm text-blue-50/95">
                   Choose an Admin-approved package configured for your campaign duration
                   and concurrent sponsorship needs.
                 </p>
@@ -597,7 +594,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPlansPanel((v) => !v)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-slate-900 text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1324] hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>{showPlansPanel ? 'Hide Plan Details' : 'View Plans'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -606,7 +603,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     <a
                       href={CORPORATE_APPLY_URL}
                       onClick={(e) => onNavigate(e, 'apply', '/apply')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
                     >
                       Apply First
                     </a>
@@ -616,7 +613,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
 
               <div className="hidden md:flex items-center gap-3">
                 <div className="w-28 h-24 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm p-3 flex flex-col justify-between">
-                  <div className="w-6 h-6 rounded-full bg-amber-300/90 flex items-center justify-center text-slate-900 text-xs font-black">
+                  <div className="w-6 h-6 rounded-lg bg-[#F5B71A] flex items-center justify-center text-[#0F2761] text-xs font-bold">
                     ₦
                   </div>
                   <div className="space-y-1">
@@ -625,7 +622,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                   </div>
                 </div>
                 <div className="w-28 h-24 rounded-2xl bg-white/20 border border-white/30 backdrop-blur-sm p-3 flex flex-col justify-between -mt-3">
-                  <Megaphone className="w-5 h-5 text-[#facc15]" />
+                  <Megaphone className="w-5 h-5 text-[#F5B71A]" />
                   <div className="space-y-1">
                     <div className="h-2 w-18 rounded bg-white/85" />
                     <div className="h-1.5 w-10 rounded bg-white/50" />
@@ -636,7 +633,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
           </div>
 
           {showPlansPanel && (
-            <div className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-7 shadow-sm">
               {plansLoading ? (
                 <div className="py-8 text-center text-sm font-medium text-slate-500">
                   Loading available advertising plans...
@@ -759,14 +756,14 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         {/* For Businesses + School Blog Sponsored Placement Example */}
         <section
           id="for-businesses"
-          className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 lg:p-10 shadow-sm"
+          className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-8 shadow-sm"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-4">
               <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
                 For Businesses &amp; Institutions
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Built for Serious Brands Reaching Students
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -866,11 +863,11 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         {/* Interactive FAQ Section */}
         <section
           id="faq"
-          className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 lg:p-10 shadow-sm space-y-6"
+          className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-8 shadow-sm space-y-5"
         >
           <div className="max-w-2xl space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">FAQ</p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Frequently Asked Questions
             </h2>
           </div>
@@ -893,7 +890,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                     />
                   </button>
                   {isOpen && (
-                    <p className="mt-2.5 text-sm text-slate-600 leading-relaxed max-w-3xl">
+                    <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                       {item.answer}
                     </p>
                   )}
@@ -906,16 +903,16 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         {/* Contact Section */}
         <section
           id="contact"
-          className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
+          className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5"
         >
           <div className="space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
               Corporate Desk
             </p>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
               Need Assistance With Your Brand Campaign?
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs sm:text-sm text-slate-600">
               Reach our Corporate Partnerships desk at{' '}
               <a
                 href="mailto:grobaxlimited@gmail.com"
@@ -929,7 +926,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href="mailto:grobaxlimited@gmail.com"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
             >
               <Mail className="w-4 h-4 text-blue-600" />
               <span>Email Partnerships</span>
@@ -937,7 +934,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
             <a
               href={CORPORATE_APPLY_URL}
               onClick={(e) => onNavigate(e, 'apply', '/apply')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
             >
               <span>Apply Online</span>
               <ArrowRight className="w-4 h-4" />
@@ -946,16 +943,16 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
         </section>
 
         {/* Final Dark Navy CTA Strip */}
-        <section className="rounded-3xl bg-[#0c1d52] text-white p-7 sm:p-10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-white/10 border border-white/15 items-center justify-center shrink-0">
-              <BarChart3 className="w-7 h-7 text-[#facc15]" />
+        <section className="rounded-2xl bg-[#0F2761] text-white p-6 sm:p-9 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex w-12 h-12 rounded-xl bg-white/10 border border-white/15 items-center justify-center shrink-0">
+              <BarChart3 className="w-6 h-6 text-[#F5B71A]" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 Ready to Grow Your Brand?
               </h2>
-              <p className="text-sm sm:text-base text-blue-100/90">
+              <p className="text-xs sm:text-sm text-blue-100/90">
                 Submit your company application to reach campus audiences across Grobaax.
               </p>
             </div>
@@ -970,7 +967,7 @@ export const CorporateLandingPage: React.FC<CorporateLandingPageProps> = ({
                 activeCompany ? '/dashboard' : '/apply'
               )
             }
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-slate-950 font-bold text-sm sm:text-base transition-transform hover:-translate-y-0.5 shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F5B71A] hover:bg-amber-400 text-[#0F2761] font-bold text-xs sm:text-sm transition-colors shrink-0 whitespace-nowrap"
           >
             <span>{activeCompany ? 'Open Dashboard' : 'Apply to Advertise'}</span>
             <ArrowRight className="w-4 h-4" />

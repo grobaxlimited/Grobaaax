@@ -127,15 +127,15 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 sm:space-y-5 max-h-[90vh] overflow-y-auto">
+    <div className="gbx-modal-backdrop animate-in fade-in duration-150">
+      <div className="gbx-modal-panel w-full max-w-xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0F2761] dark:bg-blue-600 text-white flex items-center justify-center shrink-0">
               <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 {isSuspendedOrRevoked
                   ? 'Blogger Access Restricted'
                   : isPending
@@ -151,15 +151,15 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
         {isSuspendedOrRevoked ? (
-          <div className="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-3">
-            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 text-sm font-black">
+          <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-3">
+            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 text-sm font-bold">
               <Ban className="w-5 h-5 shrink-0" />
               <span>School Blogger Access Suspended or Removed</span>
             </div>
@@ -178,8 +178,8 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
           </div>
         ) : isPending && existingApplication ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-2">
-              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 text-xs font-black uppercase tracking-wider">
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-2">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
                 <Clock className="w-4 h-4 shrink-0" />
                 <span>Pending Grobaax Admin Review</span>
               </div>
@@ -246,8 +246,8 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
           <form onSubmit={handleSubmit} className="space-y-4">
 
             {isRejected && existingApplication?.reviewNotes && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs space-y-1">
-                <div className="font-black text-rose-700 dark:text-rose-300">
+              <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs space-y-1">
+                <div className="font-bold text-rose-700 dark:text-rose-300">
                   Previous Application Note:
                 </div>
                 <p className="text-slate-700 dark:text-slate-300">{existingApplication.reviewNotes}</p>
@@ -255,12 +255,12 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
             )}
 
             {/* Auto-filled Read-Only Verified Campus Identity */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="flex items-center gap-2">
                 <User className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase text-slate-500">Full Name</div>
-                  <div className="font-black text-slate-900 dark:text-white truncate">{applicantName}</div>
+                  <div className="font-bold text-slate-900 dark:text-white truncate">{applicantName}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
                   <div className="text-[10px] font-bold uppercase text-slate-500">
                     Verified Institution
                   </div>
-                  <div className="font-black text-slate-900 dark:text-white truncate">
+                  <div className="font-bold text-slate-900 dark:text-white truncate">
                     {homeInstitutionName}
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export const BloggerApplicationModal: React.FC<BloggerApplicationModalProps> = (
                 id="submit-blogger-application-btn"
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="gbx-btn-primary px-5 py-2 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>

@@ -41,8 +41,8 @@ export const OfflineIndicator: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-xl animate-slideUp">
-      <WifiOff className="w-4 h-4 shrink-0 animate-pulse" />
+    <div className="fixed bottom-4 left-3 right-3 sm:left-4 sm:right-auto z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white shadow-xl animate-slideUp">
+      <WifiOff className="w-4 h-4 shrink-0" />
       <span>Offline Mode — Cached data is being used.</span>
     </div>
   );

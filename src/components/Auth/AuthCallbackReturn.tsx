@@ -109,25 +109,25 @@ export const AuthCallbackReturn: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#040817] text-white flex flex-col items-center justify-center p-6 text-center select-none font-sans">
-      <div className="relative mb-6">
-        <div className="w-20 h-20 rounded-3xl bg-blue-600 flex items-center justify-center text-white shadow-2xl shadow-blue-500/40 animate-pulse">
-          <GraduationCap className="w-10 h-10" />
+    <div className="fixed inset-0 z-50 bg-[#050B18] text-white flex flex-col items-center justify-center p-5 text-center select-none font-sans">
+      <div className="relative mb-5">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0F2761] border border-blue-500/40 flex items-center justify-center text-white shadow-xl">
+          <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10" />
         </div>
-        <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-emerald-500 border-2 border-[#040817] flex items-center justify-center text-white shadow-md">
+        <div className="absolute -bottom-1 -right-1 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500 border-2 border-[#050B18] flex items-center justify-center text-white shadow-md">
           {isProcessing ? (
-            <Loader2 className="w-5 h-5 text-white animate-spin" />
+            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-spin" />
           ) : (
-            <CheckCircle2 className="w-5 h-5 text-white" />
+            <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           )}
         </div>
       </div>
 
-      <h1 className="text-2xl font-black tracking-tight text-white mb-2">
+      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">
         {isProcessing ? 'Connecting Scholar...' : 'Signed in Successfully!'}
       </h1>
 
-      <p className="text-sm text-slate-300 max-w-xs mb-8 leading-relaxed">
+      <p className="text-xs sm:text-sm text-slate-300 max-w-xs mb-6 leading-relaxed">
         {isProcessing
           ? 'Finalizing your authenticated session...'
           : 'Your Grobaax session is connected. You can now return to the app.'}
@@ -136,14 +136,14 @@ export const AuthCallbackReturn: React.FC = () => {
       <button
         type="button"
         onClick={handleManualClose}
-        className="w-full max-w-xs py-3.5 px-6 rounded-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-sm shadow-xl shadow-blue-600/40 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+        className="w-full max-w-xs py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
       >
         <span>Return to Grobaax</span>
         <ArrowRight className="w-4 h-4" />
       </button>
 
-      <p className="text-xs text-slate-500 mt-4">
-        Or tap the <span className="text-slate-300 font-bold">[✕]</span> at the top of your screen.
+      <p className="text-xs text-slate-400 mt-4">
+        Or tap the <span className="text-slate-200 font-bold">[✕]</span> at the top of your screen.
       </p>
     </div>
   );

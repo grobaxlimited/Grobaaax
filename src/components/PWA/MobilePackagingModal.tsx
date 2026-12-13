@@ -56,40 +56,40 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl max-h-[90vh] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
+    <div className="gbx-modal-backdrop animate-in fade-in duration-200">
+      <div className="gbx-modal-panel relative w-full max-w-3xl max-h-[90vh] bg-[#0B1324] border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
         
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center text-white shadow-md">
-              <Smartphone className="w-5 h-5" />
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between bg-[#0F172A] shrink-0 gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F2761] border border-blue-500/40 flex items-center justify-center text-white shadow-xs shrink-0">
+              <Smartphone className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className="font-extrabold text-base sm:text-lg text-white tracking-tight flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 className="font-bold text-sm sm:text-base text-white tracking-tight flex items-center gap-2 flex-wrap">
                 <span>Grobaax Mobile Packaging Suite</span>
-                <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                   Ready
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
                 Single-codebase packaging for Google Play (Android APK/AAB) &amp; Apple App Store (iOS)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-5 space-y-6 overflow-y-auto flex-1 text-xs">
+        <div className="p-3.5 sm:p-5 space-y-4 sm:space-y-5 overflow-y-auto flex-1 text-xs">
           
           {/* Quick Notice & Iframe Fallback Banner */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-blue-200">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-[#0F2761]/40 border border-blue-500/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-blue-200">
             <div className="flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
@@ -117,7 +117,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700 flex flex-col justify-between space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-emerald-400 font-extrabold">
+                  <div className="flex items-center gap-2 text-emerald-400 font-bold">
                     <Smartphone className="w-4 h-4" />
                     <span>Android Package</span>
                   </div>
@@ -147,7 +147,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                   <span>{downloadingId === 'android' ? 'Downloading...' : 'Download Android Project (.zip)'}</span>
                 </button>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(getAbsoluteDownloadUrl('/api/download/android'), 'android_link')}
@@ -173,7 +173,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700 flex flex-col justify-between space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-blue-400 font-extrabold">
+                  <div className="flex items-center gap-2 text-blue-400 font-bold">
                     <Apple className="w-4 h-4" />
                     <span>iOS App Store Package</span>
                   </div>
@@ -203,7 +203,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                   <span>{downloadingId === 'ios' ? 'Downloading...' : 'Download iOS Project (.zip)'}</span>
                 </button>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(getAbsoluteDownloadUrl('/api/download/ios'), 'ios_link')}
@@ -228,9 +228,9 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
 
 
           {/* 3. Complete Suite & Guide Downloads */}
-          <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/35 text-blue-400 flex items-center justify-center shrink-0">
                 <PackageCheck className="w-5 h-5" />
               </div>
               <div>
@@ -254,7 +254,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
                 type="button"
                 onClick={() => handleDownload('/api/download/mobile-suite', 'grobaax-mobile-packaging-suite.zip', 'suite')}
                 disabled={downloadingId === 'suite'}
-                className="py-2 px-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+                className="py-2 px-3.5 rounded-xl bg-[#0F2761] hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm border border-blue-500/30 transition cursor-pointer disabled:opacity-50"
               >
                 {downloadingId === 'suite' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                 <span>{downloadingId === 'suite' ? 'Downloading...' : 'Download Suite (.zip)'}</span>
@@ -272,7 +272,7 @@ export const MobilePackagingModal: React.FC<MobilePackagingModalProps> = ({
 
           {/* Step-by-Step Instructions */}
           <div className="space-y-3 pt-2">
-            <h4 className="font-extrabold text-xs text-white uppercase tracking-wider flex items-center gap-2">
+            <h4 className="font-bold text-xs text-white uppercase tracking-wider flex items-center gap-2">
               <Terminal className="w-4 h-4 text-emerald-400" />
               <span>How to Build APK, AAB &amp; iOS from Downloaded Package</span>
             </h4>

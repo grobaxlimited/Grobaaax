@@ -34,42 +34,42 @@ export const PWAInstallGuideModal: React.FC<PWAInstallGuideModalProps> = ({
   return (
     <div
       id="pwa-install-guide-modal"
-      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn"
+      className="gbx-modal-backdrop z-[9999] animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-4 sm:p-6 relative animate-slideUp text-slate-900 dark:text-slate-100 max-h-[90vh] overflow-y-auto"
+        className="gbx-modal-panel max-w-md overflow-hidden p-4 sm:p-5 relative animate-slideUp text-slate-900 dark:text-slate-100 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           title="Close"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 mb-3.5 sm:mb-5 pr-6">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 mb-3.5 sm:mb-4 pr-7">
           <img
             src="/pwa-192x192.png"
             alt="Grobaax"
-            className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl shadow-md border border-blue-500/30 object-cover shrink-0"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl shadow-xs border border-blue-500/30 object-cover shrink-0"
           />
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <span>Install Grobaax</span>
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" />
             </h3>
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium leading-snug">
               Represent your school title, conquer academic arenas, and connect with scholars nationwide.
             </p>
           </div>
         </div>
 
-        {/* Benefits Pill List */}
-        <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mb-3.5 sm:mb-5">
+        {/* Benefits List */}
+        <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-1.5 sm:gap-2 mb-3.5 sm:mb-4">
           <div className="p-2 sm:p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold text-blue-800 dark:text-blue-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>Instant Home Screen Launch</span>
@@ -88,7 +88,7 @@ export const PWAInstallGuideModal: React.FC<PWAInstallGuideModalProps> = ({
                 onTriggerNativeInstall();
                 onClose();
               }}
-              className="w-full py-2.5 sm:py-3.5 px-4 rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-black text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="gbx-btn-primary w-full py-2.5 sm:py-3 px-4 text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Tap to Install on Device Now</span>

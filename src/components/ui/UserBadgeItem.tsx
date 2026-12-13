@@ -60,11 +60,11 @@ export const PremiumPackageBadge: React.FC<{
   if (isArbiter) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-[#0F2761] text-[#F5B71A] border border-amber-400/50 whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded text-[9.5px] font-bold uppercase tracking-wide bg-[#0F2761] text-[#F5B71A] border border-amber-400/50 whitespace-nowrap leading-tight ${className}`}
         title="Official School Dome Arbiter"
       >
         <Shield className="w-2.5 h-2.5 text-[#F5B71A] shrink-0" />
-        <span className="truncate">Official Arbiter</span>
+        <span>Arbiter</span>
       </span>
     );
   }
@@ -72,11 +72,11 @@ export const PremiumPackageBadge: React.FC<{
   if (isVip) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-400/20 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300 border border-amber-500/35 whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded text-[9.5px] font-bold uppercase tracking-wide bg-amber-400/20 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap leading-tight ${className}`}
         title={`Active VIP Scholar Package: ${tier}`}
       >
         <Crown className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="truncate">VIP</span>
+        <span>VIP</span>
       </span>
     );
   }
@@ -84,11 +84,11 @@ export const PremiumPackageBadge: React.FC<{
   if (isFree) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded text-[9.5px] font-semibold uppercase tracking-wide bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap leading-tight ${className}`}
         title="Free Scholar Account"
       >
         <User className="w-2.5 h-2.5 text-slate-500 dark:text-slate-400 shrink-0" />
-        <span className="truncate">Free</span>
+        <span>Free</span>
       </span>
     );
   }
@@ -101,11 +101,11 @@ export const PremiumPackageBadge: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-blue-600/10 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-600/25 whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded text-[9.5px] font-bold uppercase tracking-wide bg-blue-600/10 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-600/25 whitespace-nowrap leading-tight ${className}`}
       title={`Active Premium Package: ${tier}`}
     >
       <Sparkles className="w-2.5 h-2.5 shrink-0" />
-      <span className="truncate">{label}</span>
+      <span>{label}</span>
     </span>
   );
 };
@@ -215,7 +215,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
   if (!hasPremium) {
     return (
       <div className={`inline-flex flex-col min-w-0 ${className}`}>
-        <div className="inline-flex items-center gap-1.5 flex-wrap min-w-0">
+        <div className="inline-flex items-center gap-1 flex-wrap min-w-0">
           <span className={`font-semibold text-slate-900 dark:text-slate-100 truncate ${textSizeClass}`}>
             {name}
           </span>
@@ -224,7 +224,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
           {parsedBadge && (
             <span
-              className={`inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] rounded-md border shrink-0 ${
+              className={`inline-flex items-center justify-center px-1 py-[1px] text-[10px] leading-tight rounded border shrink-0 ${
                 parsedBadge.color
               } ${badgeClassName}`}
               title={`Equipped Honour: ${parsedBadge.title}`}
@@ -246,7 +246,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
   return (
     <div className={`inline-flex flex-col min-w-0 ${className}`}>
-      <div className="inline-flex items-center gap-1.5 flex-wrap min-w-0">
+      <div className="inline-flex items-center gap-1 flex-wrap min-w-0">
         <span
           className={`font-bold truncate ${
             isCm
@@ -275,7 +275,7 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
 
         {parsedBadge && (
           <span
-            className={`inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] rounded-md border shrink-0 ${
+            className={`inline-flex items-center justify-center px-1 py-[1px] text-[10px] leading-tight rounded border shrink-0 ${
               parsedBadge.color
             } ${badgeClassName}`}
             title={`Equipped Honour: ${parsedBadge.title}`}
@@ -285,12 +285,12 @@ export const UserBadgeItem: React.FC<UserBadgeItemProps> = ({
         )}
 
         {isCm ? (
-          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 whitespace-nowrap">
+          <span className="px-1.5 py-[1px] rounded text-[9.5px] font-semibold leading-tight bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-0.5 whitespace-nowrap">
             <Shield className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
-            <span>Community Manager</span>
+            <span>CM</span>
           </span>
         ) : isStaff ? (
-          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#0F2761] dark:bg-slate-800 text-white border border-blue-800/30 dark:border-slate-700 inline-flex items-center gap-1 whitespace-nowrap">
+          <span className="px-1.5 py-[1px] rounded text-[9.5px] font-semibold leading-tight bg-[#0F2761] dark:bg-slate-800 text-white border border-blue-800/30 dark:border-slate-700 inline-flex items-center gap-0.5 whitespace-nowrap">
             <span>Staff</span>
           </span>
         ) : null}

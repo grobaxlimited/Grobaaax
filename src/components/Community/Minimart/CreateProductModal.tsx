@@ -255,26 +255,27 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
 
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-3 sm:my-6">
+    <div className="gbx-modal-backdrop overflow-y-auto animate-in fade-in duration-200">
+      <div className="gbx-modal-panel relative w-full max-w-xl overflow-hidden my-auto">
         {/* Top Header Banner */}
-        <div className="px-3.5 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 bg-[#0F2761] text-white flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-[#F5B71A]/15 text-[#F5B71A] border border-[#F5B71A]/30 shrink-0">
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-black tracking-tight truncate">
+              <h3 className="text-sm sm:text-base font-bold tracking-tight truncate">
                 {initialProduct ? 'Edit Product Listing' : 'List Item on Minimart'}
               </h3>
-              <p className="text-[10.5px] sm:text-xs text-blue-200 truncate">
-                School-focused student discovery & direct WhatsApp connection
+              <p className="text-[11px] text-blue-200 truncate">
+                School-focused discovery &amp; direct WhatsApp contact
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg sm:rounded-xl text-blue-200 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -282,49 +283,47 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
 
         {/* Free Plan Full Paywall State */}
         {!initialProduct && eligibility.userTier === 'free' ? (
-          <div className="p-4 sm:p-8 space-y-3.5 sm:space-y-6 text-center">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-amber-500/20 via-amber-400/20 to-amber-500/10 text-amber-500 border border-amber-500/30 flex items-center justify-center mx-auto shadow-inner">
-              <Crown className="w-6 h-6 sm:w-8 sm:h-8" />
+          <div className="p-4 sm:p-6 space-y-4 text-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-amber-500/15 text-[#F5B71A] border border-amber-500/30 flex items-center justify-center mx-auto">
+              <Crown className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
 
-            <div className="space-y-1.5 sm:space-y-2 max-w-md mx-auto">
-              <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[11px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                🔒 Free Scholar Account
-              </span>
-              <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">
+            <div className="space-y-1.5 max-w-md mx-auto">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Free Scholar Account
+              </p>
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Seller Subscription Required
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                To maintain a safe, trusted, and scam-free campus marketplace, listing products and services on Grobaax Minimart is exclusive to active <strong className="text-amber-600 dark:text-amber-400">Premium</strong> and <strong className="text-amber-600 dark:text-amber-400">VIP</strong> scholars.
+                To keep Grobaax Minimart safe and trusted, listing products and services is available to active <strong className="text-amber-600 dark:text-amber-400">Premium</strong> and <strong className="text-amber-600 dark:text-amber-400">VIP</strong> scholars.
               </p>
             </div>
 
-            {/* Feature comparison / perks */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left max-w-lg mx-auto">
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
-                <div className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
-                  <span className="text-base">⭐</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-lg mx-auto">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>Premium Plan</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
-                  List up to 3 items per day with 12-hour live campus visibility and verified scholar badge.
+                  List up to 3 items per day with 12-hour live campus visibility and verified badge.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1">
-                <div className="flex items-center gap-2 font-bold text-xs text-amber-700 dark:text-amber-300">
-                  <span className="text-base">👑</span>
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-xs text-amber-700 dark:text-amber-300">
+                  <Crown className="w-3.5 h-3.5 text-[#F5B71A]" />
                   <span>VIP Titan Plan</span>
                 </div>
                 <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80 leading-normal">
-                  List up to 6 items daily with 12-hour live visibility, priority search placement, and VIP badge.
+                  List up to 6 items daily with priority search placement and VIP badge.
                 </p>
               </div>
             </div>
 
-            {/* Perks bullet checklist */}
-            <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 max-w-lg mx-auto text-left">
-              <div className="text-xs font-bold text-blue-900 dark:text-blue-200 mb-1.5">
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 max-w-lg mx-auto text-left">
+              <div className="text-xs font-bold text-[#0F2761] dark:text-blue-200 mb-1.5">
                 Every Subscriber Enjoys:
               </div>
               <ul className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
@@ -338,20 +337,19 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
                 </li>
                 <li className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>0% commission — Keep 100% of your earnings</span>
+                  <span>0% commission — keep 100% of your earnings</span>
                 </li>
               </ul>
             </div>
 
-            {/* CTAs */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   openWalletModal('upgrade');
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 shadow-lg shadow-amber-950/20 transition-all transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                className="gbx-btn-gold w-full sm:w-auto px-5 py-2.5 text-xs cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-current" />
                 <span>Subscribe to Start Selling</span>
@@ -359,7 +357,7 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto px-5 py-3 rounded-2xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="gbx-btn-secondary w-full sm:w-auto px-4 py-2.5 text-xs cursor-pointer"
               >
                 Browse Minimart as Buyer
               </button>
@@ -405,7 +403,7 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[72vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-3.5 max-h-[72vh] overflow-y-auto">
           {/* Title */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -468,7 +466,7 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
                 Price (₦ NGN) *
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-black text-slate-500">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">
                   ₦
                 </span>
                 <input
@@ -698,24 +696,24 @@ export const CreateProductModal: React.FC<CreateProductModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="gbx-btn-secondary px-4 py-2 text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || (eligibility.userTier === 'free' && !initialProduct)}
-              className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-800 hover:to-indigo-800 text-white shadow-md shadow-blue-950/30 transition cursor-pointer disabled:opacity-50 flex items-center gap-2"
+              className="gbx-btn-primary px-5 py-2 text-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <span>Publishing...</span>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-3.5 h-3.5" />
                   <span>{initialProduct ? 'Save Changes' : 'Publish Listing'}</span>
                 </>
               )}

@@ -293,7 +293,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm sm:text-xl font-extrabold tracking-tight text-white truncate">
+              <span className="text-sm sm:text-xl font-bold tracking-tight text-white truncate">
                 GROBAAX
               </span>
               <span className="hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
@@ -334,21 +334,21 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           <button
             type="button"
             onClick={onComplete}
-            className="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+            className="text-[11px] sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-white/10 cursor-pointer whitespace-nowrap"
           >
             Skip Tour
           </button>
           <button
             type="button"
             onClick={onGoToLogin}
-            className="text-xs sm:text-sm font-semibold text-blue-300 hover:text-white transition-colors px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer"
+            className="text-[11px] sm:text-sm font-semibold text-blue-300 hover:text-white transition-colors px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer whitespace-nowrap"
           >
             Login
           </button>
           <button
             type="button"
             onClick={onGoToRegister}
-            className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-[#0F172A] transition-colors px-3.5 py-1.5 rounded-xl bg-[#F5B71A] hover:bg-[#eab308] cursor-pointer"
+            className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-[#0F172A] transition-colors px-3.5 py-1.5 rounded-xl bg-[#F5B71A] hover:bg-[#eab308] cursor-pointer whitespace-nowrap"
           >
             Register
           </button>
@@ -371,7 +371,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl xl:text-4xl 2xl:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
+            <h1 className="text-3xl xl:text-4xl 2xl:text-5xl font-bold tracking-tight leading-[1.15] text-white">
               {currentMeta.title.includes(currentMeta.highlightText) ? (
                 <>
                   {currentMeta.title.split(currentMeta.highlightText)[0]}
@@ -434,7 +434,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           {/* Right Column: Visual Stage Showcase */}
           <div className="lg:col-span-6 xl:col-span-6 flex items-center justify-center">
             <div className="relative w-full max-w-[480px] xl:max-w-[520px]">
-              <div className="absolute -inset-4 bg-gradient-to-tr from-blue-600/20 via-sky-500/10 to-amber-500/15 rounded-3xl blur-2xl opacity-75" />
+              <div className="absolute -inset-4 bg-gradient-to-tr from-blue-600/20 via-sky-500/10 to-amber-500/15 rounded-2xl blur-2xl opacity-75" />
               <div className="relative z-10 transition-all duration-300">
                 {currentMeta.visual}
               </div>
@@ -446,7 +446,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         <div className="lg:hidden flex flex-col items-center text-center w-full max-w-md mx-auto space-y-3 sm:space-y-4 animate-in fade-in zoom-in-95 duration-200">
           {/* Headline & Subtitle */}
           <div className="space-y-1.5 max-w-sm px-1">
-            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight leading-tight text-white">
               {currentMeta.title.includes(currentMeta.highlightText) ? (
                 <>
                   {currentMeta.title.split(currentMeta.highlightText)[0]}
@@ -475,11 +475,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           </div>
 
           {/* Bottom 4 Feature Value Grid for Mobile */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full pt-0.5">
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-4 gap-2 w-full pt-0.5">
             {currentMeta.featureCards.slice(0, 4).map((feat, idx) => (
               <div
                 key={idx}
-                className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/10"
+                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white/[0.04] border border-white/10"
               >
                 <div className="mb-1">{feat.icon}</div>
                 <span className="text-[11px] font-semibold text-slate-200">

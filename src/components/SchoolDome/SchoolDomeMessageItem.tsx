@@ -554,29 +554,31 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
         {/* Message Content Body */}
         <div className="flex-1 min-w-0">
-          {/* Top Line */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <UserBadgeItem
-              name={message.userName}
-              verified={hasPremium || isStaffOrAdmin || (message as any).verified}
-              isPremium={hasPremium}
-              isVip={isVip}
-              isExpired={isMessageUserExpired}
-              membershipTier={
-                isArbiter
-                  ? 'OFFICIAL ARBITER'
-                  : (message as any).membershipTier ||
-                    (isVip ? 'VIP SCHOLAR' : isStaffOrAdmin ? 'VIP SCHOLAR' : hasPremium ? 'PREMIUM SCHOLAR' : 'FREE SCHOLAR')
-              }
-              subscriptionExpiry={(message as any).subscriptionExpiry}
-              equippedBadge={effectiveEquippedBadge}
-              role={(message as any).role}
-              isStaffOrAdmin={isStaffOrAdmin}
-              isCommunityManager={isCommunityManager}
-              size="sm"
-            />
+          {/* Top Line: Name/Badges left, Timestamp pinned top-right */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <UserBadgeItem
+                name={message.userName}
+                verified={hasPremium || isStaffOrAdmin || (message as any).verified}
+                isPremium={hasPremium}
+                isVip={isVip}
+                isExpired={isMessageUserExpired}
+                membershipTier={
+                  isArbiter
+                    ? 'OFFICIAL ARBITER'
+                    : (message as any).membershipTier ||
+                      (isVip ? 'VIP SCHOLAR' : isStaffOrAdmin ? 'VIP SCHOLAR' : hasPremium ? 'PREMIUM SCHOLAR' : 'FREE SCHOLAR')
+                }
+                subscriptionExpiry={(message as any).subscriptionExpiry}
+                equippedBadge={effectiveEquippedBadge}
+                role={(message as any).role}
+                isStaffOrAdmin={isStaffOrAdmin}
+                isCommunityManager={isCommunityManager}
+                size="sm"
+              />
+            </div>
 
-            <span className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium ml-auto tabular-nums">
+            <span className="shrink-0 pt-0.5 text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium tabular-nums whitespace-nowrap">
               {formattedTime}
             </span>
           </div>
@@ -594,14 +596,14 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
           {/* Message Content: Question Challenge Card vs Announcement vs Normal */}
           {message.type === 'question' ? (
-            <div className="mt-1.5 p-2.5 sm:p-3.5 bg-[#0B1324] border border-amber-500/40 rounded-xl sm:rounded-2xl text-white shadow-md space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-white/10">
+            <div className="mt-1.5 p-2.5 sm:p-3.5 bg-[#0B1324] border border-amber-500/40 rounded-xl text-white shadow-md space-y-2">
+              <div className="flex items-center justify-between gap-1.5 flex-wrap pb-1.5 border-b border-white/10">
                 <div className="flex items-center gap-1.5 font-bold text-[11px] sm:text-xs text-amber-300">
                   <Sparkles className="w-3.5 h-3.5 text-[#F5B71A] shrink-0" />
                   <span>Elimination Challenge #{message.competitionRef?.questionNumber || 1}</span>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-md bg-[#F5B71A] text-[#0F172A] font-bold text-[10px] sm:text-[11px] whitespace-nowrap">
+                  <span className="px-1.5 py-0.5 rounded bg-[#F5B71A] text-[#0F172A] font-bold text-[10px] whitespace-nowrap">
                     Survival Round
                   </span>
                   {(() => {

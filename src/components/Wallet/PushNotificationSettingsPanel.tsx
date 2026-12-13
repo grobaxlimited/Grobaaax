@@ -315,11 +315,11 @@ export const PushNotificationSettingsPanel: React.FC = () => {
   const currentDeviceRegistered = devices.some((d) => d.isCurrentDevice);
 
   return (
-    <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3 sm:space-y-4">
+    <div className="gbx-card p-3.5 sm:p-5 space-y-3 sm:space-y-4">
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div>
-          <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
-            <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" />
+          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2">
+            <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>Notification & External Push Preferences</span>
           </h3>
           <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 leading-snug">
@@ -368,7 +368,7 @@ export const PushNotificationSettingsPanel: React.FC = () => {
               <BellOff className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0 mt-0.5" />
             )}
             <div>
-              <div className="font-extrabold text-slate-900 dark:text-white">
+              <div className="font-bold text-slate-900 dark:text-white">
                 External Push Notifications (Grobaax Account)
               </div>
               <div className="text-[9.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
@@ -410,7 +410,7 @@ export const PushNotificationSettingsPanel: React.FC = () => {
       {/* 2. Registered Devices List */}
       <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 sm:space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-white tabular-nums">
+          <div className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
             Registered Push Devices ({devices.length})
           </div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -451,7 +451,7 @@ export const PushNotificationSettingsPanel: React.FC = () => {
 
         {capability?.status === 'ios_install_required' && (
           <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-blue-500/10 border border-blue-500/20 text-[10px] sm:text-[11px] text-slate-700 dark:text-slate-200 space-y-1 sm:space-y-1.5">
-            <div className="font-extrabold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+            <div className="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
               <Smartphone className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>iPhone & iPad (iOS 16.4+)</span>
             </div>

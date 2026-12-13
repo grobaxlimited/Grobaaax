@@ -116,13 +116,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
         className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#050B18]/95 border-b border-slate-200/90 dark:border-slate-800/90 backdrop-blur-xl transition-colors"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8">
+        <div className="gbx-page-container">
           {/* Top Header Row */}
-          <div className="h-12 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
+          <div className="h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-3">
             {/* Left Section: On iPhone/iOS, shows Brand Mark. On Android/Desktop, keeps Top Navigation */}
             {isIOS ? (
               <div className="flex items-center gap-2 select-none">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#0F2761] border border-blue-700/40 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-[#0F2761] border border-blue-700/40 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
                   G
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -135,7 +135,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                 </div>
               </div>
             ) : (
-              <nav className="flex items-center gap-0.5 sm:gap-1 min-w-0">
+              <nav className="flex items-center gap-0.5 min-[400px]:gap-1 min-w-0">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -184,13 +184,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                         }
                       }}
                       title={item.label}
-                      className={`relative w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 md:w-auto md:h-9 md:px-3 rounded-xl transition-all flex items-center gap-1.5 justify-center cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`relative w-7 h-8 min-[360px]:w-8 min-[400px]:w-9 min-[400px]:h-9 md:w-auto md:h-9 md:px-3 rounded-xl transition-all flex items-center gap-1.5 justify-center cursor-pointer whitespace-nowrap shrink-0 ${
                         isActive
                           ? 'bg-[#0F2761] dark:bg-blue-600 text-white shadow-xs'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className="w-[15px] h-[15px] min-[400px]:w-4 min-[400px]:h-4 shrink-0" />
                       <span className="hidden md:inline text-xs font-semibold">
                         {item.label}
                       </span>
@@ -202,10 +202,6 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                           className="absolute -top-1 -right-1"
                         />
                       )}
-
-                      {isActive && (
-                        <span className="absolute bottom-0.5 left-2 right-2 h-0.5 bg-[#F5B71A] rounded-full" />
-                      )}
                     </button>
                   );
                 })}
@@ -213,7 +209,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
             )}
 
             {/* Right Controls */}
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 min-[400px]:gap-1.5 shrink-0">
               {isSuperOrAdmin && onOpenAdminPanel && (
                 <button
                   id="header-open-admin-btn"
@@ -221,9 +217,9 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                   onClick={onOpenAdminPanel}
                   title="Open Admin Dashboard"
                   aria-label="Open Admin Dashboard"
-                  className="relative h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#0F2761] hover:bg-[#163685] text-white font-semibold text-xs flex items-center gap-1 border border-blue-800/40 transition cursor-pointer shrink-0"
+                  className="relative h-8 min-[400px]:h-9 px-2 min-[400px]:px-2.5 rounded-xl bg-[#0F2761] hover:bg-[#163685] text-white font-semibold text-xs flex items-center gap-1 border border-blue-800/40 transition cursor-pointer shrink-0"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5B71A]" />
+                  <ShieldCheck className="w-3.5 h-3.5 min-[400px]:w-4 min-[400px]:h-4 text-[#F5B71A]" />
                   {adminTotalUnread > 0 && (
                     <NotificationBadge
                       count={adminTotalUnread}
@@ -240,11 +236,11 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({ onOpenAdminPanel }
                 onClick={() => setIsNotificationsOpen(true)}
                 title="View Notifications"
                 aria-label="View Notifications"
-                className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center shrink-0 ${
+                className={`relative w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex items-center justify-center shrink-0 ${
                   isNotificationsOpen ? 'bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : ''
                 }`}
               >
-                <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+                <Bell className="w-4 h-4 min-[400px]:w-[18px] min-[400px]:h-[18px]" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#050B18] tabular-nums">
                     {unreadCount > 9 ? '9+' : unreadCount}

@@ -44,6 +44,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [isConfirmingDelete, setIsConfirmingDelete] = React.useState(false);
   const [isConfirmingMarkSold, setIsConfirmingMarkSold] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
+  const [shareCopied, setShareCopied] = React.useState(false);
 
   if (!isOpen || !product) return null;
 
@@ -104,49 +105,54 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         url: window.location.href,
       }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(
+      navigator.clipboard?.writeText(
         `Check out ${product.productName} for ₦${product.price.toLocaleString()} on Grobaax Minimart!`
-      );
-      alert('Product link copied to clipboard!');
+      ).catch(() => {});
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-3 sm:my-6">
+    <div className="gbx-modal-backdrop overflow-y-auto animate-in fade-in duration-200">
+      <div className="gbx-modal-panel relative w-full max-w-2xl overflow-hidden my-auto">
         {/* Top Header */}
-        <div className="p-2.5 sm:p-4 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-900 text-white">
+        <div className="px-3.5 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold">
+            <span className="px-2 py-0.5 rounded-md bg-[#0F2761] dark:bg-blue-600 text-white font-bold">
               {product.categoryName || 'Minimart Item'}
             </span>
             {product.isNegotiable && (
-              <span className="px-2 py-0.5 rounded-full text-[9.5px] sm:text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-emerald-600 dark:text-emerald-400">
                 Negotiable
               </span>
             )}
-            <span className={`px-2 py-0.5 rounded-full text-[9.5px] sm:text-[11px] font-semibold ${
+            <span className="text-slate-300 dark:text-slate-600">·</span>
+            <span className={
               isExpired
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                ? 'text-slate-500 dark:text-slate-400'
                 : product.status === 'suspended'
-                ? 'bg-rose-500/20 text-rose-600'
-                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-            }`}>
-              {isExpired ? 'Listing Expired' : product.status.toUpperCase()}
+                ? 'text-rose-600 dark:text-rose-400'
+                : 'text-emerald-600 dark:text-emerald-400'
+            }>
+              {isExpired ? 'Expired' : product.status === 'active' ? 'Active' : product.status}
             </span>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
             <button
+              type="button"
               onClick={handleShare}
               title="Share listing"
-              className="p-1.5 sm:p-2 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg sm:rounded-xl transition cursor-pointer"
+              className="px-2 py-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition cursor-pointer flex items-center gap-1 text-[11px] font-semibold"
             >
               <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              {shareCopied && <span className="text-emerald-600 dark:text-emerald-400">Copied</span>}
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 sm:p-2 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg sm:rounded-xl transition cursor-pointer"
+              className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition cursor-pointer"
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -179,19 +185,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* Title & Price Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-snug">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
                 {product.productName}
               </h2>
-              <div className="flex items-center gap-2 mt-1 text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-2 mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <Calendar className="w-3.5 h-3.5" />
                   <span>Posted {new Date(product.createdAt).toLocaleDateString()}</span>
                 </span>
                 {!isExpired && hoursLeft > 0 && (
                   <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold">
-                    <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    <Clock className="w-3.5 h-3.5" />
                     <span>Expires in ~{hoursLeft}h</span>
                   </span>
                 )}
@@ -199,10 +205,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             <div className="text-left sm:text-right">
-              <div className="text-xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <div className="text-lg sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 ₦{product.price.toLocaleString()}
               </div>
-              <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium">
+              <span className="text-[11px] text-slate-500 font-medium">
                 {product.isNegotiable ? 'Negotiable Price' : 'Fixed Price'}
               </span>
             </div>
@@ -239,7 +245,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => openExternalWhatsApp(waUrl)}
-                className="px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/20 transition flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
+                className="px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/20 transition flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
               >
                 <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Chat on WhatsApp</span>
@@ -308,7 +314,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <span className="font-black">Campus Safety Tip:</span>
+              <span className="font-bold">Campus Safety Tip:</span>
               <p className="text-[11px] leading-relaxed text-amber-800/90 dark:text-amber-300/90">
                 Grobaax Minimart is for discovery only. Always meet in busy, well-lit campus areas (library, faculty quad, cafeteria). Never transfer money before inspecting items in person.
               </p>
@@ -317,21 +323,21 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-3.5 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
           <div>
             {!isOwner && onReport && (
               <button
                 type="button"
                 onClick={() => onReport(product)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer flex items-center gap-1.5"
               >
                 <Flag className="w-3.5 h-3.5" />
-                <span>Report Listing</span>
+                <span>Report</span>
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {(isOwner || isAdmin) && onEdit && (
               <button
                 type="button"
@@ -339,7 +345,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   onClose();
                   onEdit(product);
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer flex items-center gap-1.5"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit</span>
@@ -350,7 +356,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <button
                 type="button"
                 onClick={handleMarkSold}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Mark Sold</span>
@@ -361,7 +367,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600/10 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/10 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>
@@ -371,7 +377,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 transition cursor-pointer"
+              className="gbx-btn-primary px-4 py-1.5 text-xs cursor-pointer"
             >
               Close
             </button>

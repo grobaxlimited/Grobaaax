@@ -86,16 +86,16 @@ export const BloggerSubscriptionGateModal: React.FC<BloggerSubscriptionGateModal
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/65 backdrop-blur-xs animate-in fade-in duration-150">
-        <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 sm:space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="gbx-modal-backdrop animate-in fade-in duration-150">
+        <div className="gbx-modal-panel w-full max-w-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[90vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-start justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F2761] dark:bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
                 <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white">
+                <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white">
                   {isPostMode
                     ? 'Subscription Required to Post Articles'
                     : 'Subscribe to Become a School Blogger'}
@@ -112,7 +112,7 @@ export const BloggerSubscriptionGateModal: React.FC<BloggerSubscriptionGateModal
             <button
               type="button"
               onClick={onClose}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -154,7 +154,7 @@ export const BloggerSubscriptionGateModal: React.FC<BloggerSubscriptionGateModal
                   <div className="space-y-2 sm:space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black uppercase ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase ${
                           isVip
                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                             : 'bg-blue-600/15 text-blue-700 dark:text-blue-300'
@@ -169,10 +169,10 @@ export const BloggerSubscriptionGateModal: React.FC<BloggerSubscriptionGateModal
                     </div>
 
                     <div>
-                      <h4 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">
+                      <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                         {plan.name}
                       </h4>
-                      <div className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                      <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
                         ₦{Number(plan.priceNaira || 0).toLocaleString()}
                       </div>
                       {plan.shortDescription && (
@@ -208,7 +208,7 @@ export const BloggerSubscriptionGateModal: React.FC<BloggerSubscriptionGateModal
                         setSelectedPlan(plan);
                         setIsPaystackOpen(true);
                       }}
-                      className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="gbx-btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
                       <span>Subscribe ₦{Number(plan.priceNaira || 0).toLocaleString()} via Paystack</span>

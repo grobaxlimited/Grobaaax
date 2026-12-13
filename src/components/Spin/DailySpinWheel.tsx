@@ -217,12 +217,12 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
     if (isSpinning) return;
 
     if (!isLoggedIn) {
-      alert('Please log in or register to claim your free daily spin!');
+      setErrorMessage('Please log in or register to claim your free daily spin!');
       return;
     }
 
     if (canSpin === false) {
-      alert('You have already used your free spin today! Return tomorrow for another chance.');
+      setErrorMessage('You have already used your free spin today! Return tomorrow for another chance.');
       return;
     }
 
@@ -391,7 +391,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
   return (
     <section
       id="grobaax-daily-spin-feature"
-      className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/30 shadow-xl p-5 sm:p-7 lg:p-8 ${className}`}
+      className={`relative overflow-hidden rounded-2xl bg-[#0B1324] text-white border border-slate-800 shadow-lg p-4 sm:p-6 lg:p-7 ${className}`}
     >
       {/* Hidden celebration confetti canvas */}
       <canvas
@@ -399,68 +399,64 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
         className="fixed inset-0 pointer-events-none z-50 w-full h-full"
       />
 
-      {/* Background ambient lighting */}
-      <div className="absolute -top-24 -right-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
       {/* Header Banner */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-indigo-500/20 pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500/30 to-amber-600/20 text-amber-300 border border-amber-400/40 flex items-center gap-1.5 shadow-xs">
-              <Sparkles className="w-3 h-3 text-amber-400 animate-spin" style={{ animationDuration: '8s' }} />
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5 border-b border-slate-800 pb-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-[#F5B71A] border border-amber-400/30 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-[#F5B71A]" />
               1 Free Spin Daily
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-400/30">
               Win Up To 50 GP
             </span>
             {canSpin && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                 Ready to Spin
               </span>
             )}
           </div>
 
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white flex items-center gap-2.5">
-            <span>🎡</span>
-            <span className="bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
-              Grobaax Daily Spin Wheel
-            </span>
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            <Gift className="w-5 h-5 text-[#F5B71A] shrink-0" />
+            <span>Grobaax Daily Spin Wheel</span>
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Every registered scholar receives <strong>1 free spin every calendar day</strong>. Spin the wheel to claim bonus GP rewards added directly to your wallet!
+            Every registered scholar receives <strong className="text-white">1 free spin every calendar day</strong>. Spin the wheel to claim bonus GP rewards added directly to your wallet.
           </p>
         </div>
 
         {/* Quick Action Badges */}
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
+            type="button"
             onClick={fetchUserSpinHistory}
-            className="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 text-xs font-bold transition border border-slate-700 flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition border border-slate-700 flex items-center gap-1.5 cursor-pointer"
             title="View your past spin rewards"
           >
-            <History className="w-3.5 h-3.5 text-amber-400" />
+            <History className="w-3.5 h-3.5 text-[#F5B71A]" />
             <span>Spin History</span>
           </button>
 
           <button
+            type="button"
             onClick={() => (onOpenWallet ? onOpenWallet() : openWalletModal('history'))}
-            className="px-3.5 py-2 rounded-xl bg-indigo-900/60 hover:bg-indigo-800/60 text-indigo-200 text-xs font-bold transition border border-indigo-700/50 flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3 py-2 rounded-xl bg-[#0F2761] hover:bg-[#173680] text-blue-100 text-xs font-semibold transition border border-blue-700/50 flex items-center gap-1.5 cursor-pointer"
           >
-            <Coins className="w-3.5 h-3.5 text-amber-400" />
+            <Coins className="w-3.5 h-3.5 text-[#F5B71A]" />
             <span>Wallet Ledger</span>
           </button>
         </div>
       </div>
 
       {/* Main Wheel & Info Area */}
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-6">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-5">
         {/* Left Side: Interactive Spinning Wheel Component (lg: 6 cols) */}
         <div className="lg:col-span-6 flex flex-col items-center justify-center">
-          <div className="relative w-72 h-72 sm:w-84 sm:h-84 md:w-92 md:h-92 flex items-center justify-center">
-            {/* Outer Glowing Golden Rim */}
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 p-1.5 shadow-[0_0_35px_rgba(245,158,11,0.35)] animate-pulse">
+          <div className="relative w-60 h-60 min-[360px]:w-72 min-[360px]:h-72 sm:w-84 sm:h-84 flex items-center justify-center">
+            {/* Outer Golden Rim */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 p-1.5 shadow-[0_0_24px_rgba(245,183,26,0.25)]">
               <div className="w-full h-full rounded-full bg-slate-950 p-2 relative flex items-center justify-center overflow-hidden">
                 {/* 16 Rim Indicator Bulbs */}
                 {Array.from({ length: 16 }).map((_, idx) => {
@@ -488,11 +484,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
 
             {/* Pointer / Needle Indicator at TOP (12 o'clock) */}
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
-              <div
-                className={`transition-transform duration-75 ${
-                  isSpinning ? 'animate-bounce' : ''
-                }`}
-              >
+              <div className="transition-transform duration-75">
                 {/* Needle Shape */}
                 <svg
                   width="36"
@@ -649,10 +641,10 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                 <RefreshCw className="w-7 h-7 text-white animate-spin" />
               ) : canSpin ? (
                 <>
-                  <span className="text-[10px] font-black text-amber-950 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-amber-950 uppercase tracking-wider">
                     TAP TO
                   </span>
-                  <span className="text-base font-black text-white uppercase tracking-tight drop-shadow-md">
+                  <span className="text-sm sm:text-base font-bold text-white uppercase tracking-tight drop-shadow-sm">
                     SPIN
                   </span>
                 </>
@@ -689,13 +681,13 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
 
               <div className="space-y-1 flex-1">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <h3 className="text-sm font-black text-white">
+                  <h3 className="text-sm font-bold text-white">
                     {canSpin
                       ? 'Free Daily Spin Available!'
                       : 'You Have Already Spun Today!'}
                   </h3>
                   {!canSpin && (
-                    <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[11px] tabular-nums font-bold border border-amber-400/30">
+                    <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[11px] tabular-nums font-bold border border-amber-400/30">
                       Next: {formattedCountdown}
                     </span>
                   )}
@@ -719,31 +711,31 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
 
           {/* Reward Slices Preview Grid */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-300 font-semibold px-1">
+            <div className="flex items-center justify-between text-xs text-slate-300 font-semibold px-0.5">
               <span>Wheel Reward Amounts (8 Slices)</span>
-              <span className="text-[11px] text-amber-400 flex items-center gap-1 font-bold">
+              <span className="text-[11px] text-[#F5B71A] flex items-center gap-1 font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 Daily GP Payout
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 min-[360px]:grid-cols-4 gap-2">
               {DEFAULT_SPIN_SLICES.map((slice, idx) => (
                 <div
                   key={idx}
-                  className={`p-2.5 rounded-xl border text-center transition-transform hover:scale-102 ${
+                  className={`p-2 rounded-xl border text-center ${
                     slice.amount === 50
-                      ? 'bg-gradient-to-br from-amber-500/20 to-yellow-500/10 border-amber-400/60 shadow-xs'
+                      ? 'bg-amber-500/15 border-amber-400/60'
                       : 'bg-slate-800/60 border-slate-700/80'
                   }`}
                 >
                   <div
-                    className="text-xs sm:text-sm font-black tracking-tight"
+                    className="text-xs sm:text-sm font-bold tracking-tight tabular-nums"
                     style={{ color: slice.color }}
                   >
                     {slice.label}
                   </div>
-                  <div className="text-[9px] text-slate-400 font-medium mt-0.5">
+                  <div className="text-[10px] text-slate-400 font-medium mt-0.5">
                     {slice.amount <= 10
                       ? 'Common'
                       : slice.amount <= 20
@@ -768,24 +760,25 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
           )}
 
           {/* Large Interactive Spin Button */}
-          <div className="pt-2">
+          <div className="pt-1">
             <button
+              type="button"
               onClick={handleSpinClick}
               disabled={isSpinning || canSpin === false || !isLoggedIn}
-              className={`w-full py-4 px-6 rounded-2xl font-black text-sm uppercase tracking-wider transition-all duration-200 shadow-lg flex items-center justify-center gap-2 cursor-pointer ${
+              className={`w-full py-3 px-5 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
                 canSpin && !isSpinning && isLoggedIn
-                  ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-[1.01] active:scale-[0.99]'
+                  ? 'bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A]'
                   : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed opacity-80'
               }`}
             >
               {isSpinning ? (
                 <>
-                  <RefreshCw className="w-5 h-5 animate-spin" />
+                  <RefreshCw className="w-4 h-4 animate-spin" />
                   <span>Spinning Wheel... Good Luck!</span>
                 </>
               ) : canSpin && isLoggedIn ? (
                 <>
-                  <Sparkles className="w-5 h-5 text-amber-950" />
+                  <Sparkles className="w-4 h-4 text-[#0F172A]" />
                   <span>Spin Now — 100% Free</span>
                 </>
               ) : !isLoggedIn ? (
@@ -793,7 +786,7 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
               ) : (
                 <>
                   <Clock className="w-4 h-4 text-slate-400" />
-                  <span>Already Spun Today • Returns in {formattedCountdown}</span>
+                  <span className="tabular-nums">Already Spun Today • Returns in {formattedCountdown}</span>
                 </>
               )}
             </button>
@@ -801,15 +794,16 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
 
           {/* Recent user spin history teaser */}
           {userSpinTxs.length > 0 && (
-            <div className="pt-1 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Last Spin: <strong>+{userSpinTxs[0].amount} GP</strong></span>
-                <span className="text-slate-500">({userSpinTxs[0].date})</span>
+            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 gap-2">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="truncate">Last Spin: <strong className="text-slate-200 tabular-nums">+{userSpinTxs[0].amount} GP</strong></span>
+                <span className="text-slate-500 hidden sm:inline">({userSpinTxs[0].date})</span>
               </span>
               <button
+                type="button"
                 onClick={fetchUserSpinHistory}
-                className="text-amber-400 hover:text-amber-300 font-bold hover:underline cursor-pointer"
+                className="text-[#F5B71A] hover:text-amber-300 font-bold hover:underline cursor-pointer shrink-0 tabular-nums"
               >
                 View all ({userSpinTxs.length})
               </button>
@@ -822,26 +816,28 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
       {/* RESULT CELEBRATION MODAL                                                  */}
       {/* ========================================================================= */}
       {showCelebration && wonReward && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-md rounded-3xl bg-slate-900 border-2 border-amber-400 shadow-2xl p-6 sm:p-8 text-center space-y-5 animate-scale-up">
+        <div className="gbx-modal-backdrop z-50 animate-fade-in">
+          <div className="gbx-modal-panel max-w-md bg-[#0B1324] border-2 border-[#F5B71A]/80 p-5 sm:p-6 text-center space-y-4">
             {/* Close Button */}
             <button
+              type="button"
               onClick={() => setShowCelebration(false)}
-              className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition cursor-pointer"
+              aria-label="Close reward celebration"
+              className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             {/* Icon Banner */}
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-300 mx-auto flex items-center justify-center shadow-lg shadow-amber-500/30 animate-bounce">
-              <Gift className="w-10 h-10 text-slate-950" />
+            <div className="w-14 h-14 rounded-2xl bg-[#F5B71A] mx-auto flex items-center justify-center shadow-md">
+              <Gift className="w-7 h-7 text-[#0F172A]" />
             </div>
 
             <div className="space-y-1.5">
-              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                🎉 Daily Spin Winner!
+              <span className="inline-block px-2.5 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wider bg-amber-500/20 text-[#F5B71A] border border-amber-400/30">
+                Daily Spin Winner
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black text-white">
+              <h3 className="text-xl sm:text-2xl font-bold text-white tabular-nums">
                 +{wonReward} GP Won!
               </h3>
               <p className="text-xs text-slate-300">
@@ -850,23 +846,23 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
             </div>
 
             {/* Transaction Receipt Card */}
-            <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 text-left space-y-2.5 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-700">
+            <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 text-left space-y-2 text-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-700 gap-2">
                 <span className="text-slate-400">Transaction Title:</span>
                 <span className="font-bold text-white flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#F5B71A]" />
                   Spin Reward
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-slate-700">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-700 gap-2">
                 <span className="text-slate-400">Reward Added:</span>
-                <span className="font-black text-emerald-400 text-sm">+{wonReward} GP</span>
+                <span className="font-bold text-emerald-400 text-sm tabular-nums">+{wonReward} GP</span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-slate-700">
-                <span className="text-slate-400">Date &amp; Time:</span>
-                <span className="text-slate-200 font-medium">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-700 gap-2">
+                <span className="text-slate-400 shrink-0">Date &amp; Time:</span>
+                <span className="text-slate-200 font-medium text-right">
                   {wonTransaction?.date ||
                     new Date().toLocaleDateString('en-US', {
                       month: 'long',
@@ -882,17 +878,18 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-slate-700">
-                <span className="text-slate-400">Reference ID:</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="tabular-nums text-amber-300 text-[11px]">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-700 gap-2">
+                <span className="text-slate-400 shrink-0">Reference ID:</span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="tabular-nums text-amber-300 text-[11px] truncate">
                     {wonTransaction?.transactionId || wonTransaction?.id || 'TX_SPIN_REF'}
                   </span>
                   <button
+                    type="button"
                     onClick={() =>
                       handleCopyTx(wonTransaction?.transactionId || wonTransaction?.id || '')
                     }
-                    className="p-1 rounded text-slate-400 hover:text-white"
+                    className="p-1 rounded text-slate-400 hover:text-white shrink-0 cursor-pointer"
                     title="Copy reference ID"
                   >
                     {copiedTxId === (wonTransaction?.transactionId || wonTransaction?.id) ? (
@@ -904,9 +901,9 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">Status:</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
                   Completed
                 </span>
@@ -914,21 +911,23 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-2.5 pt-1">
               <button
+                type="button"
                 onClick={() => {
                   setShowCelebration(false);
                   if (onOpenWallet) onOpenWallet();
                   else openWalletModal('history');
                 }}
-                className="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-blue-500 text-white font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <Coins className="w-4 h-4 text-amber-400" />
+                <Coins className="w-4 h-4 text-[#F5B71A]" />
                 <span>View In Wallet</span>
               </button>
               <button
+                type="button"
                 onClick={() => setShowCelebration(false)}
-                className="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition border border-slate-700 cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition border border-slate-700 cursor-pointer"
               >
                 Close
               </button>
@@ -941,25 +940,27 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
       {/* USER SPIN TRANSACTIONS HISTORY MODAL                                      */}
       {/* ========================================================================= */}
       {showHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-xl max-h-[85vh] rounded-3xl bg-slate-900 border border-indigo-500/30 shadow-2xl p-6 sm:p-7 flex flex-col space-y-4">
+        <div className="gbx-modal-backdrop z-50 animate-fade-in">
+          <div className="gbx-modal-panel max-w-xl max-h-[85vh] bg-[#0B1324] border-slate-700 p-4 sm:p-6 flex flex-col space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                  <History className="w-5 h-5" />
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-[#F5B71A] shrink-0">
+                  <History className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-white">Your Spin Reward History</h3>
-                  <p className="text-xs text-slate-400">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-white truncate">Your Spin Reward History</h3>
+                  <p className="text-[11px] sm:text-xs text-slate-400 truncate">
                     Official ledger entries recorded from your daily spin claims
                   </p>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition cursor-pointer"
+                aria-label="Close spin history modal"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -968,17 +969,17 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
             {/* Transaction List */}
             <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
               {isLoadingHistory ? (
-                <div className="py-12 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin text-amber-400" />
+                <div className="py-10 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#F5B71A]" />
                   <span>Loading spin history...</span>
                 </div>
               ) : historyList.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 space-y-2">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto text-slate-500">
-                    <Gift className="w-6 h-6" />
+                <div className="py-10 text-center text-slate-400 space-y-2">
+                  <div className="w-11 h-11 rounded-xl bg-slate-800 flex items-center justify-center mx-auto text-slate-500">
+                    <Gift className="w-5 h-5" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-300">No Spin Transactions Yet</h4>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  <h4 className="text-sm font-bold text-slate-200">No Spin Transactions Yet</h4>
+                  <p className="text-xs text-slate-400 max-w-sm mx-auto">
                     Take your free daily spin on the wheel above to record your first spin transaction!
                   </p>
                 </div>
@@ -986,15 +987,15 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                 historyList.map((tx, idx) => (
                   <div
                     key={tx.id || tx.transactionId || idx}
-                    className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    className="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-white flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                          <Sparkles className="w-3.5 h-3.5 text-[#F5B71A]" />
                           Spin Reward
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
                           <CheckCircle2 className="w-2.5 h-2.5" />
                           Completed
                         </span>
@@ -1004,11 +1005,12 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                         {tx.date || (tx.createdAt?.toDate ? tx.createdAt.toDate().toLocaleString() : 'Recent')}
                       </div>
 
-                      <div className="flex items-center gap-1 text-[10px] tabular-nums text-slate-400">
-                        <span>Ref: {tx.transactionId || tx.id}</span>
+                      <div className="flex items-center gap-1 text-[10.5px] tabular-nums text-slate-400">
+                        <span className="truncate">Ref: {tx.transactionId || tx.id}</span>
                         <button
+                          type="button"
                           onClick={() => handleCopyTx(tx.transactionId || tx.id)}
-                          className="p-0.5 hover:text-white"
+                          className="p-0.5 hover:text-white shrink-0 cursor-pointer"
                           title="Copy reference ID"
                         >
                           {copiedTxId === (tx.transactionId || tx.id) ? (
@@ -1020,8 +1022,8 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
                       </div>
                     </div>
 
-                    <div className="text-right sm:self-center">
-                      <span className="text-base font-black text-emerald-400">
+                    <div className="text-right sm:self-center shrink-0">
+                      <span className="text-sm sm:text-base font-bold text-emerald-400 tabular-nums">
                         +{tx.amount} GP
                       </span>
                     </div>
@@ -1032,10 +1034,11 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ onOpenWallet, cl
 
             {/* Footer */}
             <div className="border-t border-slate-800 pt-3 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">
-                Total spins: <strong>{historyList.length}</strong>
+              <span className="text-xs text-slate-400 tabular-nums">
+                Total spins: <strong className="text-slate-200">{historyList.length}</strong>
               </span>
               <button
+                type="button"
                 onClick={() => setShowHistoryModal(false)}
                 className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition border border-slate-700 cursor-pointer"
               >

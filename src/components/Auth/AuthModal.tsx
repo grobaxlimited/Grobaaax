@@ -508,10 +508,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             <div className="relative flex items-center justify-center my-2">
-              <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-              <span className="bg-white dark:bg-[#0B1324] px-3 text-[11px] uppercase font-semibold text-slate-400 tracking-wider whitespace-nowrap">
+              <div className="border-t border-slate-200 dark:border-slate-800 flex-1" />
+              <span className="px-3 text-[11px] uppercase font-semibold text-slate-400 tracking-wider whitespace-nowrap">
                 Or with Email
               </span>
+              <div className="border-t border-slate-200 dark:border-slate-800 flex-1" />
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-3">

@@ -93,22 +93,23 @@ export const ReportProductModal: React.FC<ReportProductModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div className="gbx-modal-backdrop animate-in fade-in duration-200">
+      <div className="gbx-modal-panel relative w-full max-w-lg overflow-hidden">
         {/* Header */}
-        <div className="px-3.5 sm:px-6 py-3 sm:py-4 bg-rose-950 text-white flex items-center justify-between gap-2 border-b border-rose-900/50">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 bg-rose-950 text-white flex items-center justify-between gap-2 border-b border-rose-900/50">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
               <ShieldAlert className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold truncate">Report Listing to Grobaax Security</h3>
-              <p className="text-[10.5px] sm:text-xs text-rose-200 truncate max-w-xs">{product.productName}</p>
+              <h3 className="text-sm sm:text-base font-bold truncate">Report Listing</h3>
+              <p className="text-[11px] text-rose-200 truncate max-w-xs">{product.productName}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg sm:rounded-xl text-rose-200 hover:text-white hover:bg-rose-900/50 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-rose-200 hover:text-white hover:bg-rose-900/50 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>

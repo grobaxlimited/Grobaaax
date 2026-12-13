@@ -398,7 +398,7 @@ export const AdvertisementTicker: React.FC = () => {
                               type="button"
                               onClick={() => handleVisitWebsite(selectedSponsor)}
                               style={selectedStyle.ctaButtonStyle}
-                              className="w-full py-2 sm:py-3 px-4 sm:px-5 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm cursor-pointer transition-opacity hover:opacity-90"
+                              className="w-full py-2.5 sm:py-3 px-4 sm:px-5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm cursor-pointer transition-opacity hover:opacity-90"
                             >
                               <span>{selectedSponsor.ctaLabel || 'Visit Website'}</span>
                               <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -428,7 +428,7 @@ export const AdvertisementTicker: React.FC = () => {
             handleOpenSponsorsModal();
           }
         }}
-        className="relative z-30 w-full overflow-hidden bg-slate-50/95 dark:bg-[#081020]/95 text-slate-800 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800/80 py-1.5 px-2.5 sm:px-4 flex items-center select-none cursor-pointer"
+        className="relative z-30 w-full overflow-hidden bg-slate-50/95 dark:bg-[#081020]/95 text-slate-800 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800/80 py-1.5 select-none cursor-pointer"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
@@ -438,55 +438,57 @@ export const AdvertisementTicker: React.FC = () => {
         onTouchCancel={() => setIsPaused(false)}
         title="Click to view Active Sponsors"
       >
-        {/* Fixed Tag */}
-        <div className="shrink-0 flex items-center gap-1 pr-2 font-bold text-blue-700 dark:text-blue-400 border-r border-slate-300 dark:border-slate-700 mr-2 text-[10px] uppercase tracking-wider">
-          <Sparkles className="w-3 h-3 text-[#F5B71A]" />
-          <span className="hidden min-[360px]:inline">Sponsors</span>
-        </div>
-
-        {/* Ticker Content Marquee */}
-        <div className="flex-1 overflow-hidden relative pointer-events-none">
-          <div
-            className={`animate-ticker-marquee items-center gap-5 whitespace-nowrap font-medium ${
-              isPaused || isSponsorsModalOpen ? 'animate-ticker-paused' : ''
-            }`}
-          >
-            {repeatedItems.map((item, idx) => {
-              const itemBrandStyle = getBrandHighlightStyles(item.brandHighlightColor);
-              return (
-                <div
-                  key={`${item.id}-${idx}`}
-                  className="inline-flex items-center gap-1.5 shrink-0 text-[11px] leading-none select-none"
-                >
-                  <span
-                    style={itemBrandStyle.pillStyle}
-                    className="px-1.5 py-0.5 text-[10px] font-bold rounded-md border shrink-0"
-                  >
-                    {item.brandName}
-                  </span>
-                  <span className="text-slate-700 dark:text-slate-200 font-medium">
-                    {item.shortMessage}
-                  </span>
-                  <span className="text-slate-300 dark:text-slate-700 mx-1 shrink-0">&bull;</span>
-                </div>
-              );
-            })}
+        <div className="gbx-page-container flex items-center">
+          {/* Fixed Tag */}
+          <div className="shrink-0 flex items-center gap-1 pr-2 font-bold text-blue-700 dark:text-blue-400 border-r border-slate-300 dark:border-slate-700 mr-2 text-[10px] uppercase tracking-wider">
+            <Sparkles className="w-3 h-3 text-[#F5B71A]" />
+            <span className="hidden min-[360px]:inline">Sponsors</span>
           </div>
-        </div>
 
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsVisible(false);
-          }}
-          className="shrink-0 pl-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
-          title="Dismiss Ticker"
-          aria-label="Dismiss Ticker"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
+          {/* Ticker Content Marquee */}
+          <div className="flex-1 overflow-hidden relative pointer-events-none">
+            <div
+              className={`animate-ticker-marquee items-center gap-5 whitespace-nowrap font-medium ${
+                isPaused || isSponsorsModalOpen ? 'animate-ticker-paused' : ''
+              }`}
+            >
+              {repeatedItems.map((item, idx) => {
+                const itemBrandStyle = getBrandHighlightStyles(item.brandHighlightColor);
+                return (
+                  <div
+                    key={`${item.id}-${idx}`}
+                    className="inline-flex items-center gap-1.5 shrink-0 text-[11px] leading-none select-none"
+                  >
+                    <span
+                      style={itemBrandStyle.pillStyle}
+                      className="px-1.5 py-0.5 text-[10px] font-bold rounded-md border shrink-0"
+                    >
+                      {item.brandName}
+                    </span>
+                    <span className="text-slate-700 dark:text-slate-200 font-medium">
+                      {item.shortMessage}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700 mx-1 shrink-0">&bull;</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Close button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsVisible(false);
+            }}
+            className="shrink-0 pl-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            title="Dismiss Ticker"
+            aria-label="Dismiss Ticker"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       {sponsorModalNode}

@@ -58,6 +58,8 @@ export const AdminWalletManager: React.FC = () => {
   const [userSearchTerm, setUserSearchTerm] = useState('');
   const [isAdjustingTarget, setIsAdjustingTarget] = useState(false);
   const [adjustSuccessMsg, setAdjustSuccessMsg] = useState('');
+  const [adjustErrorMsg, setAdjustErrorMsg] = useState('');
+  const [broadcastStatusMsg, setBroadcastStatusMsg] = useState('');
 
   const loadUsersForWallet = async () => {
     try {
@@ -173,6 +175,7 @@ export const AdminWalletManager: React.FC = () => {
     
     setIsAdjustingTarget(true);
     setAdjustSuccessMsg('');
+    setAdjustErrorMsg('');
 
     try {
       const targetUser = allUsers.find(u => u.id === selectedTargetUserId) || currentUser;
@@ -196,7 +199,7 @@ export const AdminWalletManager: React.FC = () => {
       setTimeout(() => setAdjustSuccessMsg(''), 5000);
     } catch (err: any) {
       console.error('Error adjusting GP:', err);
-      alert(`Error adjusting GP: ${err?.message || err}`);
+      setAdjustErrorMsg(`Error adjusting GP: ${err?.message || err}`);
     } finally {
       setIsAdjustingTarget(false);
     }
@@ -249,7 +252,8 @@ export const AdminWalletManager: React.FC = () => {
     });
     setNotifTitle('');
     setNotifMessage('');
-    alert('📢 Broadcast notification dispatched to all scholars.');
+    setBroadcastStatusMsg('Broadcast notification dispatched to all scholars.');
+    setTimeout(() => setBroadcastStatusMsg(''), 5000);
   };
 
   return (
@@ -719,6 +723,12 @@ export const AdminWalletManager: React.FC = () => {
               <span>{adjustSuccessMsg}</span>
             </div>
           )}
+          {adjustErrorMsg && (
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{adjustErrorMsg}</span>
+            </div>
+          )}
 
           <form onSubmit={handleManualAdjust} className="space-y-4">
             <div>
@@ -786,6 +796,12 @@ export const AdminWalletManager: React.FC = () => {
       {/* SUBTAB 6: NOTIFICATIONS BROADCAST */}
       {activeAdminSubTab === 'notifications' && (
         <form onSubmit={handleSendBroadcastNotif} className="space-y-4 max-w-lg">
+          {broadcastStatusMsg && (
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{broadcastStatusMsg}</span>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">Notification Title</label>
             <input
