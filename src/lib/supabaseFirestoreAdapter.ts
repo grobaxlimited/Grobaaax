@@ -272,7 +272,10 @@ export function startAfter(value: any): QueryConstraint {
   return { type: 'startAfter', value };
 }
 
-export async function getDoc<T = any>(docRef: DocumentReference): Promise<DocumentSnapshot<T>> {
+export async function getDoc<T = any>(
+  docRef: DocumentReference,
+  options?: { bypassCache?: boolean }
+): Promise<DocumentSnapshot<T>> {
   if (!docRef || !docRef.id) {
     return {
       id: '',
@@ -282,7 +285,7 @@ export async function getDoc<T = any>(docRef: DocumentReference): Promise<Docume
     };
   }
 
-  const data = await getDocFromSupabase<T>(docRef.collection, docRef.id);
+  const data = await getDocFromSupabase<T>(docRef.collection, docRef.id, options);
   const exists = data !== null && data !== undefined;
 
   return {
@@ -293,7 +296,10 @@ export async function getDoc<T = any>(docRef: DocumentReference): Promise<Docume
   };
 }
 
-export async function getDocs<T = any>(target: CollectionReference | Query): Promise<QuerySnapshot<T>> {
+export async function getDocs<T = any>(
+  target: CollectionReference | Query,
+  options?: { bypassCache?: boolean }
+): Promise<QuerySnapshot<T>> {
   const collectionName = target.collection;
   const constraints = target.type === 'query' ? target.constraints : [];
 
@@ -315,6 +321,7 @@ export async function getDocs<T = any>(target: CollectionReference | Query): Pro
     where: whereOpts,
     orderBy: orderOpts,
     limit: limitVal,
+    bypassCache: options?.bypassCache,
   });
 
   const docs: DocumentSnapshot<T>[] = items.map((item: any) => {
@@ -343,12 +350,16 @@ export async function getDocs<T = any>(target: CollectionReference | Query): Pro
 export async function setDoc<T = any>(
   docRef: DocumentReference,
   data: T,
-  options?: { merge?: boolean; isServerAuthoritative?: boolean }
+  options?: { merge?: boolean; isServerAuthoritative?: boolean; bypassCache?: boolean; throwOnError?: boolean }
 ): Promise<void> {
   const merge = options?.merge ?? true;
   let finalData: any = data;
   if (merge) {
-    const existing = await getDocFromSupabase(docRef.collection, docRef.id);
+    const existing = await getDocFromSupabase(
+      docRef.collection,
+      docRef.id,
+      options?.bypassCache ? { bypassCache: true } : undefined
+    );
     finalData = resolveFieldUpdates(existing, data);
   } else {
     finalData = resolveFieldUpdates({}, data);
@@ -359,10 +370,17 @@ export async function setDoc<T = any>(
 export async function updateDoc<T = any>(
   docRef: DocumentReference,
   data: Partial<T>,
-  options?: { isServerAuthoritative?: boolean }
+  options?: { isServerAuthoritative?: boolean; bypassCache?: boolean; throwIfMissing?: boolean; throwOnError?: boolean }
 ): Promise<void> {
-  const existing = await getDocFromSupabase(docRef.collection, docRef.id);
+  const existing = await getDocFromSupabase(
+    docRef.collection,
+    docRef.id,
+    options?.bypassCache ? { bypassCache: true } : undefined
+  );
   if (!existing || Object.keys(existing).length === 0) {
+    if (options?.throwIfMissing) {
+      throw new Error(`Document not found: ${docRef.path}`);
+    }
     // In Firestore semantics, updateDoc requires the document to exist first.
     // Prevent creating orphan partial documents with missing schema fields.
     return;

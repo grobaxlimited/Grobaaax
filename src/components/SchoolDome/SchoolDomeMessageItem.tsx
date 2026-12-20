@@ -43,7 +43,7 @@ interface SchoolDomeMessageItemProps {
   questions?: SchoolDomeQuestion[];
   season?: SchoolDomeSeason | null;
   onReply?: (message: SchoolDomeMessage) => void;
-  onAnswerSubmit?: (message: SchoolDomeMessage, answerText: string) => void;
+  onAnswerSubmit?: (message: SchoolDomeMessage, answerText: string) => Promise<boolean | void> | void;
   onOpenRegistration?: () => void;
   onOpenUpgrade?: () => void;
   onDelete?: (messageId: string) => void;
@@ -833,19 +833,26 @@ export const SchoolDomeMessageItem: React.FC<SchoolDomeMessageItemProps> = ({
 
                     {isInlineReplying && !hasRepliedToQuestion && !isExplicitClosed && !isFreeBlockedOnThisQuestion && (
                       <form
-                        onSubmit={(e) => {
+                        onSubmit={async (e) => {
                           e.preventDefault();
                           const trimmed = inlineAnswerText.trim();
                           if (!trimmed || isInlineSubmitting) return;
                           setIsInlineSubmitting(true);
-                          if (onAnswerSubmit) {
-                            onAnswerSubmit(message, trimmed);
-                          } else if (onReply) {
-                            onReply(message);
+                          try {
+                            let ok = true;
+                            if (onAnswerSubmit) {
+                              const result = await onAnswerSubmit(message, trimmed);
+                              if (result === false) ok = false;
+                            } else if (onReply) {
+                              onReply(message);
+                            }
+                            if (ok) {
+                              setInlineAnswerText('');
+                              setIsInlineReplying(false);
+                            }
+                          } finally {
+                            setIsInlineSubmitting(false);
                           }
-                          setInlineAnswerText('');
-                          setIsInlineReplying(false);
-                          setIsInlineSubmitting(false);
                         }}
                         className="mt-1.5 p-2.5 bg-[#070E1D] rounded-xl border border-amber-500/40 space-y-2 text-left"
                       >

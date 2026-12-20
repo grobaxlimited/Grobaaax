@@ -33,6 +33,7 @@ interface SchoolDomeComposerProps {
   onOpenUpgrade?: () => void;
   onOpenRegister?: () => void;
   onOpenCreateQuestion?: () => void;
+  isSubmittingAnswer?: boolean;
 }
 
 const QUICK_EMOJIS = ['🔥', '⚡', '❤️', '👏', '🎯', '💯', '👍', '😊', '😂', '🎉'];
@@ -49,6 +50,7 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
   hasRepliedToTarget = false,
   isUserRegistered = false,
   isUserStanding = false,
+  isSubmittingAnswer = false,
   isRegistrationLocked = false,
   onOpenUpgrade,
   onOpenRegister,
@@ -172,6 +174,7 @@ export const SchoolDomeComposer: React.FC<SchoolDomeComposerProps> = ({
     e.preventDefault();
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    if (replyToMessage?.type === 'question' && isSubmittingAnswer) return;
 
     if (replyToMessage?.type === 'question' && isFreeScholarRestrictedOnQuestion) {
       setNoticeText('Question cards are reserved for Premium & VIP scholars. Upgrade your plan to answer challenges.');

@@ -395,16 +395,38 @@ function deepMergeOperations(existing: any, incoming: any): any {
         cur = cur[parts[i]];
       }
       const lastKey = parts[parts.length - 1];
-      if (val && typeof val === 'object' && (val as any).__op === 'increment') {
-        cur[lastKey] = (Number(cur[lastKey]) || 0) + Number((val as any).value || 0);
+      if (val && typeof val === 'object' && (val as any).__op) {
+        const op = (val as any).__op;
+        if (op === 'increment') {
+          cur[lastKey] = (Number(cur[lastKey]) || 0) + Number((val as any).value || 0);
+        } else if (op === 'arrayUnion') {
+          const existingArr = Array.isArray(cur[lastKey]) ? cur[lastKey] : [];
+          const toAdd = (val as any).items || [];
+          cur[lastKey] = Array.from(new Set([...existingArr, ...toAdd]));
+        } else if (op === 'arrayRemove') {
+          const existingArr = Array.isArray(cur[lastKey]) ? cur[lastKey] : [];
+          const toRemove = new Set((val as any).items || []);
+          cur[lastKey] = existingArr.filter((item: any) => !toRemove.has(item));
+        }
       } else {
         cur[lastKey] = val;
       }
       continue;
     }
 
-    if (val && typeof val === 'object' && (val as any).__op === 'increment') {
-      result[key] = (Number(result[key]) || 0) + Number((val as any).value || 0);
+    if (val && typeof val === 'object' && (val as any).__op) {
+      const op = (val as any).__op;
+      if (op === 'increment') {
+        result[key] = (Number(result[key]) || 0) + Number((val as any).value || 0);
+      } else if (op === 'arrayUnion') {
+        const existingArr = Array.isArray(result[key]) ? result[key] : [];
+        const toAdd = (val as any).items || [];
+        result[key] = Array.from(new Set([...existingArr, ...toAdd]));
+      } else if (op === 'arrayRemove') {
+        const existingArr = Array.isArray(result[key]) ? result[key] : [];
+        const toRemove = new Set((val as any).items || []);
+        result[key] = existingArr.filter((item: any) => !toRemove.has(item));
+      }
     } else if (val && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date)) {
       result[key] = deepMergeOperations(result[key] || {}, val);
     } else {
@@ -421,8 +443,15 @@ function sanitizeOperations(obj: any): any {
   if (obj instanceof Date) return obj;
   const result: any = {};
   for (const [k, v] of Object.entries(obj)) {
-    if (v && typeof v === 'object' && (v as any).__op === 'increment') {
-      result[k] = Number((v as any).value || 0);
+    if (v && typeof v === 'object' && (v as any).__op) {
+      const op = (v as any).__op;
+      if (op === 'increment') {
+        result[k] = Number((v as any).value || 0);
+      } else if (op === 'arrayUnion') {
+        result[k] = Array.from(new Set((v as any).items || []));
+      } else if (op === 'arrayRemove') {
+        result[k] = [];
+      }
     } else if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date)) {
       result[k] = sanitizeOperations(v);
     } else {
@@ -440,7 +469,7 @@ export async function setDocToSupabase<T = any>(
   docId: string,
   data: T,
   merge: boolean = true,
-  options?: { isServerAuthoritative?: boolean }
+  options?: { isServerAuthoritative?: boolean; bypassCache?: boolean; throwOnError?: boolean }
 ): Promise<T> {
   const table = normalizeTableName(tableName);
   const now = new Date().toISOString();
@@ -453,7 +482,9 @@ export async function setDocToSupabase<T = any>(
 
   const protectedTables = ['users', 'wallets', 'wallettransactions', 'transactions', 'guswinners', 'gusprizetransactions'];
   const needsExistingRead = merge || protectedTables.includes(table.toLowerCase());
-  const existing = needsExistingRead ? await getDocFromSupabase(tableName, docId) : null;
+  const existing = needsExistingRead
+    ? await getDocFromSupabase(tableName, docId, options?.bypassCache ? { bypassCache: true } : undefined)
+    : null;
 
   if (merge && existing) {
     finalPayload = deepMergeOperations(existing, finalPayload);
@@ -461,7 +492,7 @@ export async function setDocToSupabase<T = any>(
     finalPayload.updatedAt = now;
   }
 
-  // Sanitize any remaining __op increment objects recursively
+  // Sanitize any remaining __op objects recursively
   finalPayload = sanitizeOperations(finalPayload);
 
   // =========================================================================
@@ -643,7 +674,13 @@ export async function setDocToSupabase<T = any>(
         }
       } catch {}
       broadcastTableMutation(table, tableName, docId, finalPayload, 'set');
+      if (options?.throwOnError) {
+        throw error;
+      }
       return finalPayload as T;
+    }
+    if (options?.throwOnError) {
+      throw error;
     }
     return finalPayload as T;
   }
@@ -661,7 +698,7 @@ export async function updateDocInSupabase<T = any>(
   tableName: string,
   docId: string,
   updates: Partial<T>,
-  options?: { isServerAuthoritative?: boolean }
+  options?: { isServerAuthoritative?: boolean; bypassCache?: boolean; throwOnError?: boolean }
 ): Promise<T> {
   return setDocToSupabase<T>(tableName, docId, updates as any, true, options);
 }

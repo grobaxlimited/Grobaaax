@@ -32,6 +32,8 @@ import {
   resumeSchoolDomeSeason,
   isAnswerCorrect,
   getCanonicalQuestionId,
+  ANSWER_DEADLINE_GRACE_MS,
+  QUESTION_CLOSE_GRACE_MS,
   DEFAULT_INITIAL_SEASON,
   DEFAULT_INITIAL_QUESTION,
   DEFAULT_INITIAL_MESSAGES,
@@ -164,6 +166,11 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   const [isEliminationSpinModalOpen, setIsEliminationSpinModalOpen] = useState(false);
   const [pendingDomeSpins, setPendingDomeSpins] = useState<number>(0);
   const hasAutoPromptedEliminationSpinRef = useRef<Record<string, boolean>>({});
+  const inFlightAnswerRef = useRef<Set<string>>(new Set());
+  const submittedAnswersRef = useRef<
+    Map<string, { submittedAt: number; status: 'pending' | 'correct' | 'wrong' | 'failed'; text: string; messageId: string }>
+  >(new Map());
+  const [isSubmittingAnswer, setIsSubmittingAnswer] = useState(false);
   const [activeTab, setActiveTab] = useState<'arena' | 'results'>(initialTab);
 
   useEffect(() => {
@@ -188,6 +195,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
             setIsEliminationSpinModalOpen(false);
             setPendingDomeSpins(0);
             hasAutoPromptedEliminationSpinRef.current = {};
+            inFlightAnswerRef.current.clear();
+            submittedAnswersRef.current.clear();
+            closingQuestionRef.current = null;
           }
           return merged;
         });
@@ -209,6 +219,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
         setIsEliminationSpinModalOpen(false);
         setPendingDomeSpins(0);
         hasAutoPromptedEliminationSpinRef.current = {};
+        inFlightAnswerRef.current.clear();
+        submittedAnswersRef.current.clear();
+        closingQuestionRef.current = null;
       }
     };
     window.addEventListener('school_dome_season_reset', handleSeasonReset);
@@ -325,10 +338,35 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
   useEffect(() => {
     if (!currentSeason?.id) return;
     const unsubQ = subscribeSchoolDomeActiveQuestion(currentSeason.id, (q) => {
+      if (!q) {
+        setActiveQuestion(null);
+        return;
+      }
+      const canonicalQId = getCanonicalQuestionId(q.id);
+      const localAttempt = canonicalQId ? submittedAnswersRef.current.get(canonicalQId) : undefined;
+      const cUid = auth.currentUser?.uid || currentUser?.id || (currentUser as any)?.uid;
+      if (localAttempt && cUid && localAttempt.status !== 'failed') {
+        const mergedReplied = Array.from(new Set([...(q.repliedUserIds || []), cUid]));
+        const mergedSurvivors =
+          localAttempt.status === 'correct'
+            ? Array.from(new Set([...(q.survivorUserIds || []), cUid]))
+            : q.survivorUserIds || [];
+        const mergedEliminated =
+          localAttempt.status === 'wrong'
+            ? Array.from(new Set([...(q.eliminatedUserIds || []), cUid]))
+            : q.eliminatedUserIds || [];
+        setActiveQuestion({
+          ...q,
+          repliedUserIds: mergedReplied,
+          survivorUserIds: mergedSurvivors,
+          eliminatedUserIds: mergedEliminated,
+        });
+        return;
+      }
       setActiveQuestion(q);
     });
     return () => unsubQ();
-  }, [currentSeason?.id]);
+  }, [currentSeason?.id, currentUser?.id, (currentUser as any)?.uid]);
 
   useEffect(() => {
     if (!currentSeason?.id) return;
@@ -427,52 +465,52 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
   const spinTierType: 'free' | 'premium' | 'vip' = isVIP ? 'vip' : isPremium ? 'premium' : 'free';
 
-  // Real-time ticking sensor to instantly remove the pinned question card when its time expires
+  // Keep refs synced so timer callbacks always read latest in-flight/local submission state
+  const activeQuestionRef = useRef<SchoolDomeQuestion | null>(activeQuestion);
+  const currentSeasonRef = useRef<SchoolDomeSeason | null>(currentSeason);
+  useEffect(() => {
+    activeQuestionRef.current = activeQuestion;
+  }, [activeQuestion]);
+  useEffect(() => {
+    currentSeasonRef.current = currentSeason;
+  }, [currentSeason]);
+
+  // Real-time ticking sensor to display 0:00 immediately and trigger idempotent auto-close after grace window
   const [nowTick, setNowTick] = useState<number>(Date.now());
-  useEffect(() => {
-    if (!activeQuestion || activeQuestion.status !== 'active') return;
-    const interval = setInterval(() => {
-      const now = Date.now();
-      setNowTick(now);
-      if (activeQuestion && activeQuestion.status === 'active' && activeQuestion.endAt && activeQuestion.endAt <= now) {
-        setActiveQuestion((prev) => (prev && prev.id === activeQuestion.id ? { ...prev, status: 'closed' } : prev));
-        closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', activeQuestion.id).catch(() => {});
-      }
-    }, 500);
-    return () => clearInterval(interval);
-  }, [activeQuestion?.id, activeQuestion?.status, activeQuestion?.endAt, currentSeason?.id]);
-
-  // Auto-close active question when countdown timer expires so non-responders are automatically eliminated
   const closingQuestionRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!activeQuestion || activeQuestion.status !== 'active') return;
-    if (closingQuestionRef.current === activeQuestion.id) return;
-    const diff = activeQuestion.endAt - Date.now();
 
-    // If question was already in the past, close idempotently without false eliminations
-    if (diff <= 0) {
-      closingQuestionRef.current = activeQuestion.id;
-      setActiveQuestion((prev) => (prev && prev.id === activeQuestion.id ? { ...prev, status: 'closed' } : prev));
-      closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', activeQuestion.id).catch(() => {});
-      return;
-    }
+  const finalizeExpiredQuestion = useCallback(
+    (q: SchoolDomeQuestion) => {
+      const canonicalQId = getCanonicalQuestionId(q.id);
+      // Do NOT close locally or eliminate the user while their pre-deadline answer is still in flight
+      if (canonicalQId && inFlightAnswerRef.current.has(canonicalQId)) {
+        return;
+      }
+      if (closingQuestionRef.current === q.id) {
+        return;
+      }
+      closingQuestionRef.current = q.id;
 
-    const handleTimeout = () => {
-      closingQuestionRef.current = activeQuestion.id;
-
-      // Rule: Users are eliminated by not answering a particular question before the time expired
+      const latestSeason = currentSeasonRef.current;
+      const latestQuestion = activeQuestionRef.current;
       const cUid = currentUser?.id || (currentUser as any)?.uid;
       const cAltUid = (currentUser as any)?.uid || currentUser?.id;
+      const localAttempt = canonicalQId ? submittedAnswersRef.current.get(canonicalQId) : undefined;
+
       const isStanding = Boolean(
-        (cUid && currentSeason?.activeUserIds?.includes(cUid)) ||
-        (cAltUid && currentSeason?.activeUserIds?.includes(cAltUid))
+        (cUid && latestSeason?.activeUserIds?.includes(cUid)) ||
+          (cAltUid && latestSeason?.activeUserIds?.includes(cAltUid))
       );
       const hasSurvived = Boolean(
-        (cUid && activeQuestion.survivorUserIds?.includes(cUid)) ||
-        (cAltUid && activeQuestion.survivorUserIds?.includes(cAltUid))
+        localAttempt?.status === 'correct' ||
+          (cUid && q.survivorUserIds?.includes(cUid)) ||
+          (cAltUid && q.survivorUserIds?.includes(cAltUid)) ||
+          (cUid && latestQuestion?.survivorUserIds?.includes(cUid)) ||
+          (cAltUid && latestQuestion?.survivorUserIds?.includes(cAltUid))
       );
+      const hasPendingAnswer = Boolean(localAttempt && localAttempt.status === 'pending');
 
-      if (isStanding && !hasSurvived) {
+      if (isStanding && !hasSurvived && !hasPendingAnswer) {
         setCurrentSeason((prev) => {
           if (!prev) return prev;
           const newActive = (prev.activeUserIds || []).filter((id) => id !== cUid && id !== cAltUid);
@@ -489,8 +527,8 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
 
         // Trigger elimination spin popup immediately for eligible Premium and VIP scholars
         if (spinTierType !== 'free') {
-          if (currentSeason?.id) {
-            hasAutoPromptedEliminationSpinRef.current[`${currentSeason.id}_${cUid}`] = true;
+          if (latestSeason?.id) {
+            hasAutoPromptedEliminationSpinRef.current[`${latestSeason.id}_${cUid}`] = true;
           }
           setTimeout(() => {
             setIsEliminationSpinModalOpen(true);
@@ -499,24 +537,53 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
       }
 
       // Mark activeQuestion closed locally
-      setActiveQuestion((prev) => (prev && prev.id === activeQuestion.id ? { ...prev, status: 'closed' } : prev));
+      setActiveQuestion((prev) => (prev && prev.id === q.id ? { ...prev, status: 'closed' } : prev));
 
-      // Close question and record elimination reasons in Firestore
-      closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', activeQuestion.id).catch(() => {});
-    };
+      // Close question and reconcile all recorded answers before elimination
+      closeSchoolDomeQuestion(latestSeason?.id || 'season_dome_1', q.id).catch(() => {
+        if (closingQuestionRef.current === q.id) {
+          closingQuestionRef.current = null;
+        }
+      });
+    },
+    [currentUser?.id, (currentUser as any)?.uid, spinTierType]
+  );
 
-    const timer = setTimeout(handleTimeout, Math.max(100, diff));
+  useEffect(() => {
+    if (!activeQuestion || activeQuestion.status !== 'active') return;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      setNowTick(now);
+      const canonicalQId = getCanonicalQuestionId(activeQuestion.id);
+      if (
+        activeQuestion.endAt &&
+        now >= activeQuestion.endAt + QUESTION_CLOSE_GRACE_MS &&
+        !(canonicalQId && inFlightAnswerRef.current.has(canonicalQId))
+      ) {
+        finalizeExpiredQuestion(activeQuestion);
+      }
+    }, 500);
+    return () => clearInterval(interval);
+  }, [activeQuestion?.id, activeQuestion?.status, activeQuestion?.endAt, finalizeExpiredQuestion]);
+
+  // Auto-close active question once timer + brief settlement grace expires (never cancels in-flight submissions)
+  useEffect(() => {
+    if (!activeQuestion || activeQuestion.status !== 'active') return;
+    if (closingQuestionRef.current === activeQuestion.id) return;
+
+    const closeAt = activeQuestion.endAt + QUESTION_CLOSE_GRACE_MS;
+    const diff = closeAt - Date.now();
+
+    const timer = setTimeout(() => {
+      finalizeExpiredQuestion(activeQuestion);
+    }, Math.max(100, diff));
+
     return () => clearTimeout(timer);
   }, [
     activeQuestion?.id,
     activeQuestion?.status,
     activeQuestion?.endAt,
-    activeQuestion?.survivorUserIds,
-    currentSeason?.id,
-    currentSeason?.activeUserIds,
-    currentUser.id,
-    (currentUser as any)?.uid,
-    isStaffOrAdmin,
+    finalizeExpiredQuestion,
   ]);
 
   // Daily Limits: Free (2), Premium (15), VIP (20), Admin/Manager (Unlimited)
@@ -860,6 +927,14 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
     const canonicalQId = getCanonicalQuestionId(msg);
     const qNumber = msg.competitionRef?.questionNumber || msg.questionNumber;
 
+    // 0. Check local pending/recorded submission lock first (prevents rapid duplicate taps)
+    if (canonicalQId) {
+      const localAttempt = submittedAnswersRef.current.get(canonicalQId);
+      if (localAttempt && localAttempt.status !== 'failed') {
+        return true;
+      }
+    }
+
     // 1. Check if user's UID is in question message's repliedUserIds
     const msgReplied = msg.competitionRef?.repliedUserIds;
     if (Array.isArray(msgReplied) && (msgReplied.includes(cUid) || (cAltUid && msgReplied.includes(cAltUid)))) {
@@ -942,67 +1017,81 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
     return checkScholarSchoolDomePlanEligibility(currentUser, qObj);
   }, [replyTarget, activeQuestion, seasonQuestions, currentUser]);
 
-  const handleSendMessage = async (text: string, replyTo?: SchoolDomeMessage['replyTo']) => {
+  const handleSendMessage = async (text: string, replyTo?: SchoolDomeMessage['replyTo']): Promise<boolean> => {
+    // Capture submission timestamp immediately when user submits (NOT after network latency)
+    const submittedAt = Date.now();
+
     // Whenever admin clicks End Season, typing is strictly unavailable for regular users; admin remains open
     if (currentSeason?.status === 'ended' && !isStaffOrAdmin) {
-      return;
+      return false;
     }
 
     // Whenever season is paused, typing and answers are strictly locked for regular users; admin announcements remain open
     if (currentSeason?.status === 'paused' && !isStaffOrAdmin) {
-      return;
+      return false;
     }
 
     // Non-registered or eliminated users can spectate but cannot type/participate
     if (!isStaffOrAdmin && isSpectator) {
-      return;
+      return false;
     }
 
     // Check if this message is specifically targeting a question card
     const activeQCanonicalId = activeQuestion ? getCanonicalQuestionId(activeQuestion.id) : '';
-    const targetQCanonicalId = replyTo?.id ? getCanonicalQuestionId(replyTo.id) : '';
+    const replyRawQId = (replyTo as any)?.questionId || replyTo?.id || '';
+    const targetQCanonicalId = replyRawQId ? getCanonicalQuestionId(replyRawQId) : '';
 
     let targetQuestionObj: SchoolDomeQuestion | null = null;
-    if (activeQuestion && (
-      (activeQCanonicalId && targetQCanonicalId && activeQCanonicalId === targetQCanonicalId) ||
-      replyTo?.id === activeQuestion.id ||
-      replyTo?.id === `msg_${activeQuestion.id}` ||
-      (replyTo as any)?.questionId === activeQuestion.id ||
-      messages.some((m) => m.id === replyTo?.id && m.type === 'question' && getCanonicalQuestionId(m) === activeQCanonicalId)
-    )) {
+    if (
+      activeQuestion &&
+      ((activeQCanonicalId && targetQCanonicalId && activeQCanonicalId === targetQCanonicalId) ||
+        replyTo?.id === activeQuestion.id ||
+        replyTo?.id === `msg_${activeQuestion.id}` ||
+        (replyTo as any)?.questionId === activeQuestion.id ||
+        messages.some((m) => m.id === replyTo?.id && m.type === 'question' && getCanonicalQuestionId(m) === activeQCanonicalId))
+    ) {
       targetQuestionObj = activeQuestion;
-    } else if (replyTo?.id) {
-      const qMsg = messages.find(m => m.id === replyTo.id && m.type === 'question');
-      if (qMsg?.competitionRef) {
-        targetQuestionObj = {
-          id: qMsg.competitionRef.questionId,
-          seasonId: currentSeason?.id || 'season_dome_1',
-          questionNumber: qMsg.competitionRef.questionNumber,
-          questionText: qMsg.competitionRef.questionText,
-          correctAnswer: qMsg.competitionRef.correctAnswer,
-          acceptedAlternativeAnswers: (qMsg.competitionRef as any).acceptedAlternativeAnswers || [],
-          timeLimitSeconds: qMsg.competitionRef.timeLimitSeconds || 300,
-          startAt: qMsg.competitionRef.startAt || qMsg.timestamp,
-          endAt: qMsg.competitionRef.endAt || (qMsg.timestamp + 300000),
-          status: qMsg.competitionRef.status || 'active',
-          survivorUserIds: (qMsg.competitionRef as any).survivorUserIds || [],
-          eliminatedUserIds: (qMsg.competitionRef as any).eliminatedUserIds || [],
-          repliedUserIds: qMsg.competitionRef.repliedUserIds || [],
-          totalSubmissionsCount: 0,
-          createdAt: qMsg.timestamp || Date.now(),
-          targetTier: qMsg.targetTier || qMsg.competitionRef.targetTier,
-          targetPlanName: qMsg.targetPlanName || qMsg.competitionRef.targetPlanName,
-          allowedPlanIds: qMsg.allowedPlanIds || qMsg.competitionRef.allowedPlanIds,
-          allowFreeParticipation: qMsg.allowFreeParticipation || qMsg.competitionRef.allowFreeParticipation,
-        };
-      } else if (activeQuestion && (targetQCanonicalId.includes('dome_q_') || targetQCanonicalId.includes('sdq_'))) {
-        targetQuestionObj = activeQuestion;
+    } else if (replyTo?.id || (replyTo as any)?.questionId) {
+      // First look up the authoritative question object in seasonQuestions by canonical ID
+      const matchedFromSeasonQ = targetQCanonicalId
+        ? seasonQuestions.find((q) => getCanonicalQuestionId(q) === targetQCanonicalId)
+        : undefined;
+      if (matchedFromSeasonQ) {
+        targetQuestionObj = matchedFromSeasonQ;
+      } else {
+        const qMsg = messages.find((m) => m.id === replyTo?.id && m.type === 'question');
+        if (qMsg?.competitionRef) {
+          targetQuestionObj = {
+            id: qMsg.competitionRef.questionId,
+            seasonId: currentSeason?.id || 'season_dome_1',
+            questionNumber: qMsg.competitionRef.questionNumber,
+            questionText: qMsg.competitionRef.questionText,
+            correctAnswer: qMsg.competitionRef.correctAnswer,
+            acceptedAlternativeAnswers: (qMsg.competitionRef as any).acceptedAlternativeAnswers || [],
+            timeLimitSeconds: qMsg.competitionRef.timeLimitSeconds || 300,
+            startAt: qMsg.competitionRef.startAt || qMsg.timestamp,
+            endAt: qMsg.competitionRef.endAt || qMsg.timestamp + 300000,
+            status: qMsg.competitionRef.status || 'active',
+            survivorUserIds: (qMsg.competitionRef as any).survivorUserIds || [],
+            eliminatedUserIds: (qMsg.competitionRef as any).eliminatedUserIds || [],
+            repliedUserIds: qMsg.competitionRef.repliedUserIds || [],
+            totalSubmissionsCount: 0,
+            createdAt: qMsg.timestamp || Date.now(),
+            targetTier: qMsg.targetTier || qMsg.competitionRef.targetTier,
+            targetPlanName: qMsg.targetPlanName || qMsg.competitionRef.targetPlanName,
+            allowedPlanIds: qMsg.allowedPlanIds || qMsg.competitionRef.allowedPlanIds,
+            allowFreeParticipation: qMsg.allowFreeParticipation || qMsg.competitionRef.allowFreeParticipation,
+          };
+        } else if (activeQuestion && (targetQCanonicalId.includes('dome_q_') || targetQCanonicalId.includes('sdq_'))) {
+          targetQuestionObj = activeQuestion;
+        }
       }
     }
 
     const isTargetingAnyQuestion = Boolean(targetQuestionObj);
+    const canonicalTargetQId = targetQuestionObj ? getCanonicalQuestionId(targetQuestionObj.id) : '';
 
-    // Prevent replying twice to a question challenge
+    // Prevent replying twice or double-submitting while an answer is in flight
     if (isTargetingAnyQuestion && targetQuestionObj) {
       const qPlanEligibility = checkScholarSchoolDomePlanEligibility(currentUser, targetQuestionObj);
       if (!qPlanEligibility.isEligible && !isStaffOrAdmin) {
@@ -1013,35 +1102,64 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           showUpgrade: true,
         });
         setReplyTarget(null);
-        return;
+        return false;
       }
 
-      const targetQMsg = messages.find(
-        (m) =>
-          m.id === replyTo?.id ||
-          (m.competitionRef?.questionId &&
-            (`dome_msg_q_${m.competitionRef.questionId}` === replyTo?.id ||
-              `msg_sdq_${m.competitionRef.questionId}` === replyTo?.id))
-      ) || (activeQuestion ? { id: `msg_${activeQuestion.id}`, type: 'question', competitionRef: { questionId: activeQuestion.id } } as any : null);
+      if (canonicalTargetQId && inFlightAnswerRef.current.has(canonicalTargetQId)) {
+        setArenaNotice({
+          message: 'Your answer is being submitted right now. Please wait a moment.',
+        });
+        return false;
+      }
 
-      if (targetQMsg && hasUserRepliedToQuestionMessage(targetQMsg)) {
+      const existingLocalAttempt = canonicalTargetQId ? submittedAnswersRef.current.get(canonicalTargetQId) : undefined;
+      const targetQMsg =
+        messages.find(
+          (m) =>
+            m.id === replyTo?.id ||
+            (m.competitionRef?.questionId &&
+              (`dome_msg_q_${m.competitionRef.questionId}` === replyTo?.id ||
+                `msg_sdq_${m.competitionRef.questionId}` === replyTo?.id))
+        ) ||
+        ({
+          id: `msg_${targetQuestionObj.id}`,
+          type: 'question',
+          competitionRef: { questionId: targetQuestionObj.id, repliedUserIds: targetQuestionObj.repliedUserIds },
+        } as any);
+
+      if (
+        (existingLocalAttempt && existingLocalAttempt.status !== 'failed') ||
+        (targetQMsg && hasUserRepliedToQuestionMessage(targetQMsg))
+      ) {
         setArenaNotice({
           message: `You already submitted your answer for Question #${targetQuestionObj.questionNumber || 1} (1 attempt per card). Normal chat remains open.`,
         });
         setReplyTarget(null);
-        return;
+        return false;
+      }
+
+      // Check deadline locally with grace window so genuinely expired questions don't send dead requests
+      if (targetQuestionObj.endAt && submittedAt > targetQuestionObj.endAt + ANSWER_DEADLINE_GRACE_MS) {
+        setArenaNotice({
+          message: `Time expired for Question #${targetQuestionObj.questionNumber || 1} before your answer was submitted.`,
+        });
+        setReplyTarget(null);
+        return false;
       }
     }
 
     const resolvedUserPlan = checkScholarSchoolDomePlanEligibility(currentUser, null);
+    const cUid = currentUser?.id || (currentUser as any)?.uid;
+    const cAltUid = (currentUser as any)?.uid || currentUser?.id;
 
     const newMessage: SchoolDomeMessage = {
-      id: 'sdm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      id: 'sdm_' + submittedAt + '_' + Math.random().toString(36).substring(2, 6),
       seasonId: currentSeason?.id || 'season_dome_1',
       userId: currentUser.id,
-      userName: isStaffOrAdmin && !currentUser.name.includes('Support')
-        ? `${currentUser.name} 💎 | Moderator`
-        : currentUser.name,
+      userName:
+        isStaffOrAdmin && !currentUser.name.includes('Support')
+          ? `${currentUser.name} 💎 | Moderator`
+          : currentUser.name,
       userAvatar:
         currentUser.avatar ||
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -1057,113 +1175,259 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
         : isStaffOrAdmin
         ? 'VIP SCHOLAR'
         : 'FREE SCHOLAR',
-      subscriptionTier: isUserExpired ? 'free' : (currentUser.subscriptionTier || (isVIP ? 'vip' : isPremium ? 'premium' : 'free')),
-      subscriptionPlan: isUserExpired ? 'Free Scholar' : (currentUser.subscriptionPlan || resolvedUserPlan.userPlanName),
-      planId: isUserExpired ? '' : (currentUser.activePlanId || (currentUser as any).planId || resolvedUserPlan.userPlanId),
+      subscriptionTier: isUserExpired ? 'free' : currentUser.subscriptionTier || (isVIP ? 'vip' : isPremium ? 'premium' : 'free'),
+      subscriptionPlan: isUserExpired ? 'Free Scholar' : currentUser.subscriptionPlan || resolvedUserPlan.userPlanName,
+      planId: isUserExpired ? '' : currentUser.activePlanId || (currentUser as any).planId || resolvedUserPlan.userPlanId,
       equippedBadge: currentUser.equippedBadge,
       messageText: text,
-      timestamp: Date.now(),
+      timestamp: submittedAt,
       type: 'normal',
       replyTo,
       reactions: {},
     };
 
-    // RULE: Only messages specifically replying to the question card are treated and evaluated as answers!
-    // If standing users are texting for other purposes, it is normal chat and does NOT evaluate as an answer or eliminate them.
-    if (isTargetingAnyQuestion && targetQuestionObj && targetQuestionObj.status === 'active') {
-      const cUid = currentUser?.id || (currentUser as any)?.uid;
-      const cAltUid = (currentUser as any)?.uid || currentUser?.id;
-      const isRegistered = Boolean(
+    const isRegisteredForAnswer = Boolean(
+      isUserRegistered ||
         (cUid && currentSeason?.registeredUserIds?.includes(cUid)) ||
         (cAltUid && currentSeason?.registeredUserIds?.includes(cAltUid)) ||
-        (currentUser?.id === 'user_student')
-      );
-      const isStanding = Boolean(
-        isRegistered &&
+        currentUser?.id === 'user_student'
+    );
+    const isStandingForAnswer = Boolean(
+      isRegisteredForAnswer &&
         !currentSeason?.eliminatedUserIds?.includes(cUid) &&
         !(cAltUid && currentSeason?.eliminatedUserIds?.includes(cAltUid))
-      );
-      if ((isRegistered && isStanding) || isStaffOrAdmin) {
-        const isCorr = isAnswerCorrect(
+    );
+    const shouldEvaluateAsAnswer = Boolean(
+      isTargetingAnyQuestion &&
+        targetQuestionObj &&
+        (isStandingForAnswer || isStaffOrAdmin) &&
+        (!targetQuestionObj.endAt || submittedAt <= targetQuestionObj.endAt + ANSWER_DEADLINE_GRACE_MS)
+    );
+
+    if (shouldEvaluateAsAnswer && targetQuestionObj && canonicalTargetQId) {
+      // Lock submission synchronously so neither double-clicks nor timer expiry interfere
+      inFlightAnswerRef.current.add(canonicalTargetQId);
+      submittedAnswersRef.current.set(canonicalTargetQId, {
+        submittedAt,
+        status: 'pending',
+        text,
+        messageId: newMessage.id,
+      });
+      setIsSubmittingAnswer(true);
+
+      // Attach answer metadata; only optimistically mark evalStatus when official correctAnswer is actually present
+      newMessage.isAnswer = true;
+      newMessage.questionId = targetQuestionObj.id;
+      newMessage.questionNumber = targetQuestionObj.questionNumber;
+      if (targetQuestionObj.correctAnswer) {
+        const preliminaryCorrect = isAnswerCorrect(
           text,
           targetQuestionObj.correctAnswer,
           targetQuestionObj.acceptedAlternativeAnswers
         );
-        newMessage.isAnswer = true;
-        newMessage.isCorrect = isCorr;
-        newMessage.evalStatus = isCorr ? 'correct' : 'wrong';
-        newMessage.questionId = targetQuestionObj.id;
-        newMessage.questionNumber = targetQuestionObj.questionNumber;
+        newMessage.isCorrect = preliminaryCorrect;
+        newMessage.evalStatus = preliminaryCorrect ? 'correct' : 'wrong';
+      }
 
-        // Rule: Users are eliminated by answering wrong
-        if (!isCorr) {
-          setCurrentSeason((prev) => {
-            if (!prev) return prev;
-            const newActive = (prev.activeUserIds || []).filter((id) => id !== cUid && id !== cAltUid);
-            const newEliminated = Array.from(new Set([...(prev.eliminatedUserIds || []), cUid]));
-            const updated = { ...prev, activeUserIds: newActive, eliminatedUserIds: newEliminated };
-            try {
-              localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(updated));
-            } catch {}
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('school_dome_season_updated', { detail: updated }));
-            }
-            return updated;
-          });
-          setActiveQuestion((prev) => {
-            if (!prev) return prev;
+      // Immediately mark as replied in local feed so button switches to Submitted (1/1)
+      setReplyTarget(null);
+      setActiveQuestion((prev) => {
+        if (!prev || getCanonicalQuestionId(prev.id) !== canonicalTargetQId) return prev;
+        return {
+          ...prev,
+          repliedUserIds: Array.from(new Set([...(prev.repliedUserIds || []), cUid])),
+        };
+      });
+      setMessages((prev) => {
+        const withReplyFlag = prev.map((m) => {
+          if (m.type === 'question' && getCanonicalQuestionId(m) === canonicalTargetQId) {
+            const prevReplied = m.competitionRef?.repliedUserIds || [];
             return {
-              ...prev,
-              eliminatedUserIds: Array.from(new Set([...(prev.eliminatedUserIds || []), cUid])),
-              repliedUserIds: Array.from(new Set([...(prev.repliedUserIds || []), cUid])),
+              ...m,
+              competitionRef: {
+                ...m.competitionRef!,
+                repliedUserIds: Array.from(new Set([...prevReplied, cUid])),
+              },
             };
-          });
-
-          // Trigger elimination spin popup immediately for eligible Premium and VIP scholars
-          if (spinTierType !== 'free') {
-            if (currentSeason?.id) {
-              hasAutoPromptedEliminationSpinRef.current[`${currentSeason.id}_${cUid}`] = true;
-            }
-            setTimeout(() => {
-              setIsEliminationSpinModalOpen(true);
-            }, 800);
           }
-        } else {
+          return m;
+        });
+        const exists = withReplyFlag.some((m) => m.id === newMessage.id);
+        const updated = exists ? withReplyFlag : [...withReplyFlag, newMessage];
+        try {
+          localStorage.setItem('grobax_school_dome_cached_messages', JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+
+      if (soundEnabled) {
+        playAudioTone();
+      }
+      requestAnimationFrame(() => {
+        scrollToBottom(false);
+      });
+
+      try {
+        const res = await sendSchoolDomeMessage(newMessage, currentSeason, targetQuestionObj, currentUser, {
+          submittedAt,
+          altUserId: cAltUid,
+          isRegisteredHint: isUserRegistered,
+        });
+
+        if (res.outcome === 'survived') {
+          submittedAnswersRef.current.set(canonicalTargetQId, {
+            submittedAt,
+            status: 'correct',
+            text,
+            messageId: newMessage.id,
+          });
           setActiveQuestion((prev) => {
-            if (!prev) return prev;
+            if (!prev || getCanonicalQuestionId(prev.id) !== canonicalTargetQId) return prev;
             return {
               ...prev,
               survivorUserIds: Array.from(new Set([...(prev.survivorUserIds || []), cUid])),
               repliedUserIds: Array.from(new Set([...(prev.repliedUserIds || []), cUid])),
             };
           });
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === newMessage.id ? { ...m, isAnswer: true, isCorrect: true, evalStatus: 'correct' } : m
+            )
+          );
+          setArenaNotice({
+            message: `Answer accepted for Question #${targetQuestionObj.questionNumber || 1}! You survived this round.`,
+          });
+          return true;
         }
 
-        // Also update message in messages list so repliedUserIds reflects immediately
-        setMessages((prev) =>
-          prev.map((m) => {
-            if (m.type === 'question' && getCanonicalQuestionId(m) === getCanonicalQuestionId(targetQuestionObj?.id)) {
-              const prevReplied = m.competitionRef?.repliedUserIds || [];
-              return {
-                ...m,
-                competitionRef: {
-                  ...m.competitionRef!,
-                  repliedUserIds: Array.from(new Set([...prevReplied, cUid])),
-                },
-              };
-            }
-            return m;
-          })
-        );
+        if (res.outcome === 'eliminated') {
+          submittedAnswersRef.current.set(canonicalTargetQId, {
+            submittedAt,
+            status: 'wrong',
+            text,
+            messageId: newMessage.id,
+          });
+          setActiveQuestion((prev) => {
+            if (!prev || getCanonicalQuestionId(prev.id) !== canonicalTargetQId) return prev;
+            return {
+              ...prev,
+              eliminatedUserIds: Array.from(new Set([...(prev.eliminatedUserIds || []), cUid])),
+              repliedUserIds: Array.from(new Set([...(prev.repliedUserIds || []), cUid])),
+            };
+          });
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === newMessage.id ? { ...m, isAnswer: true, isCorrect: false, evalStatus: 'wrong' } : m
+            )
+          );
+          if (!isStaffOrAdmin) {
+            setCurrentSeason((prev) => {
+              if (!prev) return prev;
+              const newActive = (prev.activeUserIds || []).filter((id) => id !== cUid && id !== cAltUid);
+              const newEliminated = Array.from(new Set([...(prev.eliminatedUserIds || []), cUid]));
+              const updated = { ...prev, activeUserIds: newActive, eliminatedUserIds: newEliminated };
+              try {
+                localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(updated));
+              } catch {}
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('school_dome_season_updated', { detail: updated }));
+              }
+              return updated;
+            });
 
-        // Reset replyTarget so subsequent texts are regular chat
-        setReplyTarget(null);
+            if (spinTierType !== 'free') {
+              if (currentSeason?.id) {
+                hasAutoPromptedEliminationSpinRef.current[`${currentSeason.id}_${cUid}`] = true;
+              }
+              setTimeout(() => {
+                setIsEliminationSpinModalOpen(true);
+              }, 800);
+            }
+          }
+          return true;
+        }
+
+        if (res.outcome === 'duplicate') {
+          submittedAnswersRef.current.set(canonicalTargetQId, {
+            submittedAt,
+            status: res.isCorrect ? 'correct' : 'wrong',
+            text,
+            messageId: newMessage.id,
+          });
+          setMessages((prev) => prev.filter((m) => m.id !== newMessage.id));
+          setArenaNotice({
+            message: res.reason || 'Your answer for this question was already recorded.',
+          });
+          return true;
+        }
+
+        if (res.outcome === 'expired') {
+          submittedAnswersRef.current.delete(canonicalTargetQId);
+          setMessages((prev) => prev.filter((m) => m.id !== newMessage.id));
+          setArenaNotice({
+            message: res.reason || 'Time expired before your answer was submitted.',
+          });
+          return false;
+        }
+
+        if (res.outcome === 'ineligible_plan') {
+          submittedAnswersRef.current.delete(canonicalTargetQId);
+          setMessages((prev) => prev.filter((m) => m.id !== newMessage.id));
+          setArenaNotice({
+            message: res.reason || 'Upgrade your plan to answer this question challenge.',
+            showUpgrade: true,
+          });
+          return false;
+        }
+
+        return true;
+      } catch (err: any) {
+        console.warn('School Dome answer submission notice:', err);
+        submittedAnswersRef.current.set(canonicalTargetQId, {
+          submittedAt,
+          status: 'failed',
+          text,
+          messageId: newMessage.id,
+        });
+        // Roll back optimistic replied flag so user can retry immediately without false elimination
+        setMessages((prev) =>
+          prev
+            .filter((m) => m.id !== newMessage.id)
+            .map((m) => {
+              if (m.type === 'question' && getCanonicalQuestionId(m) === canonicalTargetQId) {
+                return {
+                  ...m,
+                  competitionRef: {
+                    ...m.competitionRef!,
+                    repliedUserIds: (m.competitionRef?.repliedUserIds || []).filter(
+                      (id) => id !== cUid && id !== cAltUid
+                    ),
+                  },
+                };
+              }
+              return m;
+            })
+        );
+        setActiveQuestion((prev) => {
+          if (!prev || getCanonicalQuestionId(prev.id) !== canonicalTargetQId) return prev;
+          return {
+            ...prev,
+            repliedUserIds: (prev.repliedUserIds || []).filter((id) => id !== cUid && id !== cAltUid),
+          };
+        });
+        setArenaNotice({
+          message: err?.message || 'Network delay prevented recording your answer. Please tap Submit to retry.',
+        });
+        return false;
+      } finally {
+        inFlightAnswerRef.current.delete(canonicalTargetQId);
+        setIsSubmittingAnswer(inFlightAnswerRef.current.size > 0);
       }
     }
 
-    // Optimistic message append so chat appears immediately in 0ms like WhatsApp
-    setMessages(prev => {
-      const exists = prev.some(m => m.id === newMessage.id);
+    // Normal chat message (instant 0ms drop path)
+    setMessages((prev) => {
+      const exists = prev.some((m) => m.id === newMessage.id);
       if (exists) return prev;
       const updated = [...prev, newMessage];
       try {
@@ -1176,27 +1440,29 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
       playAudioTone();
     }
 
-    // Direct instant snap to bottom so new post is immediately in view
     requestAnimationFrame(() => {
       scrollToBottom(false);
     });
 
-    // Notify local listeners right away for instant drop across all tabs/modals
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('school_dome_message_posted', { detail: newMessage }));
     }
 
-    // Background asynchronous sync to Firestore & competition evaluation without blocking the post drop
-    sendSchoolDomeMessage(newMessage, currentSeason, activeQuestion, currentUser).catch((err) => {
+    sendSchoolDomeMessage(newMessage, currentSeason, activeQuestion, currentUser, {
+      submittedAt,
+      altUserId: cAltUid,
+      isRegisteredHint: isUserRegistered,
+    }).catch((err) => {
       console.warn('School Dome message sync notice:', err);
     });
+    return true;
   };
 
-  const handleAnswerSubmit = (msg: SchoolDomeMessage, answerText: string) => {
+  const handleAnswerSubmit = async (msg: SchoolDomeMessage, answerText: string): Promise<boolean> => {
     const canonicalQId = getCanonicalQuestionId(msg);
     const qObj: SchoolDomeQuestion | null =
       (activeQuestion && getCanonicalQuestionId(activeQuestion) === canonicalQId ? activeQuestion : null) ||
-      seasonQuestions?.find(q => getCanonicalQuestionId(q) === canonicalQId) ||
+      seasonQuestions?.find((q) => getCanonicalQuestionId(q) === canonicalQId) ||
       ({
         id: msg.competitionRef?.questionId || msg.id,
         targetTier: msg.targetTier || msg.competitionRef?.targetTier,
@@ -1213,9 +1479,9 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
           `Question restricted to ${planCheck.requiredPlanText}. Upgrade your plan to participate.`,
         showUpgrade: true,
       });
-      return;
+      return false;
     }
-    handleSendMessage(answerText, {
+    return handleSendMessage(answerText, {
       id: msg.id,
       userName: msg.userName,
       messageSnippet: msg.competitionRef?.questionText || msg.messageText,
@@ -1614,7 +1880,10 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
       ) : (
         <>
           {/* 1. ACTIVE LIVE ELIMINATION QUESTION PINNED CARD */}
-          {activeQuestion && activeQuestion.status === 'active' && activeQuestion.endAt > nowTick && (
+          {activeQuestion &&
+            activeQuestion.status === 'active' &&
+            (activeQuestion.endAt > nowTick ||
+              inFlightAnswerRef.current.has(getCanonicalQuestionId(activeQuestion.id))) && (
             <div className="p-2 sm:p-2.5 bg-[#070E1D] border-b border-amber-500/30 shrink-0">
               <SchoolDomeQuestionCard
                 question={activeQuestion}
@@ -1639,7 +1908,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 requiredPlanText={questionPlanEligibility.requiredPlanText}
                 planIneligibleReason={questionPlanEligibility.reason}
                 onOpenUpgrade={handleOpenUpgrade}
-                onCloseQuestion={isStaffOrAdmin ? (qId) => closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', qId) : undefined}
+                onCloseQuestion={isStaffOrAdmin ? (qId) => closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', qId, { force: true }) : undefined}
                 onExtendTime={isStaffOrAdmin ? (qId, extra) => extendSchoolDomeQuestionTime(qId, extra) : undefined}
                 onReplyToAnswer={(q) => {
                   const planCheck = checkScholarSchoolDomePlanEligibility(currentUser, q);
@@ -1786,7 +2055,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                   onDelete={handleDeleteMessage}
                   onMuteUser={handleMuteUser}
                   onReact={handleReactMessage}
-                  onCloseQuestion={isStaffOrAdmin ? (qId) => closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', qId) : undefined}
+                  onCloseQuestion={isStaffOrAdmin ? (qId) => closeSchoolDomeQuestion(currentSeason?.id || 'season_dome_1', qId, { force: true }) : undefined}
                   onExtendTime={isStaffOrAdmin ? (qId, extra) => extendSchoolDomeQuestionTime(qId, extra) : undefined}
                 />
               ))}
@@ -1978,6 +2247,7 @@ export const SchoolDomeView: React.FC<SchoolDomeViewProps> = ({ initialTab = 'ar
                 onOpenUpgrade={handleOpenUpgrade}
                 onOpenRegister={() => setIsRegistrationModalOpen(true)}
                 onOpenCreateQuestion={() => setIsCreateQuestionModalOpen(true)}
+                isSubmittingAnswer={isSubmittingAnswer}
               />
             </div>
           )}

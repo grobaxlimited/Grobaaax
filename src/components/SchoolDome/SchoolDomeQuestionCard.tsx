@@ -31,7 +31,7 @@ interface SchoolDomeQuestionCardProps {
   onCloseQuestion?: (questionId: string) => void;
   onExtendTime?: (questionId: string, extraSeconds: number) => void;
   onReplyToAnswer?: (question: SchoolDomeQuestion) => void;
-  onAnswerSubmit?: (question: SchoolDomeQuestion, answerText: string) => void;
+  onAnswerSubmit?: (question: SchoolDomeQuestion, answerText: string) => Promise<boolean | void> | void;
 }
 
 export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
@@ -70,16 +70,12 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
       const now = Date.now();
       const diff = Math.max(0, Math.ceil((question.endAt - now) / 1000));
       setSecondsRemaining(diff);
-
-      if (diff <= 0 && question.status === 'active' && onCloseQuestion) {
-        onCloseQuestion(question.id);
-      }
     };
 
     updateTimer();
     const interval = setInterval(updateTimer, 500);
     return () => clearInterval(interval);
-  }, [question.endAt, question.status, question.id, onCloseQuestion]);
+  }, [question.endAt, question.status, question.id]);
 
   const formatTime = (secs: number) => {
     if (secs <= 0) return '0:00';
@@ -110,7 +106,7 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
   const isEligibleForThisQuestion = isUserPlanEligible || isQuestionForAll || isManagerOrAdmin;
   const canReply = isStanding && isEligibleForThisQuestion && !hasRepliedToQuestion;
 
-  const handleQuickSubmit = (e: React.FormEvent) => {
+  const handleQuickSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEligibleForThisQuestion && !isManagerOrAdmin) {
       if (onOpenUpgrade) onOpenUpgrade();
@@ -119,14 +115,21 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
     const trimmed = quickAnswerText.trim();
     if (!trimmed || isSubmitting) return;
     setIsSubmitting(true);
-    if (onAnswerSubmit) {
-      onAnswerSubmit(question, trimmed);
-    } else if (onReplyToAnswer) {
-      onReplyToAnswer(question);
+    try {
+      let ok = true;
+      if (onAnswerSubmit) {
+        const result = await onAnswerSubmit(question, trimmed);
+        if (result === false) ok = false;
+      } else if (onReplyToAnswer) {
+        onReplyToAnswer(question);
+      }
+      if (ok) {
+        setQuickAnswerText('');
+        setIsQuickReplying(false);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
-    setQuickAnswerText('');
-    setIsQuickReplying(false);
-    setIsSubmitting(false);
   };
 
   return (
@@ -282,7 +285,7 @@ export const SchoolDomeQuestionCard: React.FC<SchoolDomeQuestionCardProps> = ({
             disabled={!quickAnswerText.trim() || isSubmitting}
             className="px-3 py-1.5 bg-[#F5B71A] hover:bg-amber-400 text-[#0F172A] font-bold text-xs rounded-lg transition cursor-pointer flex items-center gap-1 shrink-0 disabled:opacity-50"
           >
-            <span>Submit</span>
+            <span>{isSubmitting ? 'Sending...' : 'Submit'}</span>
             <Send className="w-3 h-3" />
           </button>
         </form>

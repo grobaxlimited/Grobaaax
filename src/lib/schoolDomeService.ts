@@ -13,6 +13,8 @@ import {
   onSnapshot,
   serverTimestamp,
   increment,
+  arrayUnion,
+  arrayRemove,
   writeBatch,
   deleteDoc,
   isSubscriptionExpired,
@@ -408,7 +410,33 @@ export const PAST_COMPLETED_SEASONS_MOCK: SchoolDomeSeason[] = [
   },
 ];
 
-// Helper to normalize and check answers with fast, multi-variant tolerance
+// Grace windows to prevent clock skew and in-flight network delays from rejecting valid pre-deadline answers
+export const ANSWER_DEADLINE_GRACE_MS = 2000;
+export const QUESTION_CLOSE_GRACE_MS = 2500;
+
+const delayMs = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function retryOperation<T>(
+  fn: () => Promise<T>,
+  maxAttempts: number = 3,
+  baseDelayMs: number = 120
+): Promise<T> {
+  let lastErr: any;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts) {
+        const jitter = Math.floor(Math.random() * 80);
+        await delayMs(baseDelayMs * attempt + jitter);
+      }
+    }
+  }
+  throw lastErr;
+}
+
+// Helper to normalize and check answers with fast, accurate multi-variant tolerance
 export function isAnswerCorrect(
   userAnswer: string,
   officialAnswer: string,
@@ -418,41 +446,64 @@ export function isAnswerCorrect(
 
   const normalize = (str: string): string => {
     return str
+      .replace(/[\u200B-\u200D\uFEFF]/g, '') // strip zero-width chars
+      .replace(/[’‘]/g, "'") // normalize curly apostrophes
+      .replace(/[“”]/g, '"') // normalize curly quotes
+      .replace(/[–—]/g, '-') // normalize en/em dashes
       .trim()
       .toLowerCase()
       .replace(/^(answer|ans|option|choice)\s*[:.\-)]*\s*/i, '') // strip "Option A", "Ans: B"
-      .replace(/^[\s#@!.*'"()[\]{}]+|[\s#@!.*'"()[\]{}]+$/g, '') // strip surrounding punctuation/quotes
+      .replace(/^[\s#@!.*'"()[\]{},;:]+|[\s#@!.*'"()[\]{},;:]+$/g, '') // strip surrounding punctuation/quotes
+      .replace(/(\d),(?=\d{3}(\D|$))/g, '$1') // strip thousands commas inside numbers (e.g. 1,000 -> 1000)
       .replace(/\s+/g, ' '); // normalize multiple spaces
   };
 
-  const cleanUser = normalize(userAnswer);
-  const cleanOfficial = normalize(officialAnswer);
+  const normalizeLooseHyphen = (str: string): string =>
+    str.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-  if (cleanUser === cleanOfficial) return true;
+  const matchesNumeric = (a: string, b: string): boolean => {
+    if (!/^-?\d+(\.\d+)?$/.test(a) || !/^-?\d+(\.\d+)?$/.test(b)) return false;
+    const na = Number(a);
+    const nb = Number(b);
+    return Number.isFinite(na) && Number.isFinite(nb) && na === nb;
+  };
 
-  // Single letter multiple choice check (e.g. user answered "A" or "Option A" or "A. Lagos")
-  if (cleanOfficial.length === 1 && /^[a-d]$/i.test(cleanOfficial)) {
-    const firstChar = cleanUser.charAt(0);
-    if (firstChar === cleanOfficial && (cleanUser.length === 1 || /^([a-d])([.\s\-)].*)?$/i.test(cleanUser))) {
-      return true;
-    }
-  }
+  const matchesCandidate = (cleanUser: string, cleanTarget: string): boolean => {
+    if (!cleanTarget) return false;
+    if (cleanUser === cleanTarget) return true;
+    if (matchesNumeric(cleanUser, cleanTarget)) return true;
+    if (normalizeLooseHyphen(cleanUser) === normalizeLooseHyphen(cleanTarget)) return true;
 
-  // Also check if official is "A. Paris" and user answered "Paris" or "A"
-  if (/^[a-d]\s*[.):-]\s*/i.test(cleanOfficial)) {
-    const letter = cleanOfficial.charAt(0);
-    const textWithoutLetter = cleanOfficial.replace(/^[a-d]\s*[.):-]\s*/i, '').trim();
-    if (cleanUser === letter || cleanUser === textWithoutLetter) return true;
-  }
-
-  if (alternatives && alternatives.length > 0) {
-    for (const alt of alternatives) {
-      if (!alt) continue;
-      const cleanAlt = normalize(alt);
-      if (cleanUser === cleanAlt) return true;
-      if (cleanAlt.length === 1 && /^[a-d]$/i.test(cleanAlt) && cleanUser.charAt(0) === cleanAlt) {
+    // Single letter multiple choice check (e.g. target "a", user "a" / "Option A" / "a. lagos")
+    if (cleanTarget.length === 1 && /^[a-d]$/i.test(cleanTarget)) {
+      if (/^([a-d])([.\s\-)].*)?$/i.test(cleanUser) && cleanUser.charAt(0) === cleanTarget) {
         return true;
       }
+    }
+
+    // Option-prefixed target (e.g. target "A. Paris", user "Paris" or "A" or "A. Paris")
+    if (/^[a-d]\s*[.):-]\s*/i.test(cleanTarget)) {
+      const letter = cleanTarget.charAt(0);
+      const textWithoutLetter = cleanTarget.replace(/^[a-d]\s*[.):-]\s*/i, '').trim();
+      if (cleanUser === letter) return true;
+      if (cleanUser === textWithoutLetter) return true;
+      if (matchesNumeric(cleanUser, textWithoutLetter)) return true;
+      if (normalizeLooseHyphen(cleanUser) === normalizeLooseHyphen(textWithoutLetter)) return true;
+    }
+
+    return false;
+  };
+
+  const cleanUser = normalize(userAnswer);
+  if (!cleanUser) return false;
+  const cleanOfficial = normalize(officialAnswer);
+
+  if (matchesCandidate(cleanUser, cleanOfficial)) return true;
+
+  if (Array.isArray(alternatives) && alternatives.length > 0) {
+    for (const alt of alternatives) {
+      if (!alt) continue;
+      if (matchesCandidate(cleanUser, normalize(alt))) return true;
     }
   }
 
@@ -983,187 +1034,545 @@ export const isMockSchoolDomeMessage = (m: any): boolean => {
   return mockIds.includes(m.id) || m.id.startsWith('mock_') || (m as any).isMock === true;
 };
 
+export interface SchoolDomeSendResult {
+  outcome?:
+    | 'survived'
+    | 'eliminated'
+    | 'spectating'
+    | 'normal'
+    | 'ineligible_plan'
+    | 'duplicate'
+    | 'expired'
+    | 'error';
+  isCorrect?: boolean;
+  reason?: string;
+  persisted?: boolean;
+  questionId?: string;
+}
+
+function getCandidateQuestionDocIds(rawId?: string | null): string[] {
+  if (!rawId) return [];
+  const trimmed = String(rawId).trim();
+  if (!trimmed) return [];
+  const canonical = getCanonicalQuestionId(trimmed);
+  const candidates = new Set<string>([trimmed]);
+  if (canonical) {
+    candidates.add(canonical);
+    if (canonical.startsWith('sdq_')) {
+      candidates.add(canonical.replace(/^sdq_/, ''));
+    } else if (!canonical.startsWith('dome_q_')) {
+      candidates.add(`sdq_${canonical}`);
+    }
+  }
+  if (trimmed.startsWith('msg_sdq_')) candidates.add(trimmed.replace(/^msg_/, ''));
+  if (trimmed.startsWith('msg_')) candidates.add(trimmed.replace(/^msg_/, ''));
+  if (trimmed.startsWith('dome_msg_q_')) candidates.add(trimmed.replace(/^dome_msg_q_/, 'dome_q_'));
+  return Array.from(candidates).filter(Boolean);
+}
+
+// Helper to resolve whether a message explicitly targets a given canonical question ID
+function doesMessageTargetQuestion(msg: Partial<SchoolDomeMessage>, canonicalQId: string, qText?: string): boolean {
+  if (!msg || !canonicalQId) return false;
+  if (msg.type === 'question' || msg.type === 'announcement' || msg.type === 'system') return false;
+  if (msg.questionId && getCanonicalQuestionId(msg.questionId) === canonicalQId) return true;
+  if ((msg.replyTo as any)?.questionId && getCanonicalQuestionId((msg.replyTo as any).questionId) === canonicalQId) return true;
+  if (msg.replyTo?.id && getCanonicalQuestionId(msg.replyTo.id) === canonicalQId) return true;
+  if (
+    msg.isAnswer &&
+    msg.replyTo?.messageSnippet &&
+    qText &&
+    qText.length >= 8 &&
+    msg.replyTo.messageSnippet.includes(qText.slice(0, 15))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+// In-flight deduplication per (userId, canonicalQuestionId) within the current client
+const inFlightSubmissions = new Set<string>();
+
 // Send Message & Evaluate Live Answers
 export async function sendSchoolDomeMessage(
   message: SchoolDomeMessage,
   currentSeason: SchoolDomeSeason | null,
   activeQuestion: SchoolDomeQuestion | null,
-  userProfile?: any
-): Promise<{
-  outcome?: 'survived' | 'eliminated' | 'spectating' | 'normal' | 'ineligible_plan';
-  reason?: string;
-}> {
-  try {
-    const msgRef = doc(db, 'school_dome_messages', message.id);
-    const cleanMsg = JSON.parse(JSON.stringify(message, (_, v) => (v === undefined ? null : v)));
+  userProfile?: any,
+  options?: {
+    submittedAt?: number;
+    altUserId?: string;
+    isRegisteredHint?: boolean;
+  }
+): Promise<SchoolDomeSendResult> {
+  const submittedAt = Number(options?.submittedAt || (message as any).submittedAt || message.timestamp || Date.now());
+  const msgRef = doc(db, 'school_dome_messages', message.id);
+  const userIdsToCheck = Array.from(
+    new Set([message.userId, options?.altUserId, userProfile?.id, userProfile?.uid].filter(Boolean) as string[])
+  );
 
-    // Notify local runtime listeners immediately BEFORE any network write for 0ms instantaneous drop
+  // Determine whether this message is explicitly targeting a question card
+  const rawTargetQId =
+    message.questionId ||
+    (message.replyTo as any)?.questionId ||
+    (message.replyTo?.id && (
+      String(message.replyTo.id).includes('sdq_') ||
+      String(message.replyTo.id).includes('dome_q_') ||
+      String(message.replyTo.id).includes('dome_msg_q_') ||
+      (activeQuestion && getCanonicalQuestionId(message.replyTo.id) === getCanonicalQuestionId(activeQuestion.id))
+    )
+      ? message.replyTo.id
+      : '') ||
+    (message.isAnswer ? activeQuestion?.id : '') ||
+    '';
+
+  const canonicalTargetQId = rawTargetQId
+    ? getCanonicalQuestionId(rawTargetQId)
+    : activeQuestion &&
+      message.replyTo?.messageSnippet &&
+      activeQuestion.questionText &&
+      message.replyTo.messageSnippet.includes(activeQuestion.questionText.slice(0, 15))
+    ? getCanonicalQuestionId(activeQuestion.id)
+    : '';
+
+  const isExplicitAnswerAttempt = Boolean(
+    message.type === 'normal' &&
+      message.messageText &&
+      currentSeason &&
+      (message.isAnswer || canonicalTargetQId)
+  );
+
+  // Standard chat message (not an answer attempt): keep instant 0ms drop path
+  if (!isExplicitAnswerAttempt || !currentSeason) {
+    try {
+      const cleanMsg = JSON.parse(JSON.stringify(message, (_, v) => (v === undefined ? null : v)));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('school_dome_message_posted', { detail: cleanMsg }));
+      }
+      await setDoc(msgRef, cleanMsg);
+      return { outcome: 'normal', persisted: true };
+    } catch (err) {
+      console.error('Error sending School Dome message:', err);
+      throw err;
+    }
+  }
+
+  // If season is currently paused by Arbiter, answers are frozen
+  if (currentSeason.status === 'paused') {
+    const cleanMsg = JSON.parse(JSON.stringify({ ...message, isAnswer: false }, (_, v) => (v === undefined ? null : v)));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('school_dome_message_posted', { detail: cleanMsg }));
+    }
+    await setDoc(msgRef, cleanMsg).catch(() => {});
+    return { outcome: 'normal', reason: 'Season is paused', persisted: true };
+  }
+
+  // Prevent duplicate concurrent in-flight submissions from this client for the same question
+  const submissionLockKey = `${currentSeason.id}_${message.userId}_${canonicalTargetQId || activeQuestion?.id || 'q'}`;
+  if (inFlightSubmissions.has(submissionLockKey)) {
+    return {
+      outcome: 'duplicate',
+      reason: 'Your answer is already being submitted. Please wait a moment.',
+      persisted: false,
+    };
+  }
+  inFlightSubmissions.add(submissionLockKey);
+
+  try {
+    // 1. Fetch authoritative fresh season & question docs (bypass short-TTL cache)
+    const seasonRef = doc(db, 'school_dome_seasons', currentSeason.id);
+    const freshSeasonSnap = await getDoc(seasonRef, { bypassCache: true }).catch(() => null);
+    const effectiveSeason: SchoolDomeSeason =
+      freshSeasonSnap && freshSeasonSnap.exists()
+        ? ({ ...(freshSeasonSnap.data() as SchoolDomeSeason), id: currentSeason.id })
+        : currentSeason;
+
+    if (effectiveSeason.status === 'paused') {
+      return { outcome: 'normal', reason: 'Season is paused', persisted: false };
+    }
+
+    // Resolve fresh authoritative question doc so correctAnswer/endAt/repliedUserIds are never missing or stale
+    let effectiveQuestion: SchoolDomeQuestion | null = null;
+    let effectiveQDocId = '';
+    const candidateQIds = Array.from(
+      new Set([
+        ...getCandidateQuestionDocIds(rawTargetQId),
+        ...getCandidateQuestionDocIds(activeQuestion?.id),
+      ])
+    );
+
+    // Prioritize matching canonicalTargetQId when fetching from DB
+    const orderedCandidates = canonicalTargetQId
+      ? candidateQIds.filter((id) => getCanonicalQuestionId(id) === canonicalTargetQId).concat(
+          candidateQIds.filter((id) => getCanonicalQuestionId(id) !== canonicalTargetQId)
+        )
+      : candidateQIds;
+
+    for (const candId of orderedCandidates) {
+      if (canonicalTargetQId && getCanonicalQuestionId(candId) !== canonicalTargetQId) continue;
+      const snap = await getDoc(doc(db, 'school_dome_questions', candId), { bypassCache: true }).catch(() => null);
+      if (snap && snap.exists()) {
+        effectiveQuestion = { ...(snap.data() as SchoolDomeQuestion), id: snap.id };
+        effectiveQDocId = snap.id;
+        break;
+      }
+    }
+
+    if (!effectiveQuestion && activeQuestion) {
+      const activeCanonical = getCanonicalQuestionId(activeQuestion.id);
+      if (!canonicalTargetQId || activeCanonical === canonicalTargetQId) {
+        effectiveQuestion = activeQuestion;
+        effectiveQDocId = activeQuestion.id;
+      }
+    }
+
+    if (!effectiveQuestion) {
+      // Target wasn't a real question document; deliver as normal chat so message isn't lost
+      const cleanMsg = JSON.parse(JSON.stringify(message, (_, v) => (v === undefined ? null : v)));
+      await setDoc(msgRef, cleanMsg).catch(() => {});
+      return { outcome: 'normal', persisted: true };
+    }
+
+    const canonicalQId = getCanonicalQuestionId(effectiveQuestion.id);
+
+    // 2. Check user registration & standing across all known UIDs + registration doc
+    let matchedRegDocId = '';
+    let existingRegData: any = null;
+    for (const uid of userIdsToCheck) {
+      const regSnap = await getDoc(doc(db, 'school_dome_registrations', `${effectiveSeason.id}_${uid}`), {
+        bypassCache: true,
+      }).catch(() => null);
+      if (regSnap && regSnap.exists()) {
+        matchedRegDocId = `${effectiveSeason.id}_${uid}`;
+        existingRegData = regSnap.data();
+        break;
+      }
+    }
+
+    const regMatchedUid =
+      userIdsToCheck.find((uid) => effectiveSeason.registeredUserIds?.includes(uid)) ||
+      userIdsToCheck.find((uid) => currentSeason.registeredUserIds?.includes(uid)) ||
+      (matchedRegDocId ? matchedRegDocId.replace(`${effectiveSeason.id}_`, '') : '');
+
+    const activeMatchedUid =
+      userIdsToCheck.find((uid) => effectiveSeason.activeUserIds?.includes(uid)) ||
+      userIdsToCheck.find((uid) => currentSeason.activeUserIds?.includes(uid)) ||
+      '';
+
+    const eliminatedInSeason = userIdsToCheck.some(
+      (uid) =>
+        effectiveSeason.eliminatedUserIds?.includes(uid) ||
+        existingRegData?.status === 'eliminated'
+    );
+
+    const isRegistered = Boolean(regMatchedUid || existingRegData || options?.isRegisteredHint);
+    const isStillStanding = Boolean(
+      isRegistered &&
+        !eliminatedInSeason &&
+        (activeMatchedUid ||
+          !effectiveSeason.firstQuestionLaunched ||
+          !effectiveSeason.activeUserIds ||
+          effectiveSeason.activeUserIds.length === 0)
+    );
+
+    // Check if the user is a staff/admin moderator testing/answering
+    const isStaffUser = Boolean(
+      userProfile?.role === 'admin' ||
+        userProfile?.role === 'super_admin' ||
+        userProfile?.role === 'community_manager' ||
+        userProfile?.managerRole ||
+        message.userId === PRIMARY_SUPER_ADMIN_UID
+    );
+
+    // If user is not registered or already eliminated, treat as spectator (don't overwrite elimination)
+    if (!isStaffUser && (!isRegistered || !isStillStanding)) {
+      const cleanMsg = JSON.parse(
+        JSON.stringify({ ...message, timestamp: submittedAt }, (_, v) => (v === undefined ? null : v))
+      );
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('school_dome_message_posted', { detail: cleanMsg }));
+      }
+      await setDoc(msgRef, cleanMsg).catch(() => {});
+      return { outcome: 'spectating', persisted: true, questionId: effectiveQDocId };
+    }
+
+    const recordUid = activeMatchedUid || regMatchedUid || message.userId;
+
+    // 3. Check subscription plan eligibility for this question
+    const subjectUser = userProfile || message;
+    const planEligibility = checkScholarSchoolDomePlanEligibility(subjectUser, effectiveQuestion);
+    if (!planEligibility.isEligible && !isStaffUser) {
+      return {
+        outcome: 'ineligible_plan',
+        reason: planEligibility.reason || `Question restricted to ${planEligibility.requiredPlanText}`,
+        persisted: false,
+        questionId: effectiveQDocId,
+      };
+    }
+
+    // 4. Duplicate prevention (1 attempt per question card) across question arrays + per-user registration doc
+    const prevRegAttempt =
+      existingRegData?.answersByQuestion?.[canonicalQId] ||
+      existingRegData?.answersByQuestion?.[effectiveQDocId] ||
+      null;
+    const alreadyInQuestion = userIdsToCheck.some(
+      (uid) =>
+        effectiveQuestion!.repliedUserIds?.includes(uid) ||
+        effectiveQuestion!.survivorUserIds?.includes(uid) ||
+        effectiveQuestion!.eliminatedUserIds?.includes(uid)
+    );
+
+    if (prevRegAttempt || alreadyInQuestion) {
+      return {
+        outcome: 'duplicate',
+        isCorrect:
+          typeof prevRegAttempt?.isCorrect === 'boolean'
+            ? prevRegAttempt.isCorrect
+            : userIdsToCheck.some((uid) => effectiveQuestion!.survivorUserIds?.includes(uid)),
+        reason: 'You already submitted your answer for this question.',
+        persisted: true,
+        questionId: effectiveQDocId,
+      };
+    }
+
+    // 5. Deadline validation using client submission timestamp + small clock/network grace window
+    const effectiveEndAt = Number(effectiveQuestion.endAt || 0);
+    const deadlineWithGrace = effectiveEndAt > 0 ? effectiveEndAt + ANSWER_DEADLINE_GRACE_MS : Infinity;
+
+    if (submittedAt > deadlineWithGrace) {
+      return {
+        outcome: 'expired',
+        reason: 'Time expired before your answer was submitted.',
+        persisted: false,
+        questionId: effectiveQDocId,
+      };
+    }
+
+    // Guard against missing correctAnswer on a stale fallback object
+    if (!effectiveQuestion.correctAnswer) {
+      throw new Error('Unable to load official question answer right now. Please retry.');
+    }
+
+    // 6. Validate answer accurately
+    const isCorrect = isAnswerCorrect(
+      message.messageText,
+      effectiveQuestion.correctAnswer,
+      effectiveQuestion.acceptedAlternativeAnswers
+    );
+
+    const enrichedMessage: SchoolDomeMessage = {
+      ...message,
+      timestamp: submittedAt,
+      isAnswer: true,
+      isCorrect,
+      evalStatus: isCorrect ? 'correct' : 'wrong',
+      questionId: effectiveQDocId,
+      questionNumber: effectiveQuestion.questionNumber,
+    };
+    const cleanMsg = JSON.parse(
+      JSON.stringify({ ...enrichedMessage, submittedAt }, (_, v) => (v === undefined ? null : v))
+    );
+
+    const qRef = doc(db, 'school_dome_questions', effectiveQDocId);
+    const partRef = doc(db, 'school_dome_registrations', `${effectiveSeason.id}_${recordUid}`);
+
+    const attemptRecord = {
+      questionId: effectiveQDocId,
+      canonicalQuestionId: canonicalQId,
+      questionNumber: effectiveQuestion.questionNumber,
+      answerText: message.messageText.trim(),
+      isCorrect,
+      evalStatus: isCorrect ? 'correct' : 'wrong',
+      submittedAt,
+      messageId: message.id,
+      recordedAt: Date.now(),
+    };
+
+    // 7. Write zero-contention per-message & per-user records FIRST with retries
+    const writeMessagePromise = retryOperation(
+      () => setDoc(msgRef, cleanMsg, { merge: true, throwOnError: true }),
+      3,
+      120
+    );
+
+    const writeRegistrationPromise = retryOperation(
+      () => {
+        if (isCorrect) {
+          return setDoc(
+            partRef,
+            {
+              seasonId: effectiveSeason.id,
+              userId: recordUid,
+              status: 'active',
+              lastAnsweredQuestionId: effectiveQDocId,
+              lastAnsweredAt: submittedAt,
+              correctAnswersCount: increment(1),
+              answersByQuestion: {
+                [canonicalQId]: attemptRecord,
+              },
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true, bypassCache: true, throwOnError: true }
+          );
+        }
+        return setDoc(
+          partRef,
+          {
+            seasonId: effectiveSeason.id,
+            userId: recordUid,
+            ...(isStaffUser
+              ? {}
+              : {
+                  status: 'eliminated',
+                  eliminatedAtQuestionNumber: effectiveQuestion!.questionNumber,
+                  eliminatedAt: submittedAt,
+                  eliminationReason: 'incorrect_answer',
+                }),
+            lastAnsweredQuestionId: effectiveQDocId,
+            lastAnsweredAt: submittedAt,
+            answersByQuestion: {
+              [canonicalQId]: attemptRecord,
+            },
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true, bypassCache: true, throwOnError: true }
+        );
+      },
+      3,
+      120
+    );
+
+    // 8. Update question document with fresh read + arrayUnion + post-write verification retry
+    // (Protects against concurrent last-writer-wins overwrites when multiple scholars submit simultaneously.)
+    const writeQuestionVerified = async (): Promise<boolean> => {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const updatePayload: Record<string, any> = isCorrect
+            ? {
+                survivorUserIds: arrayUnion(recordUid),
+                repliedUserIds: arrayUnion(recordUid),
+                repliedUsernames: arrayUnion(message.userName),
+                totalSubmissionsCount: increment(1),
+                updatedAt: serverTimestamp(),
+              }
+            : {
+                eliminatedUserIds: arrayUnion(recordUid),
+                repliedUserIds: arrayUnion(recordUid),
+                repliedUsernames: arrayUnion(message.userName),
+                totalSubmissionsCount: increment(1),
+                updatedAt: serverTimestamp(),
+              };
+
+          await updateDoc(qRef, updatePayload, {
+            bypassCache: true,
+            throwIfMissing: true,
+            throwOnError: true,
+          });
+
+          // Brief jitter then verify our UID survived concurrent writes
+          await delayMs(60 + Math.floor(Math.random() * 80));
+          const verifySnap = await getDoc(qRef, { bypassCache: true });
+          if (verifySnap.exists()) {
+            const vData = verifySnap.data() as SchoolDomeQuestion;
+            const listToVerify = isCorrect ? vData.survivorUserIds : vData.eliminatedUserIds;
+            const repliedOk = Array.isArray(vData.repliedUserIds) && vData.repliedUserIds.includes(recordUid);
+            const outcomeOk = Array.isArray(listToVerify) && listToVerify.includes(recordUid);
+            if (repliedOk && outcomeOk) return true;
+          }
+        } catch (err) {
+          if (attempt === 3) {
+            console.warn('[SchoolDome] Question doc update retry exhausted (reconciled via message/reg doc):', err);
+          } else {
+            await delayMs(120 * attempt + Math.floor(Math.random() * 80));
+          }
+        }
+      }
+      return false;
+    };
+
+    const [msgResult, regResult, qVerified] = await Promise.allSettled([
+      writeMessagePromise,
+      writeRegistrationPromise,
+      writeQuestionVerified(),
+    ]);
+
+    const msgPersisted = msgResult.status === 'fulfilled';
+    const regPersisted = regResult.status === 'fulfilled';
+    const qPersisted = qVerified.status === 'fulfilled' && qVerified.value === true;
+
+    // Require at least the message OR registration record to persist remotely so we never falsely confirm a dropped answer
+    if (!msgPersisted && !regPersisted && !qPersisted) {
+      throw new Error('Network error while recording your answer. Please retry immediately.');
+    }
+
+    // 9. Update season standing if wrong (or restore if correct and question closed early during network delay)
+    if (!isCorrect && !isStaffUser) {
+      try {
+        await retryOperation(
+          () =>
+            updateDoc(
+              seasonRef,
+              {
+                activeUserIds: arrayRemove(...userIdsToCheck),
+                eliminatedUserIds: arrayUnion(recordUid),
+                updatedAt: serverTimestamp(),
+              },
+              { bypassCache: true, throwOnError: true }
+            ),
+          3,
+          120
+        );
+      } catch (seasonErr) {
+        console.warn('[SchoolDome] Season elimination update notice:', seasonErr);
+      }
+
+      if (typeof window !== 'undefined') {
+        try {
+          const cachedSeasonStr = localStorage.getItem('grobax_school_dome_active_season');
+          const cachedObj = cachedSeasonStr ? JSON.parse(cachedSeasonStr) : { ...effectiveSeason };
+          cachedObj.activeUserIds = (cachedObj.activeUserIds || []).filter((id: string) => !userIdsToCheck.includes(id));
+          cachedObj.eliminatedUserIds = Array.from(new Set([...(cachedObj.eliminatedUserIds || []), recordUid]));
+          localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(cachedObj));
+          window.dispatchEvent(new CustomEvent('school_dome_season_updated', { detail: cachedObj }));
+        } catch {}
+      }
+    } else if (isCorrect && effectiveQuestion.status === 'closed') {
+      // Network delay rescue: question was already closed by another client slightly before this valid pre-deadline answer landed
+      try {
+        await retryOperation(
+          () =>
+            updateDoc(
+              seasonRef,
+              {
+                activeUserIds: arrayUnion(recordUid),
+                eliminatedUserIds: arrayRemove(...userIdsToCheck),
+                updatedAt: serverTimestamp(),
+              },
+              { bypassCache: true, throwOnError: true }
+            ),
+          3,
+          120
+        );
+      } catch (restoreErr) {
+        console.warn('[SchoolDome] Season survivor restore notice:', restoreErr);
+      }
+    }
+
+    // Emit the evaluated message event so UI updates immediately with verified ✓ / ✕
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('school_dome_message_posted', { detail: cleanMsg }));
     }
 
-    await setDoc(msgRef, cleanMsg);
-
-    // If message is not answering a question, return normal
-    if (message.type !== 'normal' || !message.messageText || !currentSeason) {
-      return { outcome: 'normal' };
-    }
-
-    // If season is currently paused by Arbiter, answers are frozen
-    if (currentSeason.status === 'paused') {
-      return { outcome: 'normal', reason: 'Season is paused' };
-    }
-
-    // Check if there is an active question and if user is in competition
-    if (activeQuestion && activeQuestion.status === 'active') {
-      const userId = message.userId;
-      const isRegistered = currentSeason.registeredUserIds?.includes(userId);
-      const isStillStanding = currentSeason.activeUserIds?.includes(userId);
-
-      // If user is not registered or already eliminated, they are a spectator
-      if (!isRegistered || !isStillStanding) {
-        return { outcome: 'spectating' };
-      }
-
-      // RULE: Messages are ONLY evaluated as answers if the user is explicitly replying to the question card!
-      // If standing users are texting for another purpose (chatting, encouragement, etc.), it is NOT an answer and NEVER eliminates them.
-      const canonicalActiveQId = getCanonicalQuestionId(activeQuestion.id);
-      const isTargetingActiveQuestion = Boolean(
-        message.isAnswer ||
-        (message.replyTo?.id && (
-          getCanonicalQuestionId(message.replyTo.id) === canonicalActiveQId ||
-          (message.replyTo as any)?.questionId === activeQuestion.id ||
-          message.replyTo.id === activeQuestion.id ||
-          message.replyTo.id === `msg_${activeQuestion.id}` ||
-          (message.replyTo.messageSnippet && activeQuestion.questionText && message.replyTo.messageSnippet.includes(activeQuestion.questionText.slice(0, 15)))
-        ))
-      );
-
-      // If the message is NOT a reply to the question card, treat as normal chat
-      if (!isTargetingActiveQuestion) {
-        return { outcome: 'normal' };
-      }
-
-      // Check subscription plan eligibility for this question using full profile if available
-      const subjectUser = userProfile || message;
-      const planEligibility = checkScholarSchoolDomePlanEligibility(subjectUser, activeQuestion);
-      if (!planEligibility.isEligible) {
-        // User's subscription plan is not eligible to answer this question.
-        // Filter out without eliminating them from the tournament!
-        return {
-          outcome: 'ineligible_plan',
-          reason: planEligibility.reason || `Question restricted to ${planEligibility.requiredPlanText}`,
-        };
-      }
-
-      // RULE: Users are only meant to reply ONCE to a question card.
-      // If user already attempted this question card, reject duplicate reply attempts.
-      const alreadyAttempted =
-        activeQuestion.repliedUserIds?.includes(userId) ||
-        activeQuestion.survivorUserIds?.includes(userId) ||
-        activeQuestion.eliminatedUserIds?.includes(userId);
-
-      if (alreadyAttempted) {
-        return { outcome: 'normal' };
-      }
-
-      // Record user reply in question
-      const qRef = doc(db, 'school_dome_questions', activeQuestion.id);
-      const isCorrect = isAnswerCorrect(
-        message.messageText,
-        activeQuestion.correctAnswer,
-        activeQuestion.acceptedAlternativeAnswers
-      );
-
-      if (isCorrect) {
-        // User SURVIVED!
-        const partRef = doc(db, 'school_dome_registrations', `${currentSeason.id}_${userId}`);
-
-        // Fast parallel execution without Arbiter spam writes
-        await Promise.all([
-          updateDoc(qRef, {
-            survivorUserIds: [...(activeQuestion.survivorUserIds || []), userId],
-            repliedUserIds: [...(activeQuestion.repliedUserIds || []), userId],
-            repliedUsernames: [...(activeQuestion.repliedUsernames || []), message.userName],
-            totalSubmissionsCount: increment(1),
-            updatedAt: serverTimestamp(),
-          }),
-          updateDoc(partRef, {
-            correctAnswersCount: increment(1),
-            updatedAt: serverTimestamp(),
-          }).catch(() => {}),
-          updateDoc(msgRef, {
-            isAnswer: true,
-            isCorrect: true,
-            evalStatus: 'correct',
-            questionId: activeQuestion.id,
-            questionNumber: activeQuestion.questionNumber,
-            updatedAt: serverTimestamp(),
-          }).catch(() => {}),
-        ]);
-
-        return { outcome: 'survived' };
-      } else {
-        // User ELIMINATED!
-        const seasonRef = doc(db, 'school_dome_seasons', currentSeason.id);
-        const newActive = (currentSeason.activeUserIds || []).filter(id => id !== userId);
-        const newEliminated = [...(currentSeason.eliminatedUserIds || []), userId];
-        const partRef = doc(db, 'school_dome_registrations', `${currentSeason.id}_${userId}`);
-
-        // Fast parallel execution without Arbiter spam writes
-        if (typeof window !== 'undefined') {
-          try {
-            const cachedSeasonStr = localStorage.getItem('grobax_school_dome_active_season');
-            const cachedObj = cachedSeasonStr ? JSON.parse(cachedSeasonStr) : { ...currentSeason };
-            cachedObj.activeUserIds = newActive;
-            cachedObj.eliminatedUserIds = newEliminated;
-            localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(cachedObj));
-            window.dispatchEvent(
-              new CustomEvent('school_dome_season_updated', {
-                detail: cachedObj,
-              })
-            );
-          } catch {}
-        }
-
-        await Promise.all([
-          updateDoc(qRef, {
-            eliminatedUserIds: [...(activeQuestion.eliminatedUserIds || []), userId],
-            repliedUserIds: [...(activeQuestion.repliedUserIds || []), userId],
-            repliedUsernames: [...(activeQuestion.repliedUsernames || []), message.userName],
-            totalSubmissionsCount: increment(1),
-            updatedAt: serverTimestamp(),
-          }),
-          updateDoc(seasonRef, {
-            activeUserIds: newActive,
-            eliminatedUserIds: newEliminated,
-            updatedAt: serverTimestamp(),
-          }),
-          updateDoc(partRef, {
-            status: 'eliminated',
-            eliminatedAtQuestionNumber: activeQuestion.questionNumber,
-            eliminatedAt: Date.now(),
-            eliminationReason: 'incorrect_answer',
-            updatedAt: serverTimestamp(),
-          }).catch(() => {}),
-          updateDoc(msgRef, {
-            isAnswer: true,
-            isCorrect: false,
-            evalStatus: 'wrong',
-            questionId: activeQuestion.id,
-            questionNumber: activeQuestion.questionNumber,
-            updatedAt: serverTimestamp(),
-          }).catch(() => {}),
-        ]);
-
-        return { outcome: 'eliminated' };
-      }
-    }
-
-    return { outcome: 'normal' };
+    return {
+      outcome: isCorrect ? 'survived' : 'eliminated',
+      isCorrect,
+      persisted: msgPersisted || regPersisted || qPersisted,
+      questionId: effectiveQDocId,
+    };
   } catch (err) {
     console.error('Error sending School Dome message:', err);
     throw err;
+  } finally {
+    inFlightSubmissions.delete(submissionLockKey);
   }
 }
 
@@ -1449,120 +1858,297 @@ export async function createSchoolDomeQuestion(
   }
 }
 
-// Admin: Close & Finalize Active Question
+// Guard against duplicate concurrent close runs inside the same client
+const closingQuestionsInProgress = new Map<string, Promise<void>>();
+
+// Admin / Timer: Close & Finalize Active Question (with answer reconciliation before elimination)
 export async function closeSchoolDomeQuestion(
   seasonId: string,
-  questionId: string
+  questionId: string,
+  options?: { force?: boolean }
 ): Promise<void> {
-  try {
-    const qRef = doc(db, 'school_dome_questions', questionId);
-    const seasonRef = doc(db, 'school_dome_seasons', seasonId);
+  const lockKey = `${seasonId}_${questionId}`;
+  const existingRun = closingQuestionsInProgress.get(lockKey);
+  if (existingRun) {
+    return existingRun;
+  }
 
-    const [qSnap, seasonSnap] = await Promise.all([
-      getDoc(qRef),
-      getDoc(seasonRef),
-    ]);
+  const run = (async () => {
+    try {
+      const qRef = doc(db, 'school_dome_questions', questionId);
+      const seasonRef = doc(db, 'school_dome_seasons', seasonId);
 
-    if (!qSnap.exists()) return;
-    const qData = qSnap.data() as SchoolDomeQuestion;
+      // 1. Read fresh question state (bypass cache)
+      let qSnap = await getDoc(qRef, { bypassCache: true });
+      if (!qSnap.exists()) return;
+      let qData = qSnap.data() as SchoolDomeQuestion;
 
-    // Idempotency: if already closed, skip duplicate calculations immediately
-    if (qData.status === 'closed') return;
+      // Idempotency: if already closed, skip duplicate calculations immediately
+      if (qData.status === 'closed') return;
 
-    const survivors = qData.survivorUserIds || [];
-
-    // Parallelize closing question and question message
-    const targetMsgId = questionId.startsWith('msg_')
-      ? questionId
-      : questionId.startsWith('sdq_')
-      ? 'msg_' + questionId
-      : 'msg_sdq_' + questionId;
-    const msgRef = doc(db, 'school_dome_messages', targetMsgId);
-    const closeOps: Promise<any>[] = [
-      updateDoc(qRef, {
-        status: 'closed',
-        updatedAt: serverTimestamp(),
-      }),
-      updateDoc(msgRef, {
-        'competitionRef.status': 'closed',
-        updatedAt: serverTimestamp(),
-      }).catch(() => {}),
-    ];
-
-    if (seasonSnap.exists()) {
-      const sData = seasonSnap.data() as SchoolDomeSeason;
-      const currentActive = sData.activeUserIds || [];
-
-      // Non-survivors are those who were active but did not answer correctly in time
-      const newlyEliminated = currentActive.filter(id => !survivors.includes(id));
-      const updatedActive = currentActive.filter(id => survivors.includes(id));
-      const updatedEliminated = Array.from(new Set([...(sData.eliminatedUserIds || []), ...newlyEliminated]));
-      const allQEliminated = Array.from(new Set([...(qData.eliminatedUserIds || []), ...newlyEliminated]));
-
-      // Update question eliminated user list and season active standing
-      if (typeof window !== 'undefined') {
-        try {
-          const cachedSeasonStr = localStorage.getItem('grobax_school_dome_active_season');
-          const cachedObj = cachedSeasonStr ? JSON.parse(cachedSeasonStr) : { ...sData, id: seasonId };
-          cachedObj.activeUserIds = updatedActive;
-          cachedObj.eliminatedUserIds = updatedEliminated;
-          localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(cachedObj));
-          window.dispatchEvent(
-            new CustomEvent('school_dome_season_updated', {
-              detail: cachedObj,
-            })
-          );
-        } catch {}
+      // 2. When auto-closing on timer expiry (not manual Admin End Time), allow a brief grace period
+      // so in-flight answers clicked before 0:00 finish landing before elimination runs.
+      if (!options?.force && qData.endAt) {
+        const waitMs = Math.min(
+          QUESTION_CLOSE_GRACE_MS,
+          Math.max(0, qData.endAt + QUESTION_CLOSE_GRACE_MS - Date.now())
+        );
+        if (waitMs > 0) {
+          await delayMs(waitMs);
+          qSnap = await getDoc(qRef, { bypassCache: true });
+          if (!qSnap.exists()) return;
+          qData = qSnap.data() as SchoolDomeQuestion;
+          if (qData.status === 'closed') return;
+        }
       }
 
-      closeOps.push(
-        updateDoc(qRef, {
-          eliminatedUserIds: allQEliminated,
-        }),
-        updateDoc(seasonRef, {
-          activeUserIds: updatedActive,
-          eliminatedUserIds: updatedEliminated,
-          updatedAt: serverTimestamp(),
-        })
-      );
+      const canonicalQId = getCanonicalQuestionId(qData.id || questionId);
+      const effectiveEndAt = Number(qData.endAt || 0);
+      const deadlineWithGrace = effectiveEndAt > 0 ? effectiveEndAt + ANSWER_DEADLINE_GRACE_MS : Infinity;
 
-      // High-performance batch updates for eliminated participant registrations
-      if (newlyEliminated.length > 0) {
-        const batchChunks: string[][] = [];
-        for (let i = 0; i < newlyEliminated.length; i += 400) {
-          batchChunks.push(newlyEliminated.slice(i, i + 400));
+      // 3. Reconcile authoritative submissions from per-user registrations & messages before eliminating anyone
+      const [seasonSnap, messagesSnap, regsSnap] = await Promise.all([
+        getDoc(seasonRef, { bypassCache: true }),
+        getDocs(
+          query(collection(db, 'school_dome_messages'), where('seasonId', '==', seasonId), limit(200)),
+          { bypassCache: true }
+        ).catch(() => null),
+        getDocs(
+          query(collection(db, 'school_dome_registrations'), where('seasonId', '==', seasonId), limit(200)),
+          { bypassCache: true }
+        ).catch(() => null),
+      ]);
+
+      const reconciledSurvivors = new Set<string>(qData.survivorUserIds || []);
+      const reconciledWrong = new Set<string>(qData.eliminatedUserIds || []);
+      const reconciledReplied = new Set<string>(qData.repliedUserIds || []);
+      const earliestAttemptByUser = new Map<
+        string,
+        { submittedAt: number; isCorrect: boolean; messageId?: string }
+      >();
+
+      const recordAttempt = (uid: string, submittedAt: number, isCorrect: boolean, messageId?: string) => {
+        if (!uid) return;
+        if (submittedAt > deadlineWithGrace) return;
+        const prev = earliestAttemptByUser.get(uid);
+        if (!prev || submittedAt < prev.submittedAt) {
+          earliestAttemptByUser.set(uid, { submittedAt, isCorrect, messageId });
+        }
+      };
+
+      // Source A: Per-user registration docs (zero cross-user contention)
+      const regCorrectByUser = new Set<string>();
+      if (regsSnap && !regsSnap.empty) {
+        for (const rDoc of regsSnap.docs) {
+          const rData: any = rDoc.data();
+          const uid = rData?.userId || String(rDoc.id).replace(`${seasonId}_`, '');
+          const ansObj =
+            rData?.answersByQuestion?.[canonicalQId] ||
+            rData?.answersByQuestion?.[questionId] ||
+            rData?.answersByQuestion?.[qData.id];
+          if (ansObj && typeof ansObj.isCorrect === 'boolean') {
+            const subAt = Number(ansObj.submittedAt || ansObj.recordedAt || 0);
+            if (subAt > 0 && subAt <= deadlineWithGrace) {
+              recordAttempt(uid, subAt, ansObj.isCorrect, ansObj.messageId);
+              if (ansObj.isCorrect) regCorrectByUser.add(uid);
+            }
+          }
+        }
+      }
+
+      // Source B: Individual answer messages (zero cross-user contention)
+      const messagesToMarkCorrect: string[] = [];
+      if (messagesSnap && !messagesSnap.empty) {
+        for (const mDoc of messagesSnap.docs) {
+          const m = mDoc.data() as SchoolDomeMessage & { submittedAt?: number };
+          if (!m || !m.userId) continue;
+          if (!doesMessageTargetQuestion(m, canonicalQId, qData.questionText)) continue;
+          const subAt = Number(m.submittedAt || m.timestamp || 0);
+          if (subAt > deadlineWithGrace) continue;
+
+          let isCorr: boolean;
+          if (m.evalStatus === 'correct' || m.isCorrect === true) {
+            isCorr = true;
+          } else if (m.evalStatus === 'wrong' || m.isCorrect === false) {
+            isCorr = false;
+          } else if (qData.correctAnswer && m.messageText) {
+            isCorr = isAnswerCorrect(m.messageText, qData.correctAnswer, qData.acceptedAlternativeAnswers);
+          } else {
+            continue;
+          }
+          recordAttempt(m.userId, subAt, isCorr, m.id || mDoc.id);
+        }
+      }
+
+      // Apply earliest valid pre-deadline attempt per user (strictly preserving 1-attempt rule)
+      earliestAttemptByUser.forEach((attempt, uid) => {
+        reconciledReplied.add(uid);
+        if (attempt.isCorrect) {
+          reconciledSurvivors.add(uid);
+          reconciledWrong.delete(uid);
+          if (attempt.messageId) messagesToMarkCorrect.push(attempt.messageId);
+        } else if (!reconciledSurvivors.has(uid)) {
+          reconciledWrong.add(uid);
+        }
+      });
+
+      const survivorsList = Array.from(reconciledSurvivors);
+
+      // Parallelize closing question and question message
+      const targetMsgId = questionId.startsWith('msg_')
+        ? questionId
+        : questionId.startsWith('sdq_')
+        ? 'msg_' + questionId
+        : 'msg_sdq_' + questionId;
+      const msgRef = doc(db, 'school_dome_messages', targetMsgId);
+
+      const closeOps: Promise<any>[] = [
+        updateDoc(
+          qRef,
+          {
+            status: 'closed',
+            survivorUserIds: survivorsList.length > 0 ? arrayUnion(...survivorsList) : qData.survivorUserIds || [],
+            repliedUserIds:
+              reconciledReplied.size > 0 ? arrayUnion(...Array.from(reconciledReplied)) : qData.repliedUserIds || [],
+            updatedAt: serverTimestamp(),
+          },
+          { bypassCache: true }
+        ),
+        updateDoc(
+          msgRef,
+          {
+            'competitionRef.status': 'closed',
+            updatedAt: serverTimestamp(),
+          },
+          { bypassCache: true }
+        ).catch(() => {}),
+      ];
+
+      // Ensure any reconciled correct messages show green ✓
+      for (const mId of Array.from(new Set(messagesToMarkCorrect))) {
+        closeOps.push(
+          updateDoc(
+            doc(db, 'school_dome_messages', mId),
+            {
+              isAnswer: true,
+              isCorrect: true,
+              evalStatus: 'correct',
+              questionId: qData.id || questionId,
+              questionNumber: qData.questionNumber,
+              updatedAt: serverTimestamp(),
+            },
+            { bypassCache: true }
+          ).catch(() => {})
+        );
+      }
+
+      if (seasonSnap.exists()) {
+        const sData = seasonSnap.data() as SchoolDomeSeason;
+        const currentActive = sData.activeUserIds || [];
+
+        // Non-survivors are strictly those who were active and have NO valid correct pre-deadline answer
+        const newlyEliminated = currentActive.filter(
+          (id) => !reconciledSurvivors.has(id) && !regCorrectByUser.has(id)
+        );
+        const updatedActive = Array.from(
+          new Set(currentActive.filter((id) => reconciledSurvivors.has(id) || regCorrectByUser.has(id)))
+        );
+        const updatedEliminated = Array.from(
+          new Set(
+            [...(sData.eliminatedUserIds || []), ...newlyEliminated].filter(
+              (id) => !reconciledSurvivors.has(id) && !regCorrectByUser.has(id)
+            )
+          )
+        );
+        const allQEliminated = Array.from(
+          new Set(
+            [...Array.from(reconciledWrong), ...newlyEliminated].filter(
+              (id) => !reconciledSurvivors.has(id) && !regCorrectByUser.has(id)
+            )
+          )
+        );
+
+        // Update question eliminated user list and season active standing
+        if (typeof window !== 'undefined') {
+          try {
+            const cachedSeasonStr = localStorage.getItem('grobax_school_dome_active_season');
+            const cachedObj = cachedSeasonStr ? JSON.parse(cachedSeasonStr) : { ...sData, id: seasonId };
+            cachedObj.activeUserIds = updatedActive;
+            cachedObj.eliminatedUserIds = updatedEliminated;
+            localStorage.setItem('grobax_school_dome_active_season', JSON.stringify(cachedObj));
+            window.dispatchEvent(
+              new CustomEvent('school_dome_season_updated', {
+                detail: cachedObj,
+              })
+            );
+          } catch {}
         }
 
-        const batchPromises = batchChunks.map(async (chunk) => {
-          const batch = writeBatch(db);
-          for (const elimUserId of chunk) {
-            const regDoc = doc(db, 'school_dome_registrations', `${seasonId}_${elimUserId}`);
-            batch.update(regDoc, {
-              status: 'eliminated',
-              eliminatedAtQuestionNumber: qData.questionNumber,
-              eliminatedAt: Date.now(),
-              eliminationReason: qData.eliminatedUserIds?.includes(elimUserId) ? 'incorrect_answer' : 'unanswered_time_expired',
-            });
+        closeOps.push(
+          updateDoc(
+            qRef,
+            {
+              eliminatedUserIds: allQEliminated,
+              survivorUserIds: survivorsList,
+            },
+            { bypassCache: true }
+          ),
+          updateDoc(
+            seasonRef,
+            {
+              activeUserIds: updatedActive,
+              eliminatedUserIds: updatedEliminated,
+              updatedAt: serverTimestamp(),
+            },
+            { bypassCache: true }
+          )
+        );
+
+        // High-performance batch updates for eliminated participant registrations
+        if (newlyEliminated.length > 0) {
+          const batchChunks: string[][] = [];
+          for (let i = 0; i < newlyEliminated.length; i += 400) {
+            batchChunks.push(newlyEliminated.slice(i, i + 400));
           }
-          return batch.commit().catch(() => {});
-        });
 
-        closeOps.push(...batchPromises);
+          const batchPromises = batchChunks.map(async (chunk) => {
+            const batch = writeBatch(db);
+            for (const elimUserId of chunk) {
+              const regDoc = doc(db, 'school_dome_registrations', `${seasonId}_${elimUserId}`);
+              batch.update(regDoc, {
+                status: 'eliminated',
+                eliminatedAtQuestionNumber: qData.questionNumber,
+                eliminatedAt: Date.now(),
+                eliminationReason: reconciledWrong.has(elimUserId)
+                  ? 'incorrect_answer'
+                  : 'unanswered_time_expired',
+              });
+            }
+            return batch.commit().catch(() => {});
+          });
+
+          closeOps.push(...batchPromises);
+        }
       }
-    }
 
-    await Promise.all(closeOps);
+      await Promise.all(closeOps);
 
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('grobax_school_dome_active_question');
-        window.dispatchEvent(new CustomEvent('school_dome_active_question_updated', { detail: null }));
-      } catch {}
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.removeItem('grobax_school_dome_active_question');
+          window.dispatchEvent(new CustomEvent('school_dome_active_question_updated', { detail: null }));
+        } catch {}
+      }
+    } catch (err) {
+      console.error('Error closing School Dome question:', err);
+      throw err;
+    } finally {
+      closingQuestionsInProgress.delete(lockKey);
     }
-  } catch (err) {
-    console.error('Error closing School Dome question:', err);
-    throw err;
-  }
+  })();
+
+  closingQuestionsInProgress.set(lockKey, run);
+  return run;
 }
 
 // Admin: Extend time for active question
